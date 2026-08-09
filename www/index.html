@@ -1,0 +1,2379 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SKIPAPP">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#B5EAD7">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title id="page-title">SKIPAPP - מעגל החיסכון החכם</title>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-analytics-compat.js"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; overflow: hidden; }
+    body { font-family: 'Assistant', sans-serif; font-weight: 500; background: var(--body-gradient); min-height: 100vh; }
+
+    :root {
+      --primary: #B5EAD7;
+      --primary-dark: #8FD9BE;
+      --secondary: #FFE5B4;
+      --accent: #FFB7B2;
+      --lavender: #C7CEEA;
+      --lavender-dark: #9FA8D9;
+      --sky: #AEDFF7;
+      --bg: #FFFDFB;
+      --text: #333333;
+      --text-light: #666670;
+      --success: #A8E6CF;
+      --danger: #FFAAA5;
+      --card-bg: #FFFFFF;
+      --input-border: #eeeeee;
+      --subtle-bg: #f8f9fa;
+      --disabled-bg: #dddddd;
+      --body-gradient: linear-gradient(135deg, #E8F8F0 0%, #EDEBFA 50%, #FFF6E9 100%);
+      --welcome-gradient: linear-gradient(180deg, #B5EAD7 0%, #DDEFF0 50%, var(--bg) 100%);
+    }
+
+    :root[data-theme="dark"] {
+      --primary: #6FBF9E;
+      --primary-dark: #4E9C7E;
+      --secondary: #C79A5B;
+      --accent: #D98D87;
+      --lavender: #8A93C7;
+      --lavender-dark: #6B74AD;
+      --bg: #1B1B20;
+      --text: #EDEDED;
+      --text-light: #A0A0AA;
+      --card-bg: #26262E;
+      --input-border: #3A3A44;
+      --subtle-bg: #2C2C35;
+      --disabled-bg: #44444c;
+      --body-gradient: linear-gradient(135deg, #17231D 0%, #1C1B26 50%, #241E17 100%);
+      --welcome-gradient: linear-gradient(180deg, #16352A 0%, #1B1F2A 50%, var(--bg) 100%);
+    }
+
+    .app { width: 100%; height: 100vh; height: 100dvh; max-width: 500px; margin: 0 auto; background: var(--bg); position: relative; overflow: hidden; }
+    @media (min-width: 501px) { body { display: flex; justify-content: center; align-items: center; padding: 20px; } .app { height: 90vh; height: 90dvh; max-height: 800px; border-radius: 30px; box-shadow: 0 20px 60px rgba(0,0,0,0.12); } }
+
+    .screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; flex-direction: column; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: 20px; }
+    .screen.active { display: flex; }
+    .screen.has-nav { height: calc(100% - 80px); }
+    .brightness-overlay { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
+
+    /* Welcome Screen */
+    .welcome-screen { justify-content: center; align-items: center; background: var(--welcome-gradient); padding: 40px 30px; text-align: center; }
+    .welcome-logo { width: 120px; height: 120px; background: linear-gradient(135deg, var(--primary) 0%, var(--lavender) 100%); border-radius: 30px; display: flex; justify-content: center; align-items: center; margin-bottom: 30px; box-shadow: 0 10px 30px rgba(181, 234, 215, 0.5); }
+    .welcome-logo .play-icon { width: 50px; height: 50px; background: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; }
+    .welcome-logo .play-icon::before { content: ''; border-style: solid; border-width: 12px 0 12px 20px; border-color: transparent transparent transparent var(--lavender-dark); margin-left: 4px; }
+    .welcome-title { font-size: 42px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
+    .welcome-subtitle { font-size: 18px; color: var(--text-light); margin-bottom: 40px; line-height: 1.6; }
+    .welcome-btn { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: var(--text); border: none; padding: 18px 50px; border-radius: 30px; font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 25px rgba(143, 217, 190, 0.5); transition: all 0.3s; font-family: inherit; }
+    .welcome-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(143, 217, 190, 0.6); }
+    .welcome-login-link { margin-top: 18px; color: var(--text); font-weight: 600; text-decoration: underline; }
+
+    /* Terms Screen */
+    .terms-screen { padding: 30px 20px; }
+    .terms-header { text-align: center; margin-bottom: 20px; }
+    .terms-title { font-size: 24px; font-weight: 700; color: var(--text); }
+    .terms-content { background: var(--card-bg); border-radius: 20px; padding: 20px; margin-bottom: 20px; max-height: 50vh; overflow-y: auto; font-size: 14px; line-height: 1.8; color: var(--text); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    .terms-content h3 { margin: 15px 0 10px; color: var(--lavender-dark); }
+    .terms-agree-box { display: flex; align-items: center; gap: 12px; padding: 15px; background: var(--subtle-bg); border-radius: 15px; margin-bottom: 20px; }
+    .terms-checkbox { width: 24px; height: 24px; accent-color: var(--primary-dark); cursor: pointer; }
+    .terms-label { font-size: 15px; color: var(--text); cursor: pointer; }
+    .btn-accept { width: 100%; background: var(--disabled-bg); color: white; border: none; padding: 16px; border-radius: 25px; font-size: 18px; font-weight: 700; cursor: not-allowed; transition: all 0.3s; font-family: inherit; }
+    .btn-accept.enabled { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: var(--text); cursor: pointer; box-shadow: 0 6px 20px rgba(143, 217, 190, 0.4); }
+
+    /* Register / Login Screen */
+    .register-screen { padding: 30px 20px; }
+    .register-header { text-align: center; margin-bottom: 25px; }
+    .register-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .register-subtitle { font-size: 15px; color: var(--text-light); }
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .form-input, .form-select { width: 100%; padding: 14px 18px; border: 2px solid var(--input-border); border-radius: 15px; font-size: 16px; font-family: inherit; background: var(--card-bg); transition: all 0.3s; }
+    textarea.form-input { resize: vertical; }
+    .form-input:focus, .form-select:focus { outline: none; border-color: var(--primary-dark); box-shadow: 0 0 0 4px rgba(181, 234, 215, 0.3); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .btn-register { width: 100%; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: var(--text); border: none; padding: 16px; border-radius: 25px; font-size: 18px; font-weight: 700; cursor: pointer; margin-top: 10px; font-family: inherit; box-shadow: 0 6px 20px rgba(143, 217, 190, 0.4); transition: all 0.3s; }
+    .btn-register:hover { transform: translateY(-2px); }
+    .auth-switch-link { text-align: center; margin-top: 15px; font-size: 14px; color: var(--text-light); }
+    .auth-switch-link a { color: var(--lavender-dark); font-weight: 700; text-decoration: none; }
+
+    /* Dashboard */
+    .dashboard { padding: 0; }
+    .dash-header { position: relative; background: linear-gradient(135deg, var(--primary) 0%, var(--lavender) 100%); padding: 30px 20px 40px; border-radius: 0 0 30px 30px; }
+    .settings-gear-btn { position: absolute; top: 20px; left: 20px; z-index: 5; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.35); border: none; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .settings-gear-btn:hover { background: rgba(255,255,255,0.55); }
+    .dash-greeting { color: var(--text); opacity: 0.75; font-size: 16px; }
+    .dash-name { color: var(--text); font-size: 28px; font-weight: 700; margin-top: 5px; }
+    .dash-saved-hero { text-align: center; margin: -25px 20px 0; background: var(--card-bg); border-radius: 24px; padding: 28px 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
+    .dash-saved-label { font-size: 15px; font-weight: 700; color: var(--text-light); margin-bottom: 8px; }
+    .dash-saved-value { font-size: 44px; font-weight: 800; background: linear-gradient(135deg, var(--primary-dark) 0%, var(--lavender-dark) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .goal-card { margin: 16px 20px 6px; background: linear-gradient(135deg, var(--secondary) 0%, var(--accent) 100%); border-radius: 20px; padding: 16px 18px; }
+    .goal-card-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+    .goal-progress-bar { width: 100%; height: 12px; background: rgba(255,255,255,0.6); border-radius: 10px; overflow: hidden; }
+    .goal-progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary-dark) 0%, var(--lavender-dark) 100%); border-radius: 10px; transition: width 0.4s; }
+    .goal-card-sub { font-size: 13px; color: var(--text); margin-top: 8px; }
+    .goal-whatfor { font-size: 13px; color: var(--text); margin-top: 8px; line-height: 1.5; }
+
+    .dash-actions { padding: 16px 20px 0; }
+    .action-btn { display: flex; align-items: center; gap: 15px; background: var(--card-bg); border: none; width: 100%; padding: 18px 20px; border-radius: 20px; margin-bottom: 12px; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: all 0.3s; font-family: inherit; }
+    .action-btn:hover { transform: translateX(-5px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+    .action-icon { width: 50px; height: 50px; border-radius: 15px; display: flex; justify-content: center; align-items: center; font-size: 24px; }
+    .action-icon.skip { background: linear-gradient(135deg, #B5EAD7 0%, #8FD9BE 100%); }
+    .action-icon.purchase { background: linear-gradient(135deg, #FFDAC1 0%, #FFB88C 100%); }
+    .action-text { text-align: right; flex: 1; }
+    .action-title { font-size: 17px; font-weight: 700; color: var(--text); }
+    .action-desc { font-size: 13px; color: var(--text-light); margin-top: 3px; }
+
+    /* Form Screen */
+    .form-screen { padding: 20px; }
+    .form-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
+    .back-btn { width: 44px; height: 44px; background: var(--card-bg); border: none; border-radius: 14px; font-size: 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; }
+    .form-title { font-size: 22px; font-weight: 700; color: var(--text); }
+
+    .category-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+    .category-btn { background: var(--card-bg); border: 2px solid var(--input-border); border-radius: 15px; padding: 15px 10px; text-align: center; cursor: pointer; transition: all 0.3s; }
+    .category-btn.active { border-color: var(--primary-dark); background: rgba(181, 234, 215, 0.2); }
+    .category-icon { font-size: 28px; margin-bottom: 5px; }
+    .category-name { font-size: 13px; color: var(--text); font-weight: 600; }
+
+    .amount-input-wrap { position: relative; margin-bottom: 20px; }
+    .amount-input { width: 100%; padding: 20px; padding-left: 50px; border: 2px solid var(--input-border); border-radius: 20px; font-size: 28px; font-weight: 700; text-align: center; font-family: inherit; }
+    .amount-input:focus { outline: none; border-color: var(--primary-dark); }
+    .currency-symbol { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font-size: 24px; color: var(--text-light); }
+
+    .btn-save { width: 100%; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: var(--text); border: none; padding: 18px; border-radius: 25px; font-size: 18px; font-weight: 700; cursor: pointer; font-family: inherit; box-shadow: 0 6px 20px rgba(143, 217, 190, 0.4); margin-bottom: 12px; }
+
+    /* History */
+    .history-screen { padding: 20px; }
+    .history-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .history-title { font-size: 24px; font-weight: 700; color: var(--text); }
+    .history-list { display: flex; flex-direction: column; gap: 12px; }
+    .history-item { background: var(--card-bg); border-radius: 18px; padding: 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .history-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .history-icon.skip { background: rgba(181, 234, 215, 0.4); }
+    .history-icon.purchase { background: rgba(255, 218, 193, 0.4); }
+    .history-info { flex: 1; }
+    .history-desc { font-size: 15px; font-weight: 600; color: var(--text); }
+    .history-date { font-size: 12px; color: var(--text-light); margin-top: 3px; }
+    .history-amount { font-size: 18px; font-weight: 700; }
+    .history-amount.skip { color: #5FBE95; }
+    .history-amount.purchase { color: #FF9B6A; }
+    .history-empty { text-align: center; padding: 40px; color: var(--text-light); }
+
+    /* Investment Screen */
+    .investment-screen { padding: 20px; }
+    .invest-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .invest-tab { flex: 1; padding: 12px; background: var(--card-bg); border: 2px solid var(--input-border); border-radius: 15px; text-align: center; cursor: pointer; font-weight: 600; font-size: 14px; transition: all 0.3s; }
+    .invest-tab.active { border-color: var(--primary-dark); background: rgba(181, 234, 215, 0.2); color: var(--text); }
+    .invest-search-card { background: var(--card-bg); border-radius: 20px; padding: 50px 24px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    .invest-search-icon { font-size: 40px; margin-bottom: 16px; }
+    .invest-search-text { font-size: 15px; color: var(--text); line-height: 1.6; margin-bottom: 22px; }
+    .invest-search-link { padding: 14px 28px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: var(--text); border: none; border-radius: 16px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+
+    /* Circle Screen */
+    .circle-screen { padding: 20px; }
+    .empty-state { text-align: center; padding: 30px 15px; color: var(--text-light); background: var(--card-bg); border-radius: 20px; line-height: 1.7; }
+    .circle-option-card { background: var(--card-bg); border-radius: 20px; padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    .circle-option-card h3 { font-size: 16px; color: var(--text); margin-bottom: 12px; }
+    .circle-option-card .form-input { margin-bottom: 12px; }
+    .circle-info-card { background: linear-gradient(135deg, var(--primary) 0%, var(--lavender) 100%); border-radius: 20px; padding: 20px; margin-bottom: 20px; }
+    .circle-name { font-size: 20px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
+    .invite-section-heading { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+    .circle-invite-row { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.6); border-radius: 14px; padding: 10px 14px; font-size: 14px; color: var(--text); margin-bottom: 12px; }
+    .invite-share-btn { background: var(--card-bg); border: none; border-radius: 10px; padding: 8px 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .invite-methods { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .invite-method-btn { flex: 1; min-width: 100px; background: rgba(255,255,255,0.7); border: none; border-radius: 12px; padding: 10px 8px; font-size: 13px; font-weight: 700; cursor: pointer; color: var(--text); font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.2s; }
+    .invite-method-btn:hover { background: var(--card-bg); }
+    .picked-contacts { margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .contact-invite-row { background: rgba(255,255,255,0.7); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .contact-invite-name { font-size: 14px; font-weight: 600; color: var(--text); }
+    .contact-invite-actions { display: flex; gap: 6px; }
+    .contact-invite-btn { background: var(--card-bg); border: none; border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--text); font-family: inherit; }
+    .contact-invite-btn.whatsapp { background: #25D366; color: white; }
+    .leave-circle-btn { background: none; border: none; color: var(--text); opacity: 0.7; font-size: 13px; text-decoration: underline; cursor: pointer; font-family: inherit; }
+
+    /* Settings Screen */
+    .settings-section { margin-bottom: 24px; }
+    .settings-section-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+    .settings-row-btn { display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); border: none; width: 100%; padding: 16px 18px; border-radius: 16px; margin-bottom: 10px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.05); font-family: inherit; font-size: 15px; color: var(--text); font-weight: 600; }
+    .settings-row-btn .arrow { color: var(--text-light); }
+    .settings-row-btn.danger { color: #E06666; }
+    .brightness-row { background: var(--card-bg); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .brightness-row label { display: block; font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    .theme-toggle { display: flex; gap: 8px; }
+    .theme-btn { flex: 1; padding: 12px; border: 2px solid var(--input-border); border-radius: 14px; background: var(--card-bg); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+    .theme-btn.active { border-color: var(--primary-dark); background: rgba(181, 234, 215, 0.2); }
+    .brightness-slider { width: 100%; accent-color: var(--primary-dark); }
+    .section-subtitle { font-size: 16px; font-weight: 700; color: var(--text); margin: 18px 0 12px; }
+    .member-list, .feed-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+    .member-card { background: var(--card-bg); border-radius: 18px; padding: 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .member-avatar { width: 46px; height: 46px; min-width: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--text); }
+    .member-info { flex: 1; }
+    .member-name { font-size: 15px; font-weight: 700; color: var(--text); }
+    .member-stats { font-size: 12px; color: var(--text-light); margin-top: 3px; }
+    .member-goal { font-size: 12px; color: var(--lavender-dark); margin-top: 4px; font-weight: 600; }
+    .member-status { font-size: 12px; color: var(--text); margin-top: 6px; font-weight: 500; background: var(--subtle-bg); border-radius: 10px; padding: 6px 10px; line-height: 1.4; }
+    .member-status-empty { color: var(--text-light); font-style: italic; }
+    .member-status-edit-btn { background: none; border: none; font-size: 16px; cursor: pointer; opacity: 0.6; padding: 6px; align-self: flex-start; }
+    .member-status-edit-btn:hover { opacity: 1; }
+    .feed-item { background: var(--card-bg); border-radius: 18px; padding: 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .feed-avatar { width: 40px; height: 40px; min-width: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--text); font-size: 14px; }
+    .feed-info { flex: 1; }
+    .feed-text { font-size: 14px; color: var(--text); line-height: 1.5; }
+    .feed-amount { font-size: 13px; color: #5FBE95; font-weight: 700; margin-top: 2px; }
+    .feed-reactions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .reaction-btn { background: #F5F5F5; border: none; border-radius: 14px; padding: 4px 10px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px; font-family: inherit; transition: all 0.2s; }
+    .reaction-btn:hover { transform: translateY(-1px); }
+    .reaction-btn .reaction-count { font-size: 11px; font-weight: 700; color: var(--text-light); }
+    .reaction-btn.active { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); }
+    .reaction-btn.active .reaction-count { color: var(--text); }
+    .report-btn { background: none; border: none; font-size: 16px; cursor: pointer; opacity: 0.5; padding: 6px; }
+    .report-btn:hover { opacity: 1; }
+    .report-btn:disabled { opacity: 0.25; cursor: default; }
+
+    /* Bottom Nav */
+    .bottom-nav { position: absolute; bottom: 0; left: 0; width: 100%; background: var(--card-bg); padding: 12px 20px 20px; display: flex; justify-content: space-around; box-shadow: 0 -4px 20px rgba(0,0,0,0.08); border-radius: 25px 25px 0 0; z-index: 100; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 8px 15px; border-radius: 15px; transition: all 0.3s; background: none; border: none; font-family: inherit; }
+    .nav-item.active { background: rgba(181, 234, 215, 0.3); }
+    .nav-icon { font-size: 24px; }
+    .nav-label { font-size: 11px; font-weight: 600; color: var(--text-light); }
+    .nav-item.active .nav-label { color: var(--text); }
+
+    /* Toast */
+    .toast { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); background: var(--text); color: white; padding: 14px 28px; border-radius: 30px; font-size: 15px; font-weight: 600; z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; max-width: 85%; text-align: center; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- Welcome Screen -->
+    <div class="screen welcome-screen active" id="welcome-screen">
+      <div class="welcome-logo">
+        <div class="play-icon"></div>
+      </div>
+      <h1 class="welcome-title">SKIPAPP</h1>
+      <p class="welcome-subtitle" data-i18n-html="welcome_subtitle_html">מעגל החיסכון החכם 💚<br>דלגו על הוצאות קטנות ביחד עם המעגל שלכם, ותגשימו יעדים משותפים!</p>
+      <button class="welcome-btn" data-i18n="welcome_btn" onclick="goTo('terms-screen')">בואו נתחיל! 🚀</button>
+      <a href="#" class="welcome-login-link" data-i18n="welcome_login_link" onclick="goTo('login-screen');return false;">יש לי כבר חשבון</a>
+    </div>
+
+    <!-- Terms Screen -->
+    <div class="screen terms-screen" id="terms-screen">
+      <div class="terms-header">
+        <h2 class="terms-title" data-i18n="terms_title">📜 תנאי שימוש</h2>
+      </div>
+      <div class="terms-content" data-i18n-html="terms_content_html">
+        <h3>ברוכים הבאים ל-SKIPAPP!</h3>
+        <p>האפליקציה עוזרת לך ולמעגל החברים או המשפחה שלך לחסוך יחד, ולהגשים יעדי חיסכון אישיים.</p>
+
+        <h3>מטרת האפליקציה</h3>
+        <p>לעזור לך לפתח מודעות להוצאות קטנות ולהבין את הכוח המצטבר של חיסכון קטן לאורך זמן - ביחד עם אנשים קרובים אליך.</p>
+
+        <h3>שיתוף במעגל</h3>
+        <p>אם תצטרפו למעגל חברתי, פרטי הדילוגים שתבחרו לתעד (קטגוריה, תיאור וסכום) יהיו גלויים לחברי המעגל שלכם בלבד - לא לציבור הרחב. כל חבר יכול לדווח על תוכן לא הולם, והוא יוסתר אוטומטית לאחר מספר דיווחים.</p>
+
+        <h3>איסוף נתונים</h3>
+        <p>האפליקציה אוספת נתונים לצורך תפעול המעגלים החברתיים ולצרכים אנונימיים סטטיסטיים. המידע לא משותף עם גורמים חיצוניים.</p>
+
+        <h3>פרטיות</h3>
+        <p>אנו מחויבים להגנה על פרטיותך. הנתונים נשמרים בצורה מאובטחת.</p>
+
+        <h3>שימוש אחראי</h3>
+        <p>האפליקציה מספקת כלים חינוכיים בלבד ואינה מהווה ייעוץ פיננסי מקצועי.</p>
+      </div>
+      <div class="terms-agree-box">
+        <input type="checkbox" id="terms-agree" class="terms-checkbox" onchange="toggleAccept()">
+        <label for="terms-agree" class="terms-label" data-i18n="terms_agree_label">קראתי ואני מסכים/ה לתנאי השימוש</label>
+      </div>
+      <button class="btn-accept" id="btn-accept" data-i18n="btn_accept" onclick="acceptTerms()">המשך להרשמה</button>
+    </div>
+
+    <!-- Register Screen -->
+    <div class="screen register-screen" id="register-screen">
+      <div class="register-header">
+        <h2 class="register-title" data-i18n="register_title">📝 הרשמה</h2>
+        <p class="register-subtitle" data-i18n="register_subtitle">ספר/י לנו קצת על עצמך</p>
+      </div>
+      <form id="register-form" onsubmit="return submitRegister(event)">
+        <div class="form-group">
+          <label class="form-label" data-i18n="label_name">שם מלא</label>
+          <input type="text" class="form-input" id="reg-name" required data-i18n-placeholder="placeholder_name" placeholder="הכנס/י את שמך">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" data-i18n="label_age">גיל</label>
+            <input type="number" class="form-input" id="reg-age" required min="8" max="120" data-i18n-placeholder="label_age" placeholder="גיל">
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="label_gender">מין</label>
+            <select class="form-select" id="reg-gender" required>
+              <option value="" data-i18n="gender_choose">בחר/י</option>
+              <option value="male" data-i18n="gender_male">זכר</option>
+              <option value="female" data-i18n="gender_female">נקבה</option>
+              <option value="other" data-i18n="gender_other">אחר</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label_email">אימייל</label>
+          <input type="email" class="form-input" id="reg-email" required placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label_password">סיסמה</label>
+          <input type="password" class="form-input" id="reg-password" required minlength="6" data-i18n-placeholder="placeholder_password" placeholder="לפחות 6 תווים">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label_language">שפה מועדפת</label>
+          <select class="form-select" id="reg-language" onchange="applyLanguage(this.value)">
+            <option value="he" data-i18n="lang_he">עברית</option>
+            <option value="en" data-i18n="lang_en">English</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-register" data-i18n="btn_start_saving">התחל לחסוך! 💰</button>
+      </form>
+      <p class="auth-switch-link"><span data-i18n="have_account">יש לך כבר חשבון?</span> <a href="#" data-i18n="login_here" onclick="goTo('login-screen');return false;">כניסה כאן</a></p>
+    </div>
+
+    <!-- Login Screen -->
+    <div class="screen register-screen" id="login-screen">
+      <div class="register-header">
+        <h2 class="register-title" data-i18n="login_title">🔑 כניסה</h2>
+        <p class="register-subtitle" data-i18n="login_subtitle">התחבר/י לחשבון הקיים שלך</p>
+      </div>
+      <form id="login-form" onsubmit="return submitLogin(event)">
+        <div class="form-group">
+          <label class="form-label" data-i18n="label_email">אימייל</label>
+          <input type="email" class="form-input" id="login-email" required placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label_password">סיסמה</label>
+          <input type="password" class="form-input" id="login-password" required data-i18n-placeholder="placeholder_password_login" placeholder="הסיסמה שלך">
+        </div>
+        <button type="submit" class="btn-register" data-i18n="btn_login">כניסה 🔓</button>
+      </form>
+      <p class="auth-switch-link"><span data-i18n="no_account">אין לך חשבון?</span> <a href="#" data-i18n="register_here" onclick="goTo('terms-screen');return false;">הירשם/י כאן</a></p>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="screen dashboard" id="dashboard">
+      <div class="dash-header">
+        <button class="settings-gear-btn" onclick="goTo('settings-screen')" data-i18n-title="settings_title" title="הגדרות חשבון">⚙️</button>
+        <p class="dash-greeting" data-i18n="greeting">שלום,</p>
+        <h2 class="dash-name" id="user-name">משתמש</h2>
+      </div>
+      <div class="dash-saved-hero">
+        <div class="dash-saved-label" data-i18n="stat_saved">נחסך</div>
+        <div class="dash-saved-value" id="stat-saved">₪0</div>
+      </div>
+
+      <div class="goal-card" id="goal-card" style="display:none;">
+        <div class="goal-card-title" id="goal-card-title"></div>
+        <div class="goal-progress-bar"><div class="goal-progress-fill" id="goal-progress-fill" style="width:0%;"></div></div>
+        <div class="goal-card-sub" id="goal-card-sub"></div>
+      </div>
+
+      <div class="dash-actions">
+        <button class="action-btn" onclick="goTo('skip-form')">
+          <div class="action-icon skip">✓</div>
+          <div class="action-text">
+            <div class="action-title" data-i18n="action_add_skip_title">הוסף דילוג</div>
+            <div class="action-desc" data-i18n="action_add_skip_desc">תעד קנייה שדילגת עליה</div>
+          </div>
+        </button>
+        <button class="action-btn" onclick="goTo('purchase-form')">
+          <div class="action-icon purchase">🛒</div>
+          <div class="action-text">
+            <div class="action-title" data-i18n="action_add_purchase_title">הוסף קנייה</div>
+            <div class="action-desc" data-i18n="action_add_purchase_desc">תעד קנייה שביצעת</div>
+          </div>
+        </button>
+        <button class="action-btn" onclick="goTo('circle-screen')">
+          <div class="action-icon" style="background: linear-gradient(135deg, #C7CEEA 0%, #9FA8D9 100%);">👥</div>
+          <div class="action-text">
+            <div class="action-title" data-i18n="action_circle_title">המעגל שלי</div>
+            <div class="action-desc" data-i18n="action_circle_desc">ראו מה החברים דילגו וחסכו</div>
+          </div>
+        </button>
+        <button class="action-btn" onclick="goTo('goal-screen')">
+          <div class="action-icon" style="background: linear-gradient(135deg, #FFB7B2 0%, #FF9B9B 100%);">🎯</div>
+          <div class="action-text">
+            <div class="action-title" data-i18n="action_goal_title">יעד החיסכון שלי</div>
+            <div class="action-desc" data-i18n="action_goal_desc">הגדר/י למה את/ה חוסכ/ת</div>
+          </div>
+        </button>
+        <button class="action-btn" onclick="goTo('history-screen')">
+          <div class="action-icon" style="background: linear-gradient(135deg, #B8A9D4 0%, #9B89C4 100%);">📊</div>
+          <div class="action-text">
+            <div class="action-title" data-i18n="action_history_title">היסטוריה</div>
+            <div class="action-desc" data-i18n="action_history_desc">צפה בכל הפעילות שלך</div>
+          </div>
+        </button>
+        <button class="action-btn" onclick="goTo('investment-screen')">
+          <div class="action-icon" style="background: linear-gradient(135deg, #FFD9A0 0%, #FFCC80 100%);">💡</div>
+          <div class="action-text">
+            <div class="action-title" data-i18n="action_invest_title">אפיקי השקעה</div>
+            <div class="action-desc" data-i18n="action_invest_desc">למד איך להשקיע את החיסכון</div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Skip Form -->
+    <div class="screen form-screen" id="skip-form">
+      <div class="form-header">
+        <button class="back-btn" onclick="goTo('dashboard')">→</button>
+        <h2 class="form-title" data-i18n="skip_form_title">הוסף דילוג</h2>
+      </div>
+      <p style="color: var(--text-light); margin-bottom: 20px; font-size: 14px;" data-i18n="skip_form_question">על מה דילגת היום?</p>
+      <div class="category-grid" id="skip-categories">
+        <div class="category-btn" onclick="selectCategory(this, 'food')"><div class="category-icon">🍕</div><div class="category-name" data-i18n="cat_food">אוכל</div></div>
+        <div class="category-btn" onclick="selectCategory(this, 'drink')"><div class="category-icon">☕</div><div class="category-name" data-i18n="cat_drink">שתייה</div></div>
+        <div class="category-btn" onclick="selectCategory(this, 'fun')"><div class="category-icon">🎬</div><div class="category-name" data-i18n="cat_fun">בילויים</div></div>
+        <div class="category-btn" onclick="selectCategory(this, 'shopping')"><div class="category-icon">🛍️</div><div class="category-name" data-i18n="cat_shopping">קניות</div></div>
+        <div class="category-btn" onclick="selectCategory(this, 'transport')"><div class="category-icon">🚗</div><div class="category-name" data-i18n="cat_transport">תחבורה</div></div>
+        <div class="category-btn" onclick="selectCategory(this, 'other')"><div class="category-icon">📦</div><div class="category-name" data-i18n="cat_other">אחר</div></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="label_desc">תיאור קצר</label>
+        <input type="text" class="form-input" id="skip-desc" data-i18n-placeholder="placeholder_skip_desc" placeholder="לדוגמה: קפה בבוקר">
+      </div>
+      <div class="amount-input-wrap">
+        <span class="currency-symbol">₪</span>
+        <input type="number" class="amount-input" id="skip-amount" placeholder="0" min="1">
+      </div>
+      <p style="color: var(--text-light); margin-bottom: 12px; font-size: 12px;" data-i18n="skip_share_note">אם את/ה במעגל, הדילוג הזה ישותף עם חברי המעגל שלך 💚</p>
+      <button class="btn-save" data-i18n="btn_save_skip" onclick="saveSkip()">שמור דילוג ✓</button>
+    </div>
+
+    <!-- Purchase Form -->
+    <div class="screen form-screen" id="purchase-form">
+      <div class="form-header">
+        <button class="back-btn" onclick="goTo('dashboard')">→</button>
+        <h2 class="form-title" data-i18n="purchase_form_title">הוסף קנייה</h2>
+      </div>
+      <p style="color: var(--text-light); margin-bottom: 20px; font-size: 14px;" data-i18n="purchase_form_question">מה קנית היום?</p>
+      <div class="category-grid" id="purchase-categories">
+        <div class="category-btn" onclick="selectCategory(this, 'food')"><div class="category-icon">🍕</div><div class="category-name" data-i18n="cat_food">אוכל</div></div>
+        <div class="category-btn" onclick="selectCategory(this, 'drink')"><div class="category-icon">☕</div><div class="category-name" data-i18n="cat_drink">שתייה</div></div>
+        <div class="category-btn" onclick="selectCategory(this, 'fun')"><div class="category-icon">🎬</div><div class="category-name" data-i18n="cat_fun">בילויים</div></div>
+        <div class="category-btn" onclick="selectCategory(this, 'shopping')"><div class="category-icon">🛍️</div><div class="category-name" data-i18n="cat_shopping">קניות</div></div>
+        <div class="category-btn" onclick="selectCategory(this, 'transport')"><div class="category-icon">🚗</div><div class="category-name" data-i18n="cat_transport">תחבורה</div></div>
+        <div class="category-btn" onclick="selectCategory(this, 'other')"><div class="category-icon">📦</div><div class="category-name" data-i18n="cat_other">אחר</div></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="label_desc">תיאור קצר</label>
+        <input type="text" class="form-input" id="purchase-desc" data-i18n-placeholder="placeholder_purchase_desc" placeholder="לדוגמה: ארוחת צהריים">
+      </div>
+      <div class="amount-input-wrap">
+        <span class="currency-symbol">₪</span>
+        <input type="number" class="amount-input" id="purchase-amount" placeholder="0" min="1">
+      </div>
+      <button class="btn-save" style="background: linear-gradient(135deg, var(--accent) 0%, #FF9B9B 100%);" data-i18n="btn_save_purchase" onclick="savePurchase()">שמור קנייה 🛒</button>
+    </div>
+
+    <!-- History Screen -->
+    <div class="screen history-screen" id="history-screen">
+      <div class="history-header">
+        <button class="back-btn" onclick="goTo('dashboard')">→</button>
+        <h2 class="history-title" data-i18n="history_title">היסטוריה</h2>
+      </div>
+      <button class="settings-row-btn" onclick="goTo('activity-log-screen')">
+        <span data-i18n="activity_log_link">📋 יומן פעילות</span>
+        <span class="arrow">‹</span>
+      </button>
+      <div class="history-list" id="history-list">
+        <div class="history-empty">
+          <p data-i18n="history_empty_title">עדיין אין פעילות</p>
+          <p style="font-size: 13px; margin-top: 8px;" data-i18n="history_empty_sub">התחל לתעד דילוגים וקניות!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity Log Screen -->
+    <div class="screen form-screen" id="activity-log-screen">
+      <div class="form-header">
+        <button class="back-btn" onclick="goTo('history-screen')">→</button>
+        <h2 class="form-title" data-i18n="activity_log_title">יומן פעילות</h2>
+      </div>
+      <div class="history-list" id="activity-log-list">
+        <div class="history-empty">
+          <p data-i18n="activity_log_empty">עדיין אין פעילות רשומה</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Investment Screen -->
+    <div class="screen investment-screen" id="investment-screen">
+      <div class="form-header">
+        <button class="back-btn" onclick="goTo('dashboard')">→</button>
+        <h2 class="form-title" data-i18n="invest_title">אפיקי השקעה</h2>
+      </div>
+      <div class="invest-tabs">
+        <div class="invest-tab active" data-i18n="invest_tab_adult" onclick="showInvestTab('adult')">למבוגרים (18+)</div>
+        <div class="invest-tab" data-i18n="invest_tab_youth" onclick="showInvestTab('youth')">לנוער</div>
+      </div>
+      <div id="invest-adult">
+        <div class="invest-search-card">
+          <div class="invest-search-icon">🔍</div>
+          <p class="invest-search-text" data-i18n="invest_search_adult_text">רוצה/ה ללמוד עוד על חיסכון והשקעות למבוגרים?</p>
+          <button class="invest-search-link" data-i18n="invest_search_btn" onclick="openInvestSearch('adult')">🌐 חפש/י באינטרנט</button>
+        </div>
+      </div>
+      <div id="invest-youth" style="display: none;">
+        <div class="invest-search-card">
+          <div class="invest-search-icon">🔍</div>
+          <p class="invest-search-text" data-i18n="invest_search_youth_text">רוצה/ה ללמוד עוד על חיסכון לבני נוער?</p>
+          <button class="invest-search-link" data-i18n="invest_search_btn" onclick="openInvestSearch('youth')">🌐 חפש/י באינטרנט</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Circle Screen -->
+    <div class="screen circle-screen" id="circle-screen">
+      <div class="form-header">
+        <button class="back-btn" onclick="goTo('dashboard')">→</button>
+        <h2 class="form-title" data-i18n="circle_title">המעגל שלי</h2>
+      </div>
+
+      <div id="circle-no-firebase" style="display:none;">
+        <div class="empty-state">
+          <p data-i18n="circle_no_firebase_1">🔧 תכונת המעגל החברתי דורשת חיבור ל-Firebase (Firestore + Auth).</p>
+          <p style="margin-top:8px;font-size:13px;" data-i18n="circle_no_firebase_2">ראו את קובץ ה-FIREBASE-SETUP בפרויקט להוראות הגדרה.</p>
+        </div>
+      </div>
+
+      <div id="circle-setup" style="display:none;">
+        <div class="circle-option-card">
+          <h3 data-i18n="circle_create_title">✨ צור מעגל חדש</h3>
+          <input class="form-input" id="new-circle-name" data-i18n-placeholder="placeholder_circle_name" placeholder="שם המעגל (למשל: החברים מהעבודה)">
+          <button class="btn-save" data-i18n="btn_create_circle" onclick="createCircle()">צור מעגל 🎉</button>
+        </div>
+        <div class="circle-option-card">
+          <h3 data-i18n="circle_join_title">🤝 הצטרף למעגל קיים</h3>
+          <input class="form-input" id="join-circle-code" data-i18n-placeholder="placeholder_invite_code" placeholder="קוד הזמנה" style="text-transform:uppercase;">
+          <button class="btn-save" style="background: linear-gradient(135deg, var(--lavender) 0%, var(--lavender-dark) 100%); color: var(--text);" data-i18n="btn_join_circle" onclick="joinCircleWithCode()">הצטרף למעגל 🤝</button>
+        </div>
+      </div>
+
+      <div id="circle-view" style="display:none;">
+        <div class="circle-info-card">
+          <div class="circle-name" id="circle-name-display"></div>
+          <div class="invite-section-heading" data-i18n="invite_section_heading">📢 הזמן חברים למעגל:</div>
+          <div class="circle-invite-row">
+            <span><span data-i18n="invite_code_label">קוד הזמנה:</span> <b id="circle-invite-code"></b></span>
+            <button class="invite-share-btn" data-i18n="btn_share" onclick="shareInvite()">📤 שתף</button>
+          </div>
+          <div class="invite-methods">
+            <button class="invite-method-btn" data-i18n="btn_whatsapp" onclick="inviteViaWhatsappGeneric()">💬 WhatsApp</button>
+            <button class="invite-method-btn" data-i18n="btn_sms" onclick="inviteViaSmsGeneric()">✉️ SMS</button>
+            <button class="invite-method-btn" id="contact-picker-btn" style="display:none;" data-i18n="btn_contacts" onclick="inviteFromContacts()">📇 מאנשי קשר</button>
+          </div>
+          <div class="picked-contacts" id="picked-contacts" style="display:none;"></div>
+          <button class="leave-circle-btn" data-i18n="btn_leave_circle" onclick="leaveCircle()">עזוב מעגל</button>
+        </div>
+
+        <h3 class="section-subtitle" data-i18n="section_members">👥 חברי המעגל</h3>
+        <div class="member-list" id="member-list"></div>
+
+        <h3 class="section-subtitle" data-i18n="section_feed">💚 מה החברים דילגו</h3>
+        <div class="feed-list" id="feed-list"></div>
+      </div>
+    </div>
+
+    <!-- Goal Screen -->
+    <div class="screen form-screen goal-screen" id="goal-screen">
+      <div class="form-header">
+        <button class="back-btn" onclick="goTo('dashboard')">→</button>
+        <h2 class="form-title" data-i18n="goal_title">יעד החיסכון שלי</h2>
+      </div>
+      <div class="goal-card" id="goal-progress-card" style="display:none;"></div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="label_goal_title">מה היעד שלך?</label>
+        <input class="form-input" id="goal-title" data-i18n-placeholder="placeholder_goal_title" placeholder="למשל: טיול לאילת">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="label_goal_target">כמה תרצה/י לחסוך?</label>
+        <div class="amount-input-wrap">
+          <span class="currency-symbol">₪</span>
+          <input type="number" class="amount-input" id="goal-target" placeholder="0" min="1">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="label_goal_whatfor">מה תעשה/י עם זה כשתגיע/י ליעד?</label>
+        <textarea class="form-input" id="goal-whatfor" rows="3" data-i18n-placeholder="placeholder_goal_whatfor" placeholder="ספר/י לנו..."></textarea>
+      </div>
+      <button class="btn-save" data-i18n="btn_save_goal" onclick="saveGoal()">שמור יעד 🎯</button>
+    </div>
+
+    <!-- Settings Screen -->
+    <div class="screen form-screen settings-screen" id="settings-screen">
+      <div class="form-header">
+        <button class="back-btn" onclick="goTo('dashboard')">→</button>
+        <h2 class="form-title" data-i18n="settings_title">הגדרות חשבון</h2>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title" data-i18n="section_profile">👤 פרופיל</div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label_name">שם מלא</label>
+          <input type="text" class="form-input" id="settings-name" data-i18n-placeholder="settings_name_placeholder" placeholder="השם שלך">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label_age">גיל</label>
+          <input type="number" class="form-input" id="settings-age" min="8" max="120" data-i18n-placeholder="label_age" placeholder="גיל">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label_nickname">כינוי (יוצג לחברי המעגל)</label>
+          <input type="text" class="form-input" id="settings-nickname" data-i18n-placeholder="placeholder_nickname" placeholder="למשל: דני (ברירת מחדל: השם המלא)">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label_gender">מין</label>
+          <select class="form-select" id="settings-gender">
+            <option value="" data-i18n="gender_choose">בחר/י</option>
+            <option value="male" data-i18n="gender_male">זכר</option>
+            <option value="female" data-i18n="gender_female">נקבה</option>
+            <option value="other" data-i18n="gender_other">אחר</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title" data-i18n="section_preferences">🎨 העדפות</div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label_language">שפה</label>
+          <select class="form-select" id="settings-language" onchange="applyLanguage(this.value)">
+            <option value="he" data-i18n="lang_he">עברית</option>
+            <option value="en" data-i18n="lang_en">English</option>
+          </select>
+        </div>
+        <div class="brightness-row">
+          <label data-i18n="theme_label">מצב תצוגה:</label>
+          <div class="theme-toggle">
+            <button type="button" class="theme-btn active" id="theme-btn-light" data-i18n="theme_light" onclick="setThemeChoice('light')">☀️ בהיר</button>
+            <button type="button" class="theme-btn" id="theme-btn-dark" data-i18n="theme_dark" onclick="setThemeChoice('dark')">🌙 כהה</button>
+          </div>
+        </div>
+        <div class="brightness-row">
+          <label><span data-i18n="brightness_label">בהירות מסך:</span> <span id="brightness-value">100%</span></label>
+          <input type="range" class="brightness-slider" id="settings-brightness" min="60" max="130" step="5" value="100" oninput="previewBrightness(this.value)">
+        </div>
+      </div>
+
+      <button class="btn-save" data-i18n="btn_save_settings" onclick="saveAccountSettings()">שמור שינויים ✓</button>
+
+      <div class="settings-section" style="margin-top:10px;">
+        <div class="settings-section-title" data-i18n="section_info_share">ℹ️ מידע ושיתוף</div>
+        <button class="settings-row-btn" onclick="goTo('settings-terms-screen')">
+          <span data-i18n="settings_terms_row">📜 הוראות שימוש ותנאים</span>
+          <span class="arrow">‹</span>
+        </button>
+        <button class="settings-row-btn" onclick="goTo('circle-screen')">
+          <span data-i18n="settings_invite_row">👥 הזמנת חברים למעגל</span>
+          <span class="arrow">‹</span>
+        </button>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title" data-i18n="section_account">🔐 חשבון</div>
+        <button class="settings-row-btn danger" onclick="resetApp()">
+          <span data-i18n="btn_logout">🚪 התנתק והירשם מחדש</span>
+        </button>
+        <button class="settings-row-btn danger" onclick="deleteAccount()">
+          <span data-i18n="btn_delete_account">🗑️ מחק חשבון לצמיתות</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Settings: Terms Viewer (read-only) -->
+    <div class="screen terms-screen" id="settings-terms-screen">
+      <div class="form-header" style="margin-bottom:20px;">
+        <button class="back-btn" onclick="goTo('settings-screen')">→</button>
+        <h2 class="form-title" data-i18n="settings_terms_title">הוראות שימוש</h2>
+      </div>
+      <div class="terms-content" style="max-height:none;" data-i18n-html="terms_content_html">
+        <h3>ברוכים הבאים ל-SKIPAPP!</h3>
+        <p>האפליקציה עוזרת לך ולמעגל החברים או המשפחה שלך לחסוך יחד, ולהגשים יעדי חיסכון אישיים.</p>
+
+        <h3>מטרת האפליקציה</h3>
+        <p>לעזור לך לפתח מודעות להוצאות קטנות ולהבין את הכוח המצטבר של חיסכון קטן לאורך זמן - ביחד עם אנשים קרובים אליך. השימוש באפליקציה הוא למטרת חיסכון וניהול הוצאות אישי בלבד.</p>
+
+        <h3>שיתוף במעגל</h3>
+        <p>אם תצטרפו למעגל חברתי, פרטי הדילוגים שתבחרו לתעד (קטגוריה, תיאור וסכום) יהיו גלויים לחברי המעגל שלכם בלבד - לא לציבור הרחב. כל חבר יכול לדווח על תוכן לא הולם, והוא יוסתר אוטומטית לאחר מספר דיווחים.</p>
+
+        <h3>איסוף נתונים</h3>
+        <p>האפליקציה אוספת נתונים לצורך תפעול המעגלים החברתיים ולצרכים אנונימיים סטטיסטיים. המידע לא משותף עם גורמים חיצוניים.</p>
+
+        <h3>פרטיות</h3>
+        <p>אנו מחויבים להגנה על פרטיותך. הנתונים נשמרים בצורה מאובטחת.</p>
+
+        <h3>שימוש אחראי</h3>
+        <p>האפליקציה מספקת כלים חינוכיים בלבד ואינה מהווה ייעוץ פיננסי מקצועי.</p>
+      </div>
+    </div>
+
+    <!-- Brightness overlay -->
+    <div class="brightness-overlay" id="brightness-overlay"></div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" id="bottom-nav" style="display: none;">
+      <button class="nav-item active" onclick="goTo('dashboard')">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label" data-i18n="nav_home">בית</span>
+      </button>
+      <button class="nav-item" onclick="goTo('circle-screen')">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label" data-i18n="nav_circle">מעגל</span>
+      </button>
+      <button class="nav-item" onclick="goTo('history-screen')">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label" data-i18n="nav_history">היסטוריה</span>
+      </button>
+      <button class="nav-item" onclick="goTo('investment-screen')">
+        <span class="nav-icon">💡</span>
+        <span class="nav-label" data-i18n="nav_invest">השקעות</span>
+      </button>
+    </nav>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    // ========== FIREBASE CONFIGURATION ==========
+    // ⚠️ IMPORTANT: Replace with your Firebase config! See FIREBASE-SETUP.
+    const firebaseConfig = {
+      apiKey: "AIzaSyDzPSY4vsIUX8qlp0I8_bBolZ1O7CaMDsc",
+      authDomain: "skipp-app-new.firebaseapp.com",
+      projectId: "skipp-app-new",
+      storageBucket: "skipp-app-new.firebasestorage.app",
+      messagingSenderId: "1083330335906",
+      appId: "1:1083330335906:web:8b8d24482193c168da33fb",
+      measurementId: "G-SQVTRYR5TQ"
+    };
+
+    const firebaseConfigured = firebaseConfig.apiKey !== "YOUR_API_KEY_HERE";
+    let analytics = null;
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let currentCircle = null;
+    let memberListUnsub = null;
+    let feedListUnsub = null;
+    let lastFeedPosts = [];
+
+    try {
+      if (firebaseConfigured) {
+        firebase.initializeApp(firebaseConfig);
+        analytics = firebase.analytics();
+        auth = firebase.auth();
+        db = firebase.firestore();
+        console.log("✅ Firebase initialized (Auth + Firestore + Analytics)");
+      } else {
+        console.warn("⚠️ Firebase not configured - social circle features disabled, running in local demo mode");
+      }
+    } catch (e) {
+      console.error("Firebase init error:", e);
+    }
+
+    function isFirebaseReady() {
+      return firebaseConfigured && !!auth && !!db;
+    }
+
+    // Track event helper
+    function trackEvent(eventName, params = {}) {
+      if (analytics) {
+        analytics.logEvent(eventName, params);
+        console.log("📊 Event:", eventName, params);
+      }
+    }
+
+    // Set user properties
+    function setUserProperties(props) {
+      if (analytics) {
+        Object.keys(props).forEach(key => {
+          analytics.setUserProperties({ [key]: props[key] });
+        });
+        console.log("👤 User properties set:", props);
+      }
+    }
+
+    // ========== APP STATE ==========
+    let app = {
+      termsAccepted: false,
+      user: null,
+      skips: [],
+      purchases: [],
+      streak: 0,
+      lastActivity: null,
+      activityLog: []
+    };
+
+    let selectedCategory = '';
+
+    // ========== LOAD/SAVE ==========
+    function save() {
+      localStorage.setItem('skipapp_data', JSON.stringify(app));
+    }
+
+    function load() {
+      const data = localStorage.getItem('skipapp_data');
+      if (data) {
+        app = JSON.parse(data);
+        if (!app.activityLog) app.activityLog = [];
+        return true;
+      }
+      return false;
+    }
+
+    function logActivity(key, params) {
+      app.activityLog.unshift({ key, params: params || {}, date: new Date().toISOString() });
+      if (app.activityLog.length > 200) app.activityLog.length = 200;
+      save();
+    }
+
+    // ========== SECURITY HELPERS ==========
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str == null ? '' : String(str);
+      return div.innerHTML;
+    }
+
+    // ========== CONTENT MODERATION ==========
+    const BLOCKED_WORDS = [
+      'זונה', 'שרמוטה', 'מניאק', 'חרא', 'מפגר', 'טמבל', 'אידיוט', 'דפוק',
+      'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'idiot', 'stupid'
+    ];
+    function moderateText(text) {
+      if (!text) return true;
+      const normalized = text.toLowerCase();
+      return !BLOCKED_WORDS.some(w => normalized.includes(w));
+    }
+
+    // ========== I18N ==========
+    let currentLang = 'he';
+    let lastMembers = [];
+
+    const translations = {
+      he: {
+        app_title: 'SKIPAPP - מעגל החיסכון החכם',
+        welcome_subtitle_html: 'מעגל החיסכון החכם 💚<br>דלגו על הוצאות קטנות ביחד עם המעגל שלכם, ותגשימו יעדים משותפים!',
+        welcome_btn: 'בואו נתחיל! 🚀',
+        welcome_login_link: 'יש לי כבר חשבון',
+        terms_title: '📜 תנאי שימוש',
+        terms_content_html: `
+          <h3>ברוכים הבאים ל-SKIPAPP!</h3>
+          <p>האפליקציה עוזרת לך ולמעגל החברים או המשפחה שלך לחסוך יחד, ולהגשים יעדי חיסכון אישיים.</p>
+          <h3>מטרת האפליקציה</h3>
+          <p>לעזור לך לפתח מודעות להוצאות קטנות ולהבין את הכוח המצטבר של חיסכון קטן לאורך זמן - ביחד עם אנשים קרובים אליך. השימוש באפליקציה הוא למטרת חיסכון וניהול הוצאות אישי בלבד.</p>
+          <h3>שיתוף במעגל</h3>
+          <p>אם תצטרפו למעגל חברתי, פרטי הדילוגים שתבחרו לתעד (קטגוריה, תיאור וסכום) יהיו גלויים לחברי המעגל שלכם בלבד - לא לציבור הרחב. כל חבר יכול לדווח על תוכן לא הולם, והוא יוסתר אוטומטית לאחר מספר דיווחים.</p>
+          <h3>איסוף נתונים</h3>
+          <p>האפליקציה אוספת נתונים לצורך תפעול המעגלים החברתיים ולצרכים אנונימיים סטטיסטיים. המידע לא משותף עם גורמים חיצוניים.</p>
+          <h3>פרטיות</h3>
+          <p>אנו מחויבים להגנה על פרטיותך. הנתונים נשמרים בצורה מאובטחת.</p>
+          <h3>שימוש אחראי</h3>
+          <p>האפליקציה מספקת כלים חינוכיים בלבד ואינה מהווה ייעוץ פיננסי מקצועי.</p>
+        `,
+        terms_agree_label: 'קראתי ואני מסכים/ה לתנאי השימוש',
+        btn_accept: 'המשך להרשמה',
+        register_title: '📝 הרשמה',
+        register_subtitle: 'ספר/י לנו קצת על עצמך',
+        label_name: 'שם מלא',
+        placeholder_name: 'הכנס/י את שמך',
+        label_age: 'גיל',
+        label_nickname: 'כינוי (יוצג לחברי המעגל)',
+        placeholder_nickname: 'למשל: דני (ברירת מחדל: השם המלא)',
+        label_gender: 'מין',
+        gender_choose: 'בחר/י',
+        gender_male: 'זכר',
+        gender_female: 'נקבה',
+        gender_other: 'אחר',
+        label_email: 'אימייל',
+        label_password: 'סיסמה',
+        placeholder_password: 'לפחות 6 תווים',
+        placeholder_password_login: 'הסיסמה שלך',
+        label_language: 'שפה מועדפת',
+        lang_he: 'עברית',
+        lang_en: 'English',
+        btn_start_saving: 'התחל לחסוך! 💰',
+        have_account: 'יש לך כבר חשבון?',
+        login_here: 'כניסה כאן',
+        login_title: '🔑 כניסה',
+        login_subtitle: 'התחבר/י לחשבון הקיים שלך',
+        btn_login: 'כניסה 🔓',
+        no_account: 'אין לך חשבון?',
+        register_here: 'הירשם/י כאן',
+        greeting: 'שלום,',
+        stat_saved: 'נחסך',
+        action_add_skip_title: 'הוסף דילוג',
+        action_add_skip_desc: 'תעד קנייה שדילגת עליה',
+        action_add_purchase_title: 'הוסף קנייה',
+        action_add_purchase_desc: 'תעד קנייה שביצעת',
+        action_circle_title: 'המעגל שלי',
+        action_circle_desc: 'ראו מה החברים דילגו וחסכו',
+        action_goal_title: 'יעד החיסכון שלי',
+        action_goal_desc: 'הגדר/י למה את/ה חוסכ/ת',
+        action_history_title: 'היסטוריה',
+        action_history_desc: 'צפה בכל הפעילות שלך',
+        action_invest_title: 'אפיקי השקעה',
+        action_invest_desc: 'למד איך להשקיע את החיסכון',
+        skip_form_title: 'הוסף דילוג',
+        skip_form_question: 'על מה דילגת היום?',
+        label_desc: 'תיאור קצר',
+        placeholder_skip_desc: 'לדוגמה: קפה בבוקר',
+        skip_share_note: 'אם את/ה במעגל, הדילוג הזה ישותף עם חברי המעגל שלך 💚',
+        btn_save_skip: 'שמור דילוג ✓',
+        purchase_form_title: 'הוסף קנייה',
+        purchase_form_question: 'מה קנית היום?',
+        placeholder_purchase_desc: 'לדוגמה: ארוחת צהריים',
+        btn_save_purchase: 'שמור קנייה 🛒',
+        cat_food: 'אוכל',
+        cat_drink: 'שתייה',
+        cat_fun: 'בילויים',
+        cat_shopping: 'קניות',
+        cat_transport: 'תחבורה',
+        cat_other: 'אחר',
+        history_title: 'היסטוריה',
+        history_empty_title: 'עדיין אין פעילות',
+        history_empty_sub: 'התחל לתעד דילוגים וקניות!',
+        invest_title: 'אפיקי השקעה',
+        invest_tab_adult: 'למבוגרים (18+)',
+        invest_tab_youth: 'לנוער',
+        invest_search_adult_text: 'רוצה/ה ללמוד עוד על חיסכון והשקעות למבוגרים?',
+        invest_search_youth_text: 'רוצה/ה ללמוד עוד על חיסכון לבני נוער?',
+        invest_search_btn: '🌐 חפש/י באינטרנט',
+        circle_title: 'המעגל שלי',
+        circle_no_firebase_1: '🔧 תכונת המעגל החברתי דורשת חיבור ל-Firebase (Firestore + Auth).',
+        circle_no_firebase_2: 'ראו את קובץ ה-FIREBASE-SETUP בפרויקט להוראות הגדרה.',
+        circle_create_title: '✨ צור מעגל חדש',
+        placeholder_circle_name: 'שם המעגל (למשל: החברים מהעבודה)',
+        btn_create_circle: 'צור מעגל 🎉',
+        circle_join_title: '🤝 הצטרף למעגל קיים',
+        placeholder_invite_code: 'קוד הזמנה',
+        btn_join_circle: 'הצטרף למעגל 🤝',
+        invite_section_heading: '📢 הזמן חברים למעגל:',
+        invite_code_label: 'קוד הזמנה:',
+        btn_share: '📤 שתף',
+        btn_whatsapp: '💬 WhatsApp',
+        btn_sms: '✉️ SMS',
+        btn_contacts: '📇 מאנשי קשר',
+        btn_leave_circle: 'עזוב מעגל',
+        section_members: '👥 חברי המעגל',
+        section_feed: '💚 מה החברים דילגו',
+        no_members: 'אין עדיין חברים במעגל',
+        no_feed: 'עדיין אין דילוגים משותפים',
+        member_default_name: 'חבר/ה',
+        report_title: 'דווח על תוכן לא הולם',
+        status_empty_prompt: 'הוסף/י משפט קצר על מה את/ה מדלג/ה או חוסכ/ת...',
+        status_edit_title: 'ערוך/י סטטוס',
+        prompt_status: 'על מה את/ה מדלג/ת או חוסכ/ת עכשיו?',
+        toast_status_saved: 'הסטטוס עודכן! 💬',
+        toast_status_moderation: 'הטקסט לא עומד בכללי הקהילה, נא לנסח מחדש',
+        toast_status_need_circle: 'צריך להיות במעגל כדי לעדכן סטטוס',
+        activity_log_title: 'יומן פעילות',
+        activity_log_link: '📋 יומן פעילות',
+        activity_log_empty: 'עדיין אין פעילות רשומה',
+        activity_account_created: 'נרשמת לאפליקציה 🎉',
+        activity_login: 'התחברת לחשבון 👋',
+        activity_circle_created: 'יצרת מעגל "{name}" ✨',
+        activity_circle_joined: 'הצטרפת למעגל "{name}" 🤝',
+        activity_circle_left: 'עזבת את המעגל "{name}" 🚪',
+        activity_invite_sent: 'שלחת הזמנה למעגל (דרך {method}) 📤',
+        activity_nickname_changed: 'שינית כינוי ל-"{nickname}" ✏️',
+        activity_goal_saved: 'הגדרת יעד חיסכון: "{title}" 🎯',
+        activity_status_updated: 'עדכנת סטטוס במעגל: "{status}" 💬',
+        goal_title: 'יעד החיסכון שלי',
+        label_goal_title: 'מה היעד שלך?',
+        placeholder_goal_title: 'למשל: טיול לאילת',
+        label_goal_target: 'כמה תרצה/י לחסוך?',
+        label_goal_whatfor: 'מה תעשה/י עם זה כשתגיע/י ליעד?',
+        placeholder_goal_whatfor: 'ספר/י לנו...',
+        btn_save_goal: 'שמור יעד 🎯',
+        settings_title: 'הגדרות חשבון',
+        section_profile: '👤 פרופיל',
+        settings_name_placeholder: 'השם שלך',
+        section_preferences: '🎨 העדפות',
+        theme_label: 'מצב תצוגה:',
+        theme_light: '☀️ בהיר',
+        theme_dark: '🌙 כהה',
+        brightness_label: 'בהירות מסך:',
+        btn_save_settings: 'שמור שינויים ✓',
+        section_info_share: 'ℹ️ מידע ושיתוף',
+        settings_terms_row: '📜 הוראות שימוש ותנאים',
+        settings_invite_row: '👥 הזמנת חברים למעגל',
+        section_account: '🔐 חשבון',
+        btn_logout: '🚪 התנתק והירשם מחדש',
+        btn_delete_account: '🗑️ מחק חשבון לצמיתות',
+        confirm_delete_account: 'למחוק את החשבון לצמיתות? תוכל/י להירשם מחדש עם אותו אימייל, אך כל הנתונים (כולל היסטוריית מעגל) יימחקו סופית.',
+        toast_account_deleted: 'החשבון נמחק',
+        toast_delete_requires_relogin: 'מסיבות אבטחה, יש להתחבר מחדש (Log in) ואז לנסות למחוק שוב',
+        toast_delete_error: 'שגיאה במחיקת החשבון',
+        settings_terms_title: 'הוראות שימוש',
+        nav_home: 'בית',
+        nav_circle: 'מעגל',
+        nav_history: 'היסטוריה',
+        nav_invest: 'השקעות',
+        toast_accept_terms: 'יש לאשר את תנאי השימוש',
+        toast_welcome: 'ברוך הבא, {name}! 🎉',
+        toast_fill_all: 'נא למלא את כל השדות',
+        toast_password_short: 'הסיסמה חייבת להכיל לפחות 6 תווים',
+        toast_name_moderation: 'השם שהוזן לא עומד בכללי הקהילה',
+        toast_login_needs_firebase: 'התחברות דורשת הגדרת Firebase (ראו FIREBASE-SETUP)',
+        toast_welcome_back: 'ברוך/ה הבא/ה בחזרה! 👋',
+        auth_error_email_in_use: 'האימייל כבר רשום במערכת, נסה/י להתחבר',
+        auth_error_invalid_email: 'כתובת אימייל לא תקינה',
+        auth_error_weak_password: 'הסיסמה חלשה מדי',
+        auth_error_user_not_found: 'לא נמצא משתמש עם אימייל זה',
+        auth_error_wrong_password: 'סיסמה שגויה',
+        auth_error_invalid_credential: 'פרטי ההתחברות שגויים',
+        auth_error_generic: 'אירעה שגיאה, נסה/י שוב',
+        toast_choose_category: 'נא לבחור קטגוריה',
+        toast_enter_amount: 'נא להזין סכום',
+        toast_desc_moderation: 'התיאור לא עומד בכללי הקהילה, נא לנסח מחדש',
+        toast_skip_saved: 'דילוג נשמר! ✓',
+        toast_purchase_saved: 'קנייה נרשמה 🛒',
+        toast_circle_name_required: 'נא להזין שם למעגל',
+        toast_circle_name_moderation: 'שם לא הולם, נא לבחור שם אחר',
+        toast_need_login_create: 'יש להתחבר כדי ליצור מעגל',
+        toast_circle_created: 'המעגל נוצר! 🎉',
+        toast_circle_create_error: 'שגיאה ביצירת מעגל',
+        toast_invite_code_required: 'נא להזין קוד הזמנה',
+        toast_need_login_join: 'יש להתחבר כדי להצטרף למעגל',
+        toast_code_not_found: 'קוד לא נמצא, בדוק/י ונסה/י שוב',
+        toast_circle_joined: 'הצטרפת למעגל! 🤝',
+        toast_circle_join_error: 'שגיאה בהצטרפות למעגל',
+        toast_circle_not_found: 'המעגל לא נמצא',
+        toast_report_thanks: 'דיווחת על התוכן, תודה 🙏',
+        invite_message_template: 'הצטרפ/י למעגל החיסכון שלנו "{circleName}" ב-SKIPAPP! 🎯\nקוד ההזמנה: {code}\n📲 הורד/י את האפליקציה: {link}',
+        share_invite_title: 'הזמנה למעגל SKIPAPP',
+        toast_invite_copied: 'טקסט ההזמנה הועתק! 📋',
+        toast_no_contact_picker: 'הדפדפן שלך לא תומך בבחירת אנשי קשר. נסה WhatsApp או SMS',
+        confirm_leave_circle: 'לעזוב את המעגל?',
+        toast_left_circle: 'עזבת את המעגל',
+        toast_leave_circle_error: 'שגיאה בעזיבת המעגל',
+        toast_goal_fill: 'נא למלא יעד וסכום',
+        toast_goal_saved: 'היעד נשמר! 🎯',
+        toast_settings_fill: 'נא למלא שם וגיל',
+        toast_settings_saved: 'ההגדרות נשמרו! ✓',
+        confirm_reset: 'האם אתה בטוח שברצונך להתחיל מחדש? כל הנתונים יימחקו.',
+        goal_progress_template: '₪{saved} מתוך ₪{target} ({pct}%)',
+        member_stats_template: '🎯 {skips} דילוגים · 🔥 {streak} ימים · 💰 ₪{saved}',
+        feed_text_template: '<b>{name}</b> דילג/ה על {desc} 💚',
+        feed_amount_template: 'חסכ/ה ₪{amount}'
+      },
+      en: {
+        app_title: 'SKIPAPP - Smart Savings Circle',
+        welcome_subtitle_html: 'The smart savings circle 💚<br>Skip small expenses together with your circle, and reach shared goals!',
+        welcome_btn: "Let's start! 🚀",
+        welcome_login_link: 'I already have an account',
+        terms_title: '📜 Terms of Use',
+        terms_content_html: `
+          <h3>Welcome to SKIPAPP!</h3>
+          <p>The app helps you and your circle of friends or family save together, and reach personal savings goals.</p>
+          <h3>App Purpose</h3>
+          <p>To help you build awareness of small expenses and understand the compound power of small savings over time - together with the people close to you. The app is intended for personal savings and expense-tracking purposes only.</p>
+          <h3>Sharing in a Circle</h3>
+          <p>If you join a social circle, the skip details you choose to log (category, description and amount) will be visible only to your circle members - not to the public. Any member can report inappropriate content, and it will be automatically hidden after a few reports.</p>
+          <h3>Data Collection</h3>
+          <p>The app collects data to operate social circles and for anonymous statistical purposes. The data is not shared with external parties.</p>
+          <h3>Privacy</h3>
+          <p>We are committed to protecting your privacy. Data is stored securely.</p>
+          <h3>Responsible Use</h3>
+          <p>The app provides educational tools only and does not constitute professional financial advice.</p>
+        `,
+        terms_agree_label: 'I have read and agree to the terms of use',
+        btn_accept: 'Continue to registration',
+        register_title: '📝 Sign Up',
+        register_subtitle: 'Tell us a bit about yourself',
+        label_name: 'Full name',
+        placeholder_name: 'Enter your name',
+        label_age: 'Age',
+        label_nickname: 'Nickname (shown to circle members)',
+        placeholder_nickname: 'e.g. Danny (defaults to full name)',
+        label_gender: 'Gender',
+        gender_choose: 'Choose',
+        gender_male: 'Male',
+        gender_female: 'Female',
+        gender_other: 'Other',
+        label_email: 'Email',
+        label_password: 'Password',
+        placeholder_password: 'At least 6 characters',
+        placeholder_password_login: 'Your password',
+        label_language: 'Preferred language',
+        lang_he: 'עברית',
+        lang_en: 'English',
+        btn_start_saving: 'Start saving! 💰',
+        have_account: 'Already have an account?',
+        login_here: 'Log in here',
+        login_title: '🔑 Log In',
+        login_subtitle: 'Sign in to your existing account',
+        btn_login: 'Log in 🔓',
+        no_account: "Don't have an account?",
+        register_here: 'Sign up here',
+        greeting: 'Hello,',
+        stat_saved: 'Saved',
+        action_add_skip_title: 'Add a skip',
+        action_add_skip_desc: 'Log a purchase you skipped',
+        action_add_purchase_title: 'Add a purchase',
+        action_add_purchase_desc: 'Log a purchase you made',
+        action_circle_title: 'My circle',
+        action_circle_desc: 'See what friends skipped and saved',
+        action_goal_title: 'My savings goal',
+        action_goal_desc: "Set what you're saving for",
+        action_history_title: 'History',
+        action_history_desc: 'View all your activity',
+        action_invest_title: 'Investment options',
+        action_invest_desc: 'Learn how to invest your savings',
+        skip_form_title: 'Add a skip',
+        skip_form_question: 'What did you skip today?',
+        label_desc: 'Short description',
+        placeholder_skip_desc: 'e.g. Morning coffee',
+        skip_share_note: "If you're in a circle, this skip will be shared with your circle members 💚",
+        btn_save_skip: 'Save skip ✓',
+        purchase_form_title: 'Add a purchase',
+        purchase_form_question: 'What did you buy today?',
+        placeholder_purchase_desc: 'e.g. Lunch',
+        btn_save_purchase: 'Save purchase 🛒',
+        cat_food: 'Food',
+        cat_drink: 'Drinks',
+        cat_fun: 'Fun',
+        cat_shopping: 'Shopping',
+        cat_transport: 'Transport',
+        cat_other: 'Other',
+        history_title: 'History',
+        history_empty_title: 'No activity yet',
+        history_empty_sub: 'Start logging skips and purchases!',
+        invest_title: 'Investment options',
+        invest_tab_adult: 'Adults (18+)',
+        invest_tab_youth: 'Youth',
+        invest_search_adult_text: 'Want to learn more about savings and investing for adults?',
+        invest_search_youth_text: 'Want to learn more about savings for teenagers?',
+        invest_search_btn: '🌐 Search the web',
+        circle_title: 'My Circle',
+        circle_no_firebase_1: '🔧 The social circle feature requires a Firebase connection (Firestore + Auth).',
+        circle_no_firebase_2: 'See the FIREBASE-SETUP file in the project for setup instructions.',
+        circle_create_title: '✨ Create a new circle',
+        placeholder_circle_name: 'Circle name (e.g. Work friends)',
+        btn_create_circle: 'Create circle 🎉',
+        circle_join_title: '🤝 Join an existing circle',
+        placeholder_invite_code: 'Invite code',
+        btn_join_circle: 'Join circle 🤝',
+        invite_section_heading: '📢 Invite friends to the circle:',
+        invite_code_label: 'Invite code:',
+        btn_share: '📤 Share',
+        btn_whatsapp: '💬 WhatsApp',
+        btn_sms: '✉️ SMS',
+        btn_contacts: '📇 Contacts',
+        btn_leave_circle: 'Leave circle',
+        section_members: '👥 Circle members',
+        section_feed: '💚 What your friends skipped',
+        no_members: 'No members in the circle yet',
+        no_feed: 'No shared skips yet',
+        member_default_name: 'Member',
+        report_title: 'Report inappropriate content',
+        status_empty_prompt: "Add a short note about what you're skipping or saving for...",
+        status_edit_title: 'Edit status',
+        prompt_status: "What are you skipping or saving for right now?",
+        toast_status_saved: 'Status updated! 💬',
+        toast_status_moderation: 'This text does not meet community guidelines, please rephrase',
+        toast_status_need_circle: 'You need to be in a circle to update your status',
+        activity_log_title: 'Activity Log',
+        activity_log_link: '📋 Activity log',
+        activity_log_empty: 'No activity logged yet',
+        activity_account_created: 'You registered for the app 🎉',
+        activity_login: 'You logged in 👋',
+        activity_circle_created: 'You created the circle "{name}" ✨',
+        activity_circle_joined: 'You joined the circle "{name}" 🤝',
+        activity_circle_left: 'You left the circle "{name}" 🚪',
+        activity_invite_sent: 'You sent a circle invite (via {method}) 📤',
+        activity_nickname_changed: 'You changed your nickname to "{nickname}" ✏️',
+        activity_goal_saved: 'You set a savings goal: "{title}" 🎯',
+        activity_status_updated: 'You updated your circle status: "{status}" 💬',
+        goal_title: 'My savings goal',
+        label_goal_title: "What's your goal?",
+        placeholder_goal_title: 'e.g. Trip to Eilat',
+        label_goal_target: 'How much do you want to save?',
+        label_goal_whatfor: 'What will you do with it when you reach your goal?',
+        placeholder_goal_whatfor: 'Tell us...',
+        btn_save_goal: 'Save goal 🎯',
+        settings_title: 'Account Settings',
+        section_profile: '👤 Profile',
+        settings_name_placeholder: 'Your name',
+        section_preferences: '🎨 Preferences',
+        theme_label: 'Display mode:',
+        theme_light: '☀️ Light',
+        theme_dark: '🌙 Dark',
+        brightness_label: 'Screen brightness:',
+        btn_save_settings: 'Save changes ✓',
+        section_info_share: 'ℹ️ Info & Sharing',
+        settings_terms_row: '📜 Terms of use & instructions',
+        settings_invite_row: '👥 Invite friends to the circle',
+        section_account: '🔐 Account',
+        btn_logout: '🚪 Log out & re-register',
+        btn_delete_account: '🗑️ Delete account permanently',
+        confirm_delete_account: 'Permanently delete your account? You can re-register with the same email, but all data (including circle history) will be deleted for good.',
+        toast_account_deleted: 'Account deleted',
+        toast_delete_requires_relogin: 'For security reasons, please log in again and then retry deleting your account',
+        toast_delete_error: 'Error deleting account',
+        settings_terms_title: 'Terms of use',
+        nav_home: 'Home',
+        nav_circle: 'Circle',
+        nav_history: 'History',
+        nav_invest: 'Invest',
+        toast_accept_terms: 'Please agree to the terms of use',
+        toast_welcome: 'Welcome, {name}! 🎉',
+        toast_fill_all: 'Please fill in all fields',
+        toast_password_short: 'Password must be at least 6 characters',
+        toast_name_moderation: 'The name entered does not meet community guidelines',
+        toast_login_needs_firebase: 'Login requires Firebase setup (see FIREBASE-SETUP)',
+        toast_welcome_back: 'Welcome back! 👋',
+        auth_error_email_in_use: 'This email is already registered, try logging in',
+        auth_error_invalid_email: 'Invalid email address',
+        auth_error_weak_password: 'Password is too weak',
+        auth_error_user_not_found: 'No user found with this email',
+        auth_error_wrong_password: 'Incorrect password',
+        auth_error_invalid_credential: 'Invalid login credentials',
+        auth_error_generic: 'An error occurred, please try again',
+        toast_choose_category: 'Please choose a category',
+        toast_enter_amount: 'Please enter an amount',
+        toast_desc_moderation: 'The description does not meet community guidelines, please rephrase',
+        toast_skip_saved: 'Skip saved! ✓',
+        toast_purchase_saved: 'Purchase logged 🛒',
+        toast_circle_name_required: 'Please enter a circle name',
+        toast_circle_name_moderation: 'Inappropriate name, please choose another',
+        toast_need_login_create: 'You must be logged in to create a circle',
+        toast_circle_created: 'Circle created! 🎉',
+        toast_circle_create_error: 'Error creating circle',
+        toast_invite_code_required: 'Please enter an invite code',
+        toast_need_login_join: 'You must be logged in to join a circle',
+        toast_code_not_found: 'Code not found, please check and try again',
+        toast_circle_joined: 'You joined the circle! 🤝',
+        toast_circle_join_error: 'Error joining circle',
+        toast_circle_not_found: 'Circle not found',
+        toast_report_thanks: 'Thanks for the report 🙏',
+        invite_message_template: 'Join our savings circle "{circleName}" on SKIPAPP! 🎯\nInvite code: {code}\n📲 Get the app: {link}',
+        share_invite_title: 'SKIPAPP Circle Invite',
+        toast_invite_copied: 'Invite text copied! 📋',
+        toast_no_contact_picker: "Your browser doesn't support picking contacts. Try WhatsApp or SMS",
+        confirm_leave_circle: 'Leave this circle?',
+        toast_left_circle: 'You left the circle',
+        toast_leave_circle_error: 'Error leaving circle',
+        toast_goal_fill: 'Please fill in a goal and amount',
+        toast_goal_saved: 'Goal saved! 🎯',
+        toast_settings_fill: 'Please fill in your name and age',
+        toast_settings_saved: 'Settings saved! ✓',
+        confirm_reset: 'Are you sure you want to start over? All data will be deleted.',
+        goal_progress_template: '₪{saved} of ₪{target} ({pct}%)',
+        member_stats_template: '🎯 {skips} skips · 🔥 {streak} days · 💰 ₪{saved}',
+        feed_text_template: '<b>{name}</b> skipped {desc} 💚',
+        feed_amount_template: 'saved ₪{amount}'
+      }
+    };
+
+    const CATEGORY_KEY_TO_LABEL_KEY = { food: 'cat_food', drink: 'cat_drink', fun: 'cat_fun', shopping: 'cat_shopping', transport: 'cat_transport', other: 'cat_other' };
+    function categoryLabel(key) {
+      return t(CATEGORY_KEY_TO_LABEL_KEY[key] || 'cat_other');
+    }
+
+    function t(key, vars) {
+      let str = (translations[currentLang] && translations[currentLang][key]) || translations.he[key] || key;
+      if (vars) {
+        Object.keys(vars).forEach(k => {
+          str = str.replace(new RegExp('\\{' + k + '\\}', 'g'), vars[k]);
+        });
+      }
+      return str;
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang === 'en' ? 'en' : 'he';
+      document.documentElement.setAttribute('lang', currentLang);
+      document.getElementById('page-title').textContent = t('app_title');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        el.innerHTML = t(el.getAttribute('data-i18n-html'));
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+      });
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.setAttribute('title', t(el.getAttribute('data-i18n-title')));
+      });
+
+      // Re-render any dynamic content currently on screen
+      if (document.getElementById('dashboard').classList.contains('active')) updateDashboard();
+      if (document.getElementById('history-screen').classList.contains('active')) updateHistory();
+      if (document.getElementById('circle-screen').classList.contains('active')) {
+        renderMembers(lastMembers);
+        renderFeed(lastFeedPosts);
+      }
+      if (document.getElementById('goal-screen').classList.contains('active')) updateGoalScreen();
+    }
+
+    // ========== NAVIGATION ==========
+    function goTo(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      target.classList.add('active');
+      target.scrollTop = 0;
+
+      // Track screen view
+      trackEvent('screen_view', { screen_name: screenId });
+
+      // Show/hide bottom nav
+      const showNav = ['dashboard', 'circle-screen', 'history-screen', 'investment-screen'].includes(screenId);
+      document.getElementById('bottom-nav').style.display = showNav ? 'flex' : 'none';
+      target.classList.toggle('has-nav', showNav);
+
+      // Update active nav item
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+      const navMap = { 'dashboard': 0, 'circle-screen': 1, 'history-screen': 2, 'investment-screen': 3 };
+      if (navMap[screenId] !== undefined) {
+        document.querySelectorAll('.nav-item')[navMap[screenId]].classList.add('active');
+      }
+
+      // Update data displays
+      if (screenId === 'dashboard') updateDashboard();
+      if (screenId === 'history-screen') updateHistory();
+      if (screenId === 'circle-screen') updateCircleScreen();
+      if (screenId === 'goal-screen') updateGoalScreen();
+      if (screenId === 'settings-screen') updateSettingsScreen();
+      if (screenId === 'activity-log-screen') updateActivityLogScreen();
+    }
+
+    // ========== TERMS ==========
+    function toggleAccept() {
+      const checkbox = document.getElementById('terms-agree');
+      const btn = document.getElementById('btn-accept');
+      if (checkbox && btn) {
+        if (checkbox.checked) {
+          btn.classList.add('enabled');
+        } else {
+          btn.classList.remove('enabled');
+        }
+      }
+    }
+
+    function acceptTerms() {
+      const checkbox = document.getElementById('terms-agree');
+      if (!checkbox || !checkbox.checked) {
+        showToast(t('toast_accept_terms'));
+        return;
+      }
+      app.termsAccepted = true;
+      save();
+      trackEvent('terms_accepted');
+      goTo('register-screen');
+    }
+
+    // ========== AUTH HELPERS ==========
+    function friendlyAuthError(err) {
+      const map = {
+        'auth/email-already-in-use': 'auth_error_email_in_use',
+        'auth/invalid-email': 'auth_error_invalid_email',
+        'auth/weak-password': 'auth_error_weak_password',
+        'auth/user-not-found': 'auth_error_user_not_found',
+        'auth/wrong-password': 'auth_error_wrong_password',
+        'auth/invalid-credential': 'auth_error_invalid_credential'
+      };
+      return t((err && map[err.code]) || 'auth_error_generic');
+    }
+
+    // ========== REGISTRATION ==========
+    async function submitRegister(e) {
+      e.preventDefault();
+
+      const name = document.getElementById('reg-name').value.trim();
+      const age = parseInt(document.getElementById('reg-age').value);
+      const gender = document.getElementById('reg-gender').value;
+      const language = document.getElementById('reg-language').value;
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+
+      if (!name || !age || !gender || !email || !password) {
+        showToast(t('toast_fill_all'));
+        return false;
+      }
+      if (password.length < 6) {
+        showToast(t('toast_password_short'));
+        return false;
+      }
+      if (!moderateText(name)) {
+        showToast(t('toast_name_moderation'));
+        return false;
+      }
+
+      if (isFirebaseReady()) {
+        try {
+          const cred = await auth.createUserWithEmailAndPassword(email, password);
+          currentUser = cred.user;
+          await db.collection('users').doc(currentUser.uid).set({
+            name, age, gender, language, email,
+            nickname: '', theme: 'light', brightness: 100,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } catch (err) {
+          console.error(err);
+          showToast(friendlyAuthError(err));
+          return false;
+        }
+      }
+
+      app.user = { name, age, gender, language, email, nickname: '', theme: 'light', brightness: 100, registeredAt: new Date().toISOString(), circleId: null, goal: null };
+      save();
+      applyLanguage(language);
+
+      // Set user properties for analytics
+      setUserProperties({
+        age_group: getAgeGroup(age),
+        gender: gender,
+        language: language
+      });
+
+      trackEvent('registration_complete', {
+        age_group: getAgeGroup(age),
+        gender: gender
+      });
+
+      logActivity('activity_account_created');
+      showToast(t('toast_welcome', { name }));
+      goTo('dashboard');
+      return false;
+    }
+
+    async function submitLogin(e) {
+      e.preventDefault();
+
+      if (!isFirebaseReady()) {
+        showToast(t('toast_login_needs_firebase'));
+        return false;
+      }
+
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      try {
+        const cred = await auth.signInWithEmailAndPassword(email, password);
+        currentUser = cred.user;
+        const doc = await db.collection('users').doc(currentUser.uid).get();
+        if (doc.exists) {
+          const data = doc.data();
+          app.user = {
+            name: data.name, age: data.age, gender: data.gender, language: data.language,
+            email: data.email, circleId: data.circleId || null, goal: data.goal || null,
+            nickname: data.nickname || '', theme: data.theme || 'light',
+            brightness: data.brightness || 100,
+            registeredAt: new Date().toISOString()
+          };
+        }
+        save();
+        applyLanguage(app.user.language || 'he');
+        applyTheme(app.user.theme || 'light');
+        applyBrightness(app.user.brightness || 100);
+        trackEvent('login');
+        logActivity('activity_login');
+        showToast(t('toast_welcome_back'));
+        goTo('dashboard');
+      } catch (err) {
+        console.error(err);
+        showToast(friendlyAuthError(err));
+      }
+      return false;
+    }
+
+    function getAgeGroup(age) {
+      if (age < 13) return '8-12';
+      if (age < 18) return '13-17';
+      if (age < 25) return '18-24';
+      if (age < 35) return '25-34';
+      if (age < 45) return '35-44';
+      if (age < 55) return '45-54';
+      return '55+';
+    }
+
+    // ========== SKIP & PURCHASE ==========
+    function selectCategory(el, category) {
+      const parent = el.closest('.category-grid');
+      parent.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+      el.classList.add('active');
+      selectedCategory = category;
+    }
+
+    function saveSkip() {
+      const desc = document.getElementById('skip-desc').value.trim();
+      const amount = parseFloat(document.getElementById('skip-amount').value);
+
+      if (!selectedCategory) {
+        showToast(t('toast_choose_category'));
+        return;
+      }
+      if (!amount || amount <= 0) {
+        showToast(t('toast_enter_amount'));
+        return;
+      }
+      if (desc && !moderateText(desc)) {
+        showToast(t('toast_desc_moderation'));
+        return;
+      }
+
+      const skip = {
+        id: Date.now(),
+        type: 'skip',
+        category: selectedCategory,
+        description: desc || categoryLabel(selectedCategory),
+        amount: amount,
+        date: new Date().toISOString(),
+        hebrewDate: getHebrewDate()
+      };
+
+      app.skips.push(skip);
+      updateStreak();
+      save();
+
+      trackEvent('skip_added', {
+        category: selectedCategory,
+        amount: amount
+      });
+
+      showToast(t('toast_skip_saved'));
+
+      if (isFirebaseReady() && currentUser && app.user.circleId) {
+        syncMemberStats();
+        postSkipToFeed(skip);
+      }
+
+      // Clear form
+      document.getElementById('skip-desc').value = '';
+      document.getElementById('skip-amount').value = '';
+      selectedCategory = '';
+      document.querySelectorAll('#skip-categories .category-btn').forEach(btn => btn.classList.remove('active'));
+
+      goTo('dashboard');
+    }
+
+    function savePurchase() {
+      const desc = document.getElementById('purchase-desc').value.trim();
+      const amount = parseFloat(document.getElementById('purchase-amount').value);
+
+      if (!selectedCategory) {
+        showToast(t('toast_choose_category'));
+        return;
+      }
+      if (!amount || amount <= 0) {
+        showToast(t('toast_enter_amount'));
+        return;
+      }
+      if (desc && !moderateText(desc)) {
+        showToast(t('toast_desc_moderation'));
+        return;
+      }
+
+      const purchase = {
+        id: Date.now(),
+        type: 'purchase',
+        category: selectedCategory,
+        description: desc || categoryLabel(selectedCategory),
+        amount: amount,
+        date: new Date().toISOString(),
+        hebrewDate: getHebrewDate()
+      };
+
+      app.purchases.push(purchase);
+      save();
+
+      trackEvent('purchase_added', {
+        category: selectedCategory,
+        amount: amount
+      });
+
+      showToast(t('toast_purchase_saved'));
+
+      // Clear form
+      document.getElementById('purchase-desc').value = '';
+      document.getElementById('purchase-amount').value = '';
+      selectedCategory = '';
+      document.querySelectorAll('#purchase-categories .category-btn').forEach(btn => btn.classList.remove('active'));
+
+      goTo('dashboard');
+    }
+
+    // ========== HEBREW DATE ==========
+    function getHebrewDate() {
+      try {
+        const now = new Date();
+        const hebrewFormatter = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+        return hebrewFormatter.format(now);
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function formatDate(isoDate) {
+      const date = new Date(isoDate);
+      const gregorian = date.toLocaleDateString('he-IL', { day: 'numeric', month: 'short', year: 'numeric' });
+      let hebrew = '';
+      try {
+        hebrew = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', { day: 'numeric', month: 'long' }).format(date);
+      } catch (e) {}
+      return { gregorian, hebrew };
+    }
+
+    // ========== STREAK ==========
+    function updateStreak() {
+      const today = new Date().toDateString();
+      if (app.lastActivity !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toDateString();
+        if (app.lastActivity === yesterday) {
+          app.streak++;
+        } else if (app.lastActivity !== today) {
+          app.streak = 1;
+        }
+        app.lastActivity = today;
+      }
+    }
+
+    // ========== UPDATE UI ==========
+    function updateDashboard() {
+      if (app.user) {
+        document.getElementById('user-name').textContent = app.user.name;
+      }
+      const totalSaved = app.skips.reduce((sum, s) => sum + s.amount, 0);
+
+      document.getElementById('stat-saved').textContent = '₪' + totalSaved;
+
+      const goalCard = document.getElementById('goal-card');
+      if (app.user && app.user.goal && app.user.goal.targetAmount) {
+        const g = app.user.goal;
+        const pct = Math.min(100, Math.round((totalSaved / g.targetAmount) * 100));
+        goalCard.style.display = 'block';
+        document.getElementById('goal-card-title').textContent = '🎯 ' + g.title;
+        document.getElementById('goal-progress-fill').style.width = pct + '%';
+        document.getElementById('goal-card-sub').textContent = t('goal_progress_template', { saved: totalSaved, target: g.targetAmount, pct });
+      } else {
+        goalCard.style.display = 'none';
+      }
+    }
+
+    function updateHistory() {
+      const list = document.getElementById('history-list');
+      const allItems = [...app.skips, ...app.purchases].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      if (allItems.length === 0) {
+        list.innerHTML = `<div class="history-empty"><p>${t('history_empty_title')}</p><p style="font-size: 13px; margin-top: 8px;">${t('history_empty_sub')}</p></div>`;
+        return;
+      }
+
+      list.innerHTML = allItems.map(item => {
+        const dates = formatDate(item.date);
+        const isSkip = item.type === 'skip';
+        return `
+          <div class="history-item">
+            <div class="history-icon ${item.type}">${isSkip ? '✓' : '🛒'}</div>
+            <div class="history-info">
+              <div class="history-desc">${escapeHtml(item.description)}</div>
+              <div class="history-date">${dates.gregorian}${dates.hebrew ? ' | ' + dates.hebrew : ''}</div>
+            </div>
+            <div class="history-amount ${item.type}">${isSkip ? '+' : '-'}₪${item.amount}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateActivityLogScreen() {
+      const list = document.getElementById('activity-log-list');
+      const entries = app.activityLog || [];
+
+      if (entries.length === 0) {
+        list.innerHTML = `<div class="history-empty"><p>${t('activity_log_empty')}</p></div>`;
+        return;
+      }
+
+      list.innerHTML = entries.map(entry => {
+        const dates = formatDate(entry.date);
+        const escapedParams = {};
+        Object.keys(entry.params || {}).forEach(k => { escapedParams[k] = escapeHtml(entry.params[k]); });
+        return `
+          <div class="history-item">
+            <div class="history-info">
+              <div class="history-desc">${t(entry.key, escapedParams)}</div>
+              <div class="history-date">${dates.gregorian}${dates.hebrew ? ' | ' + dates.hebrew : ''}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ========== INVESTMENT TABS ==========
+    function showInvestTab(tab) {
+      document.querySelectorAll('.invest-tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById('invest-adult').style.display = tab === 'adult' ? 'block' : 'none';
+      document.getElementById('invest-youth').style.display = tab === 'youth' ? 'block' : 'none';
+
+      trackEvent('investment_tab_view', { tab: tab });
+    }
+
+    const INVEST_SEARCH_QUERIES = {
+      adult: { he: 'חיסכון והשקעות למבוגרים', en: 'savings and investing for adults' },
+      youth: { he: 'חיסכון לבני נוער', en: 'savings for teenagers' }
+    };
+    function openInvestSearch(audience) {
+      const q = (INVEST_SEARCH_QUERIES[audience] && INVEST_SEARCH_QUERIES[audience][currentLang]) || INVEST_SEARCH_QUERIES[audience].he;
+      window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank');
+      trackEvent('investment_search_click', { audience });
+    }
+
+    // ========== SOCIAL CIRCLE ==========
+    const AVATAR_COLORS = ['#B5EAD7', '#C7CEEA', '#FFDAC1', '#FFB7B2', '#E2F0CB', '#AEDFF7', '#F6C6EA'];
+    function colorForUid(uid) {
+      let hash = 0;
+      const key = uid || '';
+      for (let i = 0; i < key.length; i++) hash = key.charCodeAt(i) + ((hash << 5) - hash);
+      return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+    }
+
+    function generateInviteCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function displayName() {
+      return (app.user && app.user.nickname) || (app.user && app.user.name) || t('member_default_name');
+    }
+
+    function memberSnapshot() {
+      const totalSaved = app.skips.reduce((s, x) => s + x.amount, 0);
+      return {
+        name: displayName(),
+        goal: app.user.goal || null,
+        totalSaved,
+        skipCount: app.skips.length,
+        streak: app.streak,
+        joinedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+    }
+
+    function updateCircleScreen() {
+      document.getElementById('circle-no-firebase').style.display = 'none';
+      document.getElementById('circle-setup').style.display = 'none';
+      document.getElementById('circle-view').style.display = 'none';
+
+      if (!isFirebaseReady()) {
+        document.getElementById('circle-no-firebase').style.display = 'block';
+        return;
+      }
+      if (app.user && app.user.circleId) {
+        document.getElementById('circle-view').style.display = 'block';
+        loadCircle(app.user.circleId);
+      } else {
+        document.getElementById('circle-setup').style.display = 'block';
+      }
+    }
+
+    async function createCircle() {
+      const name = document.getElementById('new-circle-name').value.trim();
+      if (!name) { showToast(t('toast_circle_name_required')); return; }
+      if (!moderateText(name)) { showToast(t('toast_circle_name_moderation')); return; }
+      if (!currentUser) { showToast(t('toast_need_login_create')); return; }
+
+      try {
+        const inviteCode = generateInviteCode();
+        const circleRef = db.collection('circles').doc();
+        await circleRef.set({
+          name, ownerId: currentUser.uid, inviteCode,
+          memberIds: [currentUser.uid],
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        await circleRef.collection('members').doc(currentUser.uid).set(memberSnapshot());
+        await db.collection('users').doc(currentUser.uid).update({ circleId: circleRef.id });
+
+        app.user.circleId = circleRef.id;
+        save();
+        trackEvent('circle_created');
+        logActivity('activity_circle_created', { name });
+        showToast(t('toast_circle_created'));
+        goTo('circle-screen');
+      } catch (e) {
+        console.error(e);
+        showToast(t('toast_circle_create_error'));
+      }
+    }
+
+    async function joinCircleWithCode() {
+      const code = document.getElementById('join-circle-code').value.trim().toUpperCase();
+      if (!code) { showToast(t('toast_invite_code_required')); return; }
+      if (!currentUser) { showToast(t('toast_need_login_join')); return; }
+
+      try {
+        const q = await db.collection('circles').where('inviteCode', '==', code).limit(1).get();
+        if (q.empty) { showToast(t('toast_code_not_found')); return; }
+
+        const circleDoc = q.docs[0];
+        await circleDoc.ref.update({ memberIds: firebase.firestore.FieldValue.arrayUnion(currentUser.uid) });
+        await circleDoc.ref.collection('members').doc(currentUser.uid).set(memberSnapshot());
+        await db.collection('users').doc(currentUser.uid).update({ circleId: circleDoc.id });
+
+        app.user.circleId = circleDoc.id;
+        save();
+        trackEvent('circle_joined');
+        logActivity('activity_circle_joined', { name: circleDoc.data().name });
+        showToast(t('toast_circle_joined'));
+        goTo('circle-screen');
+      } catch (e) {
+        console.error(e);
+        showToast(t('toast_circle_join_error'));
+      }
+    }
+
+    async function loadCircle(circleId) {
+      const circleDoc = await db.collection('circles').doc(circleId).get();
+      if (!circleDoc.exists) {
+        showToast(t('toast_circle_not_found'));
+        app.user.circleId = null;
+        save();
+        updateCircleScreen();
+        return;
+      }
+      currentCircle = { id: circleId, ...circleDoc.data() };
+      document.getElementById('circle-name-display').textContent = currentCircle.name;
+      document.getElementById('circle-invite-code').textContent = currentCircle.inviteCode;
+      document.getElementById('contact-picker-btn').style.display = supportsContactPicker() ? 'flex' : 'none';
+      pickedContacts = [];
+      renderPickedContacts();
+
+      if (memberListUnsub) memberListUnsub();
+      memberListUnsub = db.collection('circles').doc(circleId).collection('members').onSnapshot(snap => {
+        const members = [];
+        snap.forEach(d => members.push({ uid: d.id, ...d.data() }));
+        lastMembers = members;
+        renderMembers(members);
+      });
+
+      if (feedListUnsub) feedListUnsub();
+      feedListUnsub = db.collection('circles').doc(circleId).collection('feed')
+        .orderBy('createdAt', 'desc').limit(30).onSnapshot(snap => {
+          const posts = [];
+          snap.forEach(d => posts.push({ id: d.id, ...d.data() }));
+          lastFeedPosts = posts;
+          renderFeed(posts);
+        });
+    }
+
+    function renderMembers(members) {
+      const list = document.getElementById('member-list');
+      if (members.length === 0) {
+        list.innerHTML = `<div class="history-empty"><p>${t('no_members')}</p></div>`;
+        return;
+      }
+      list.innerHTML = members.map(m => {
+        const color = colorForUid(m.uid);
+        const initial = escapeHtml((m.name || '?').charAt(0));
+        let goalHtml = '';
+        if (m.goal && m.goal.targetAmount) {
+          const pct = Math.min(100, Math.round(((m.totalSaved || 0) / m.goal.targetAmount) * 100));
+          goalHtml = `<div class="member-goal">🎯 ${escapeHtml(m.goal.title)} — ${pct}%</div>`;
+        }
+        const isMe = currentUser && m.uid === currentUser.uid;
+        const statusHtml = m.status
+          ? `<div class="member-status">💬 ${escapeHtml(m.status)}</div>`
+          : (isMe ? `<div class="member-status member-status-empty">${t('status_empty_prompt')}</div>` : '');
+        const editBtn = isMe ? `<button class="member-status-edit-btn" onclick="editMyStatus()" title="${t('status_edit_title')}">✏️</button>` : '';
+        return `
+          <div class="member-card">
+            <div class="member-avatar" style="background:${color};">${initial}</div>
+            <div class="member-info">
+              <div class="member-name">${escapeHtml(m.name || t('member_default_name'))}</div>
+              <div class="member-stats">${t('member_stats_template', { skips: m.skipCount || 0, streak: m.streak || 0, saved: m.totalSaved || 0 })}</div>
+              ${goalHtml}
+              ${statusHtml}
+            </div>
+            ${editBtn}
+          </div>
+        `;
+      }).join('');
+    }
+
+    const REACTION_EMOJIS = ['👏', '💪', '🔥'];
+
+    function renderFeed(posts) {
+      const list = document.getElementById('feed-list');
+      const visible = posts.filter(p => !(p.reportedBy && p.reportedBy.length >= 2));
+      if (visible.length === 0) {
+        list.innerHTML = `<div class="history-empty"><p>${t('no_feed')}</p></div>`;
+        return;
+      }
+      list.innerHTML = visible.map(p => {
+        const reported = currentUser && p.reportedBy && p.reportedBy.includes(currentUser.uid);
+        const reactions = p.reactions || {};
+        const myReaction = currentUser ? reactions[currentUser.uid] : null;
+        const reactionsHtml = REACTION_EMOJIS.map(emoji => {
+          const count = Object.values(reactions).filter(r => r === emoji).length;
+          const active = myReaction === emoji;
+          return `
+            <button class="reaction-btn ${active ? 'active' : ''}" onclick="toggleReaction('${p.id}', '${emoji}')">
+              ${emoji}${count > 0 ? `<span class="reaction-count">${count}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+        return `
+          <div class="feed-item">
+            <div class="feed-avatar" style="background:${colorForUid(p.uid)};">${escapeHtml((p.name || '?').charAt(0))}</div>
+            <div class="feed-info">
+              <div class="feed-text">${t('feed_text_template', { name: escapeHtml(p.name), desc: escapeHtml(p.description) })}</div>
+              <div class="feed-amount">${t('feed_amount_template', { amount: p.amount })}</div>
+              <div class="feed-reactions">${reactionsHtml}</div>
+            </div>
+            <button class="report-btn" onclick="reportPost('${p.id}')" ${reported ? 'disabled' : ''} title="${t('report_title')}">🚩</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleReaction(postId, emoji) {
+      if (!currentUser || !currentCircle) return;
+      const ref = db.collection('circles').doc(currentCircle.id).collection('feed').doc(postId);
+      const post = lastFeedPosts.find(p => p.id === postId);
+      const current = post && post.reactions ? post.reactions[currentUser.uid] : null;
+      const fieldPath = `reactions.${currentUser.uid}`;
+      if (current === emoji) {
+        ref.update({ [fieldPath]: firebase.firestore.FieldValue.delete() }).catch(e => console.error(e));
+      } else {
+        ref.update({ [fieldPath]: emoji }).catch(e => console.error(e));
+      }
+    }
+
+    function reportPost(postId) {
+      if (!currentUser || !currentCircle) return;
+      db.collection('circles').doc(currentCircle.id).collection('feed').doc(postId).update({
+        reportedBy: firebase.firestore.FieldValue.arrayUnion(currentUser.uid)
+      }).catch(e => console.error(e));
+      showToast(t('toast_report_thanks'));
+    }
+
+    function syncMemberStats() {
+      const totalSaved = app.skips.reduce((s, x) => s + x.amount, 0);
+      db.collection('circles').doc(app.user.circleId).collection('members').doc(currentUser.uid).set({
+        name: displayName(), totalSaved, skipCount: app.skips.length, streak: app.streak
+      }, { merge: true }).catch(e => console.error(e));
+    }
+
+    function editMyStatus() {
+      if (!currentUser || !app.user.circleId) { showToast(t('toast_status_need_circle')); return; }
+      const current = (lastMembers.find(m => m.uid === currentUser.uid) || {}).status || '';
+      const status = prompt(t('prompt_status'), current);
+      if (status === null) return;
+      const trimmed = status.trim();
+      if (trimmed && !moderateText(trimmed)) {
+        showToast(t('toast_status_moderation'));
+        return;
+      }
+      db.collection('circles').doc(app.user.circleId).collection('members').doc(currentUser.uid)
+        .set({ status: trimmed }, { merge: true })
+        .then(() => {
+          if (trimmed) logActivity('activity_status_updated', { status: trimmed });
+          showToast(t('toast_status_saved'));
+        })
+        .catch(e => console.error(e));
+    }
+
+    function postSkipToFeed(skip) {
+      db.collection('circles').doc(app.user.circleId).collection('feed').add({
+        uid: currentUser.uid,
+        name: displayName(),
+        type: 'skip',
+        category: skip.category,
+        description: skip.description,
+        amount: skip.amount,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        reportedBy: [],
+        reactions: {}
+      }).catch(e => console.error(e));
+    }
+
+    const APP_URL = 'https://eliranroffe1990.github.io/skip-app/';
+
+    function inviteMessage() {
+      if (!currentCircle) return '';
+      return t('invite_message_template', { circleName: currentCircle.name, code: currentCircle.inviteCode, link: APP_URL });
+    }
+
+    function shareInvite() {
+      if (!currentCircle) return;
+      const text = inviteMessage();
+      if (navigator.share) {
+        navigator.share({ title: t('share_invite_title'), text: text });
+      } else {
+        navigator.clipboard.writeText(text);
+        showToast(t('toast_invite_copied'));
+      }
+      trackEvent('circle_invite_shared');
+      logActivity('activity_invite_sent', { method: 'שיתוף' });
+    }
+
+    function inviteViaWhatsappGeneric() {
+      if (!currentCircle) return;
+      window.open(`https://wa.me/?text=${encodeURIComponent(inviteMessage())}`, '_blank');
+      trackEvent('circle_invite_whatsapp');
+      logActivity('activity_invite_sent', { method: 'WhatsApp' });
+    }
+
+    function inviteViaSmsGeneric() {
+      if (!currentCircle) return;
+      window.open(`sms:?body=${encodeURIComponent(inviteMessage())}`, '_blank');
+      trackEvent('circle_invite_sms');
+      logActivity('activity_invite_sent', { method: 'SMS' });
+    }
+
+    // ========== INVITE FROM DEVICE CONTACTS ==========
+    let pickedContacts = [];
+
+    function supportsContactPicker() {
+      return !!(navigator.contacts && navigator.contacts.select && window.ContactsManager);
+    }
+
+    async function inviteFromContacts() {
+      if (!supportsContactPicker()) {
+        showToast(t('toast_no_contact_picker'));
+        return;
+      }
+      try {
+        const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: true });
+        if (!contacts.length) return;
+        pickedContacts = contacts.map(c => ({
+          name: (c.name && c.name[0]) || t('member_default_name'),
+          tel: (c.tel && c.tel[0]) || ''
+        }));
+        renderPickedContacts();
+        trackEvent('circle_invite_contacts_picked', { count: pickedContacts.length });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderPickedContacts() {
+      const wrap = document.getElementById('picked-contacts');
+      if (!pickedContacts.length) {
+        wrap.style.display = 'none';
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.style.display = 'flex';
+      wrap.innerHTML = pickedContacts.map((c, i) => `
+        <div class="contact-invite-row">
+          <span class="contact-invite-name">${escapeHtml(c.name)}</span>
+          <div class="contact-invite-actions">
+            <button class="contact-invite-btn" onclick="inviteContactViaSms(${i})">✉️ SMS</button>
+            <button class="contact-invite-btn whatsapp" onclick="inviteContactViaWhatsapp(${i})">💬 WhatsApp</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function inviteContactViaSms(i) {
+      const c = pickedContacts[i];
+      if (!c) return;
+      const tel = (c.tel || '').replace(/\s+/g, '');
+      window.open(`sms:${tel}?body=${encodeURIComponent(inviteMessage())}`, '_blank');
+      trackEvent('circle_invite_sms');
+      logActivity('activity_invite_sent', { method: 'SMS' });
+    }
+
+    function inviteContactViaWhatsapp(i) {
+      const c = pickedContacts[i];
+      if (!c) return;
+      const tel = (c.tel || '').replace(/[^\d+]/g, '').replace(/^\+/, '');
+      const url = tel ? `https://wa.me/${tel}?text=${encodeURIComponent(inviteMessage())}` : `https://wa.me/?text=${encodeURIComponent(inviteMessage())}`;
+      window.open(url, '_blank');
+      trackEvent('circle_invite_whatsapp');
+      logActivity('activity_invite_sent', { method: 'WhatsApp' });
+    }
+
+    async function leaveCircle() {
+      if (!confirm(t('confirm_leave_circle'))) return;
+      if (!currentCircle || !currentUser) return;
+
+      const leftCircleName = currentCircle.name;
+      try {
+        await db.collection('circles').doc(currentCircle.id).collection('members').doc(currentUser.uid).delete();
+        await db.collection('circles').doc(currentCircle.id).update({ memberIds: firebase.firestore.FieldValue.arrayRemove(currentUser.uid) });
+        await db.collection('users').doc(currentUser.uid).update({ circleId: firebase.firestore.FieldValue.delete() });
+
+        app.user.circleId = null;
+        save();
+        if (memberListUnsub) memberListUnsub();
+        if (feedListUnsub) feedListUnsub();
+        currentCircle = null;
+        logActivity('activity_circle_left', { name: leftCircleName });
+        showToast(t('toast_left_circle'));
+        goTo('circle-screen');
+      } catch (e) {
+        console.error(e);
+        showToast(t('toast_leave_circle_error'));
+      }
+    }
+
+    // ========== SAVINGS GOAL ==========
+    function updateGoalScreen() {
+      const card = document.getElementById('goal-progress-card');
+      const totalSaved = app.skips.reduce((s, x) => s + x.amount, 0);
+
+      if (app.user && app.user.goal && app.user.goal.targetAmount) {
+        const g = app.user.goal;
+        const pct = Math.min(100, Math.round((totalSaved / g.targetAmount) * 100));
+        card.style.display = 'block';
+        card.innerHTML = `
+          <div class="goal-card-title">🎯 ${escapeHtml(g.title)}</div>
+          <div class="goal-progress-bar"><div class="goal-progress-fill" style="width:${pct}%;"></div></div>
+          <div class="goal-card-sub">${t('goal_progress_template', { saved: totalSaved, target: g.targetAmount, pct })}</div>
+          ${g.whatFor ? `<div class="goal-whatfor">💭 ${escapeHtml(g.whatFor)}</div>` : ''}
+        `;
+        document.getElementById('goal-title').value = g.title;
+        document.getElementById('goal-target').value = g.targetAmount;
+        document.getElementById('goal-whatfor').value = g.whatFor || '';
+      } else {
+        card.style.display = 'none';
+      }
+    }
+
+    async function saveGoal() {
+      const title = document.getElementById('goal-title').value.trim();
+      const targetAmount = parseFloat(document.getElementById('goal-target').value);
+      const whatFor = document.getElementById('goal-whatfor').value.trim();
+
+      if (!title || !targetAmount || targetAmount <= 0) {
+        showToast(t('toast_goal_fill'));
+        return;
+      }
+      if (!moderateText(title) || !moderateText(whatFor)) {
+        showToast(t('toast_desc_moderation'));
+        return;
+      }
+
+      app.user.goal = { title, targetAmount, whatFor };
+      save();
+
+      if (isFirebaseReady() && currentUser) {
+        try {
+          await db.collection('users').doc(currentUser.uid).update({ goal: app.user.goal });
+          if (app.user.circleId) {
+            await db.collection('circles').doc(app.user.circleId).collection('members').doc(currentUser.uid).set({ goal: app.user.goal }, { merge: true });
+          }
+        } catch (e) { console.error(e); }
+      }
+
+      trackEvent('goal_saved', { targetAmount });
+      logActivity('activity_goal_saved', { title });
+      showToast(t('toast_goal_saved'));
+      goTo('dashboard');
+    }
+
+    // ========== ACCOUNT SETTINGS ==========
+    let pendingTheme = 'light';
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
+    }
+
+    function setThemeChoice(theme) {
+      pendingTheme = theme === 'dark' ? 'dark' : 'light';
+      applyTheme(pendingTheme);
+      document.getElementById('theme-btn-light').classList.toggle('active', pendingTheme === 'light');
+      document.getElementById('theme-btn-dark').classList.toggle('active', pendingTheme === 'dark');
+    }
+
+    function applyBrightness(value) {
+      const overlay = document.getElementById('brightness-overlay');
+      if (!overlay) return;
+      const v = Number(value);
+      if (v < 100) {
+        overlay.style.background = `rgba(0,0,0,${((100 - v) / 100) * 0.6})`;
+      } else if (v > 100) {
+        overlay.style.background = `rgba(255,255,255,${((v - 100) / 30) * 0.35})`;
+      } else {
+        overlay.style.background = 'transparent';
+      }
+    }
+
+    function previewBrightness(value) {
+      document.getElementById('brightness-value').textContent = value + '%';
+      applyBrightness(value);
+    }
+
+    function updateSettingsScreen() {
+      if (!app.user) return;
+      document.getElementById('settings-name').value = app.user.name || '';
+      document.getElementById('settings-age').value = app.user.age || '';
+      document.getElementById('settings-language').value = app.user.language || 'he';
+      document.getElementById('settings-nickname').value = app.user.nickname || '';
+      document.getElementById('settings-gender').value = app.user.gender || '';
+      setThemeChoice(app.user.theme || 'light');
+      const brightness = app.user.brightness || 100;
+      document.getElementById('settings-brightness').value = brightness;
+      document.getElementById('brightness-value').textContent = brightness + '%';
+    }
+
+    async function saveAccountSettings() {
+      const name = document.getElementById('settings-name').value.trim();
+      const age = parseInt(document.getElementById('settings-age').value);
+      const nickname = document.getElementById('settings-nickname').value.trim();
+      const gender = document.getElementById('settings-gender').value;
+      const language = document.getElementById('settings-language').value;
+      const theme = pendingTheme;
+      const brightness = parseInt(document.getElementById('settings-brightness').value);
+
+      if (!name || !age) {
+        showToast(t('toast_settings_fill'));
+        return;
+      }
+      if (!moderateText(name) || (nickname && !moderateText(nickname))) {
+        showToast(t('toast_name_moderation'));
+        return;
+      }
+
+      const nicknameChanged = nickname !== (app.user.nickname || '');
+
+      app.user.name = name;
+      app.user.age = age;
+      app.user.nickname = nickname;
+      app.user.gender = gender || app.user.gender;
+      app.user.language = language;
+      app.user.theme = theme;
+      app.user.brightness = brightness;
+      save();
+
+      applyLanguage(language);
+      applyTheme(theme);
+      applyBrightness(brightness);
+      document.getElementById('user-name').textContent = name;
+
+      setUserProperties({ age_group: getAgeGroup(age), gender: app.user.gender, language });
+
+      if (isFirebaseReady() && currentUser) {
+        try {
+          await db.collection('users').doc(currentUser.uid).update({ name, age, nickname, gender: app.user.gender, language, theme, brightness });
+          if (app.user.circleId) {
+            await db.collection('circles').doc(app.user.circleId).collection('members').doc(currentUser.uid).set({ name: displayName() }, { merge: true });
+          }
+        } catch (e) { console.error(e); }
+      }
+
+      trackEvent('settings_updated');
+      if (nicknameChanged && nickname) logActivity('activity_nickname_changed', { nickname });
+      showToast(t('toast_settings_saved'));
+      goTo('dashboard');
+    }
+
+    // ========== RESET ==========
+    function resetApp() {
+      if (confirm(t('confirm_reset'))) {
+        trackEvent('app_reset');
+        if (isFirebaseReady() && auth.currentUser) {
+          auth.signOut().catch(e => console.error(e));
+        }
+        localStorage.removeItem('skipapp_data');
+        location.reload();
+      }
+    }
+
+    async function deleteAccount() {
+      if (!confirm(t('confirm_delete_account'))) return;
+
+      if (!isFirebaseReady() || !currentUser) {
+        localStorage.removeItem('skipapp_data');
+        location.reload();
+        return;
+      }
+
+      try {
+        const uid = currentUser.uid;
+        if (app.user.circleId) {
+          await db.collection('circles').doc(app.user.circleId).collection('members').doc(uid).delete().catch(() => {});
+          await db.collection('circles').doc(app.user.circleId).update({ memberIds: firebase.firestore.FieldValue.arrayRemove(uid) }).catch(() => {});
+        }
+        await db.collection('users').doc(uid).delete();
+        await currentUser.delete();
+
+        trackEvent('account_deleted');
+        localStorage.removeItem('skipapp_data');
+        location.reload();
+      } catch (e) {
+        console.error(e);
+        if (e.code === 'auth/requires-recent-login') {
+          showToast(t('toast_delete_requires_relogin'));
+        } else {
+          showToast(t('toast_delete_error'));
+        }
+      }
+    }
+
+    // ========== TOAST ==========
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // ========== INIT ==========
+    window.onload = function() {
+      if (load()) {
+        applyLanguage((app.user && app.user.language) || 'he');
+        if (app.user) {
+          // Set user properties on load
+          setUserProperties({
+            age_group: getAgeGroup(app.user.age),
+            gender: app.user.gender,
+            language: app.user.language || 'he'
+          });
+          if (app.user.brightness) applyBrightness(app.user.brightness);
+          applyTheme(app.user.theme || 'light');
+          goTo('dashboard');
+        } else if (app.termsAccepted) {
+          goTo('register-screen');
+        }
+      } else {
+        applyLanguage('he');
+      }
+
+      if (isFirebaseReady()) {
+        auth.onAuthStateChanged(user => {
+          currentUser = user;
+        });
+      }
+
+      // Register service worker
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').then(() => {
+          console.log('✅ Service Worker registered');
+        }).catch(err => {
+          console.log('SW registration failed:', err);
+        });
+      }
+    };
+  </script>
+</body>
+</html>

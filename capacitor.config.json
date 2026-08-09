@@ -1,0 +1,9 @@
+{
+  "appId": "com.eliranroffe.skipapp",
+  "appName": "SKIPAPP",
+  "webDir": "www",
+  "backgroundColor": "#B5EAD7",
+  "server": {
+    "androidScheme": "https"
+  }
+}

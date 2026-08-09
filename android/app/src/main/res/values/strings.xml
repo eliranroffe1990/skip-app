@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SKIPAPP</string>
+    <string name="title_activity_main">SKIPAPP</string>
+    <string name="package_name">com.eliranroffe.skipapp</string>
+    <string name="custom_url_scheme">com.eliranroffe.skipapp</string>
+</resources>
