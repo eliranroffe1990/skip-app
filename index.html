@@ -1046,6 +1046,8 @@
         toast_delete_error: 'שגיאה במחיקת החשבון',
         reauth_title: 'אישור זהות',
         reauth_sub: 'מטעמי אבטחה, הזן/י את הסיסמה שלך כדי למחוק את החשבון לצמיתות.',
+        reauth_sub_confirm_only: 'הפעולה תמחק לצמיתות את החשבון ואת כל הנתונים, כולל היסטוריית המעגל. לא ניתן לבטל אותה.',
+        btn_confirm_generic: 'אישור',
         btn_cancel: 'ביטול',
         btn_confirm_delete: 'מחק חשבון',
         toast_reauth_wrong_password: 'סיסמה שגויה, נסה/י שוב',
@@ -1259,6 +1261,8 @@
         toast_delete_error: 'Error deleting account',
         reauth_title: 'Confirm your identity',
         reauth_sub: 'For security reasons, enter your password to permanently delete your account.',
+        reauth_sub_confirm_only: 'This permanently deletes your account and all of its data, including circle history. It cannot be undone.',
+        btn_confirm_generic: 'Confirm',
         btn_cancel: 'Cancel',
         btn_confirm_delete: 'Delete account',
         toast_reauth_wrong_password: 'Incorrect password, please try again',
@@ -2146,7 +2150,7 @@
     }
 
     async function leaveCircle() {
-      if (!confirm(t('confirm_leave_circle'))) return;
+      if (!await askConfirmation({ titleKey: 'btn_leave_circle', messageKey: 'confirm_leave_circle', confirmKey: 'btn_confirm_generic' })) return;
       if (!currentCircle || !currentUser) return;
 
       const leftCircleName = currentCircle.name;
@@ -2321,8 +2325,8 @@
     }
 
     // ========== RESET ==========
-    function resetApp() {
-      if (confirm(t('confirm_reset'))) {
+    async function resetApp() {
+      if (await askConfirmation({ titleKey: 'btn_logout', messageKey: 'confirm_reset', confirmKey: 'btn_confirm_generic' })) {
         trackEvent('app_reset');
         if (isFirebaseReady() && auth.currentUser) {
           auth.signOut().catch(e => console.error(e));
@@ -2332,14 +2336,31 @@
       }
     }
 
-    // Ask for the password in-app and re-authenticate.
-    // Resolves true once Firebase accepts the credential, false if the user cancels.
-    function promptReauth(user) {
+    // In-app confirmation for deleting the account, optionally taking the
+    // password when Firebase needs a fresh sign-in.
+    //
+    // This deliberately replaces window.confirm(): once a browser has shown
+    // "prevent this page from creating additional dialogs", confirm() returns
+    // false forever and the deletion fails silently with nothing on screen.
+    function askConfirmation(opts) {
+      const { user = null, needsPassword = false,
+              titleKey = 'reauth_title',
+              messageKey = needsPassword ? 'reauth_sub' : 'reauth_sub_confirm_only',
+              confirmKey = 'btn_confirm_delete' } = opts || {};
+
       return new Promise(resolve => {
         const backdrop = document.getElementById('reauth-backdrop');
         const input = document.getElementById('reauth-password');
+        const sub = document.getElementById('reauth-sub');
+        const title = document.getElementById('reauth-title');
         const okBtn = document.getElementById('reauth-confirm');
         const cancelBtn = document.getElementById('reauth-cancel');
+
+        title.textContent = t(titleKey);
+        sub.textContent = t(messageKey);
+        okBtn.textContent = t(confirmKey);
+        input.style.display = needsPassword ? '' : 'none';
+        input.value = '';
 
         function close(result) {
           backdrop.style.display = 'none';
@@ -2351,8 +2372,10 @@
         }
 
         okBtn.onclick = async () => {
+          if (!needsPassword) { close(true); return; }
+
           const password = input.value;
-          if (!password) return;
+          if (!password) { input.focus(); return; }
           okBtn.disabled = true;
           try {
             const cred = firebase.auth.EmailAuthProvider.credential(user.email, password);
@@ -2362,9 +2385,12 @@
           } catch (err) {
             okBtn.disabled = false;
             console.error(err);
-            showToast(t(err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential'
-              ? 'toast_reauth_wrong_password'
-              : 'toast_delete_error'));
+            const wrongPassword = err.code === 'auth/wrong-password'
+              || err.code === 'auth/invalid-credential'
+              || err.code === 'auth/invalid-login-credentials';
+            showToast(wrongPassword
+              ? t('toast_reauth_wrong_password')
+              : t('toast_delete_error') + ' (' + (err.code || 'unknown') + ')');
             input.select();
           }
         };
@@ -2373,19 +2399,18 @@
         input.onkeydown = e => { if (e.key === 'Enter') okBtn.onclick(); };
 
         backdrop.style.display = 'flex';
-        input.focus();
+        if (needsPassword) input.focus();
       });
     }
 
     async function deleteAccount() {
-      if (!confirm(t('confirm_delete_account'))) return;
-
       // auth.currentUser is the authoritative source; the module-level
       // currentUser is only a cache and may still be null right after load.
       const user = isFirebaseReady() ? (auth.currentUser || currentUser) : null;
 
       // Local-only account: nothing on the server to remove.
       if (!user) {
+        if (!await askConfirmation({ needsPassword: false })) return;
         localStorage.removeItem('skipapp_data');
         location.reload();
         return;
@@ -2394,18 +2419,15 @@
       // Firebase refuses to delete an account whose sign-in is older than a few
       // minutes, so re-authenticate BEFORE touching any data. Deleting the
       // Firestore documents first would otherwise leave a half-removed account.
+      let needsPassword = true;
       try {
         const token = await user.getIdTokenResult();
-        const authAgeMs = Date.now() - new Date(token.authTime).getTime();
-        if (authAgeMs > 4 * 60 * 1000) {
-          const confirmed = await promptReauth(user);
-          if (!confirmed) return;
-        }
+        needsPassword = Date.now() - new Date(token.authTime).getTime() > 4 * 60 * 1000;
       } catch (e) {
         console.error(e);
-        const confirmed = await promptReauth(user);
-        if (!confirmed) return;
       }
+
+      if (!await askConfirmation({ user, needsPassword })) return;
 
       showToast(t('toast_deleting_account'));
 
@@ -2428,14 +2450,21 @@
         await userRef.delete().catch(e => console.error(e));
 
         // Must come last: once the auth user is gone, Firestore writes are rejected.
-        await user.delete();
+        try {
+          await user.delete();
+        } catch (e) {
+          // The age check above can still be beaten by clock skew or a token
+          // refresh, so ask for the password once more rather than dead-ending.
+          if (e.code !== 'auth/requires-recent-login') throw e;
+          if (!await askConfirmation({ user, needsPassword: true })) return;
+          await user.delete();
+        }
       } catch (e) {
         console.error(e);
         // The local data is deliberately kept here. Wiping it while the account
         // still exists would strand the user: no data, and the email stays taken.
-        showToast(t(e.code === 'auth/requires-recent-login'
-          ? 'toast_delete_requires_relogin'
-          : 'toast_delete_error'));
+        // The error code is shown so a failure is never silent or unexplainable.
+        showToast(t('toast_delete_error') + ' (' + (e.code || e.message || 'unknown') + ')');
         return;
       }
 
