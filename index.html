@@ -2538,6 +2538,44 @@
       }
     }
 
+    // ========== AUTO-UPDATE ==========
+    // Picks up a new deploy on its own, so nobody has to clear a cache by hand.
+    // sw.js calls skipWaiting() and clients.claim(), so a new worker takes
+    // control as soon as it installs, which fires 'controllerchange' here.
+    function initServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+
+      // On a first visit the worker claims an already-rendered page, which also
+      // fires controllerchange. That first claim is absorbed, because the page
+      // is already showing the current build. Every later change of controller
+      // means a new deploy took over, so the page is refreshed onto it.
+      let controlled = !!navigator.serviceWorker.controller;
+      let reloading = false;
+
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!controlled) { controlled = true; return; }
+        if (reloading) return;
+        reloading = true;
+        location.reload();
+      });
+
+      // updateViaCache:'none' keeps the browser's HTTP cache from serving a
+      // stale sw.js, which would hide the new version entirely.
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+        .then(registration => {
+          registration.update().catch(() => {});
+
+          // Also look for a new version when the app is reopened or refocused,
+          // which is how an installed PWA is usually resumed.
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) registration.update().catch(() => {});
+          });
+
+          console.log('✅ Service Worker registered');
+        })
+        .catch(err => console.log('SW registration failed:', err));
+    }
+
     window.onload = function() {
       initBackButtonHandling();
       if (load()) {
@@ -2566,13 +2604,7 @@
       }
 
       // Register service worker
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js').then(() => {
-          console.log('✅ Service Worker registered');
-        }).catch(err => {
-          console.log('SW registration failed:', err);
-        });
-      }
+      initServiceWorker();
     };
   </script>
 </body>

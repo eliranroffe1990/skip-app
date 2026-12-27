@@ -1,0 +1,33 @@
+#!/bin/sh
+# Bumps the service worker's cache version whenever the app itself changes.
+#
+# A new sw.js is what makes browsers install a new worker, which then takes
+# control and reloads the page with the fresh build. Without the bump, a
+# device can keep serving the previous version until its cache is cleared
+# by hand, which is exactly the trap this avoids.
+#
+# Enable in a clone with:  git config core.hooksPath .githooks
+
+set -e
+
+# Only act when the app's own files are part of this commit.
+staged=$(git diff --cached --name-only)
+case "$staged" in
+  *index.html*|*sw.js*) ;;
+  *) exit 0 ;;
+esac
+
+current=$(sed -n "s/^const CACHE_NAME = 'skipapp-v\([0-9]*\)';/\1/p" sw.js)
+
+if [ -z "$current" ]; then
+  echo "pre-commit: could not read CACHE_NAME from sw.js, leaving it alone" >&2
+  exit 0
+fi
+
+next=$((current + 1))
+tmp=$(mktemp)
+sed "s/^const CACHE_NAME = 'skipapp-v${current}';/const CACHE_NAME = 'skipapp-v${next}';/" sw.js > "$tmp"
+mv "$tmp" sw.js
+git add sw.js
+
+echo "pre-commit: cache version skipapp-v${current} -> skipapp-v${next}"

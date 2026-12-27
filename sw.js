@@ -1,15 +1,24 @@
-const CACHE_NAME = 'skipapp-v7';
+const CACHE_NAME = 'skipapp-v8';
+// Relative to the worker's own scope, so this keeps working wherever the app
+// is served from rather than only under /skip-app/.
 const urlsToCache = [
-  '/skip-app/',
-  '/skip-app/index.html',
-  '/skip-app/manifest.json'
+  './',
+  './index.html',
+  './manifest.json'
 ];
 
 // Install
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(urlsToCache))
+      // Each file is cached on its own. cache.addAll() rejects as a unit, so a
+      // single missing asset would abort the whole install and leave the app
+      // with no worker at all: no offline support and no automatic updates.
+      .then(cache => Promise.all(
+        urlsToCache.map(url =>
+          cache.add(url).catch(err => console.warn('SW: skipped', url, err))
+        )
+      ))
       .then(() => self.skipWaiting())
   );
 });
