@@ -256,6 +256,14 @@
     /* Toast */
     .toast { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); background: var(--text); color: white; padding: 14px 28px; border-radius: 30px; font-size: 15px; font-weight: 600; z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; max-width: 85%; text-align: center; }
     .toast.show { opacity: 1; }
+    .reauth-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.45); z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .reauth-box { background: var(--card-bg); border-radius: 20px; padding: 24px; width: 100%; max-width: 340px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+    .reauth-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .reauth-sub { font-size: 14px; color: var(--text-light); margin-bottom: 16px; line-height: 1.5; }
+    .reauth-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .reauth-actions button { flex: 1; border: none; padding: 14px; border-radius: 18px; font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .reauth-confirm { background: var(--danger); color: var(--text); }
+    .reauth-cancel { background: var(--subtle-bg); color: var(--text-light); }
   </style>
 </head>
 <body>
@@ -726,6 +734,19 @@
       </div>
     </div>
 
+    <!-- Re-authentication prompt (account deletion) -->
+    <div class="reauth-backdrop" id="reauth-backdrop" style="display:none;">
+      <div class="reauth-box">
+        <div class="reauth-title" id="reauth-title" data-i18n="reauth_title">אישור זהות</div>
+        <div class="reauth-sub" id="reauth-sub" data-i18n="reauth_sub">מטעמי אבטחה, הזן/י את הסיסמה שלך כדי למחוק את החשבון לצמיתות.</div>
+        <input type="password" class="form-input" id="reauth-password" autocomplete="current-password" data-i18n-placeholder="placeholder_password_login" placeholder="הסיסמה שלך">
+        <div class="reauth-actions">
+          <button type="button" class="reauth-cancel" id="reauth-cancel" data-i18n="btn_cancel">ביטול</button>
+          <button type="button" class="reauth-confirm" id="reauth-confirm" data-i18n="btn_confirm_delete">מחק חשבון</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Brightness overlay -->
     <div class="brightness-overlay" id="brightness-overlay"></div>
 
@@ -1023,6 +1044,12 @@
         toast_account_deleted: 'החשבון נמחק',
         toast_delete_requires_relogin: 'מסיבות אבטחה, יש להתחבר מחדש (Log in) ואז לנסות למחוק שוב',
         toast_delete_error: 'שגיאה במחיקת החשבון',
+        reauth_title: 'אישור זהות',
+        reauth_sub: 'מטעמי אבטחה, הזן/י את הסיסמה שלך כדי למחוק את החשבון לצמיתות.',
+        btn_cancel: 'ביטול',
+        btn_confirm_delete: 'מחק חשבון',
+        toast_reauth_wrong_password: 'סיסמה שגויה, נסה/י שוב',
+        toast_deleting_account: 'מוחק חשבון…',
         settings_terms_title: 'הוראות שימוש',
         nav_home: 'בית',
         nav_circle: 'מעגל',
@@ -1230,6 +1257,12 @@
         toast_account_deleted: 'Account deleted',
         toast_delete_requires_relogin: 'For security reasons, please log in again and then retry deleting your account',
         toast_delete_error: 'Error deleting account',
+        reauth_title: 'Confirm your identity',
+        reauth_sub: 'For security reasons, enter your password to permanently delete your account.',
+        btn_cancel: 'Cancel',
+        btn_confirm_delete: 'Delete account',
+        toast_reauth_wrong_password: 'Incorrect password, please try again',
+        toast_deleting_account: 'Deleting account…',
         settings_terms_title: 'Terms of use',
         nav_home: 'Home',
         nav_circle: 'Circle',
@@ -2299,35 +2332,116 @@
       }
     }
 
+    // Ask for the password in-app and re-authenticate.
+    // Resolves true once Firebase accepts the credential, false if the user cancels.
+    function promptReauth(user) {
+      return new Promise(resolve => {
+        const backdrop = document.getElementById('reauth-backdrop');
+        const input = document.getElementById('reauth-password');
+        const okBtn = document.getElementById('reauth-confirm');
+        const cancelBtn = document.getElementById('reauth-cancel');
+
+        function close(result) {
+          backdrop.style.display = 'none';
+          input.value = '';
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          input.onkeydown = null;
+          resolve(result);
+        }
+
+        okBtn.onclick = async () => {
+          const password = input.value;
+          if (!password) return;
+          okBtn.disabled = true;
+          try {
+            const cred = firebase.auth.EmailAuthProvider.credential(user.email, password);
+            await user.reauthenticateWithCredential(cred);
+            okBtn.disabled = false;
+            close(true);
+          } catch (err) {
+            okBtn.disabled = false;
+            console.error(err);
+            showToast(t(err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential'
+              ? 'toast_reauth_wrong_password'
+              : 'toast_delete_error'));
+            input.select();
+          }
+        };
+
+        cancelBtn.onclick = () => close(false);
+        input.onkeydown = e => { if (e.key === 'Enter') okBtn.onclick(); };
+
+        backdrop.style.display = 'flex';
+        input.focus();
+      });
+    }
+
     async function deleteAccount() {
       if (!confirm(t('confirm_delete_account'))) return;
 
-      if (!isFirebaseReady() || !currentUser) {
+      // auth.currentUser is the authoritative source; the module-level
+      // currentUser is only a cache and may still be null right after load.
+      const user = isFirebaseReady() ? (auth.currentUser || currentUser) : null;
+
+      // Local-only account: nothing on the server to remove.
+      if (!user) {
         localStorage.removeItem('skipapp_data');
         location.reload();
         return;
       }
 
+      // Firebase refuses to delete an account whose sign-in is older than a few
+      // minutes, so re-authenticate BEFORE touching any data. Deleting the
+      // Firestore documents first would otherwise leave a half-removed account.
       try {
-        const uid = currentUser.uid;
-        if (app.user.circleId) {
-          await db.collection('circles').doc(app.user.circleId).collection('members').doc(uid).delete().catch(() => {});
-          await db.collection('circles').doc(app.user.circleId).update({ memberIds: firebase.firestore.FieldValue.arrayRemove(uid) }).catch(() => {});
+        const token = await user.getIdTokenResult();
+        const authAgeMs = Date.now() - new Date(token.authTime).getTime();
+        if (authAgeMs > 4 * 60 * 1000) {
+          const confirmed = await promptReauth(user);
+          if (!confirmed) return;
         }
-        await db.collection('users').doc(uid).delete();
-        await currentUser.delete();
-
-        trackEvent('account_deleted');
-        localStorage.removeItem('skipapp_data');
-        location.reload();
       } catch (e) {
         console.error(e);
-        if (e.code === 'auth/requires-recent-login') {
-          showToast(t('toast_delete_requires_relogin'));
-        } else {
-          showToast(t('toast_delete_error'));
-        }
+        const confirmed = await promptReauth(user);
+        if (!confirmed) return;
       }
+
+      showToast(t('toast_deleting_account'));
+
+      try {
+        const uid = user.uid;
+        const userRef = db.collection('users').doc(uid);
+
+        // The local copy of circleId can be stale or missing, which would leave
+        // a ghost member behind in the circle. Fall back to the server copy.
+        let circleId = (app.user && app.user.circleId) || null;
+        if (!circleId) {
+          const snap = await userRef.get().catch(() => null);
+          if (snap && snap.exists) circleId = (snap.data() || {}).circleId || null;
+        }
+
+        if (circleId) {
+          await db.collection('circles').doc(circleId).collection('members').doc(uid).delete().catch(() => {});
+          await db.collection('circles').doc(circleId).update({ memberIds: firebase.firestore.FieldValue.arrayRemove(uid) }).catch(() => {});
+        }
+        await userRef.delete().catch(e => console.error(e));
+
+        // Must come last: once the auth user is gone, Firestore writes are rejected.
+        await user.delete();
+      } catch (e) {
+        console.error(e);
+        // The local data is deliberately kept here. Wiping it while the account
+        // still exists would strand the user: no data, and the email stays taken.
+        showToast(t(e.code === 'auth/requires-recent-login'
+          ? 'toast_delete_requires_relogin'
+          : 'toast_delete_error'));
+        return;
+      }
+
+      trackEvent('account_deleted');
+      localStorage.removeItem('skipapp_data');
+      location.reload();
     }
 
     // ========== TOAST ==========
