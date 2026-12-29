@@ -146,6 +146,29 @@
     .invest-data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
     .invest-data-table th, .invest-data-table td { padding: 7px 4px; text-align: start; border-bottom: 1px solid var(--input-border); }
     .invest-data-table th { color: var(--text-light); font-weight: 700; font-size: 12px; }
+    .leak-card { margin: 0 20px 14px; background: var(--card-bg); border-radius: 20px; padding: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
+    .leak-title { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
+    .leak-sub { font-size: 13px; color: var(--text-light); margin-bottom: 12px; }
+    .leak-legend { display: flex; gap: 16px; margin-bottom: 16px; }
+    .leak-key { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-light); }
+    .leak-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .leak-dot-spent { background: #C2410C; }
+    .leak-dot-skipped { background: #1F9A6E; }
+    :root[data-theme="dark"] .leak-dot-spent { background: #E8734A; }
+    :root[data-theme="dark"] .leak-dot-skipped { background: #2FB183; }
+    .leak-row { margin-bottom: 15px; }
+    .leak-row-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 5px; }
+    .leak-cat { font-size: 14px; font-weight: 700; color: var(--text); }
+    .leak-net { font-size: 14px; font-weight: 800; color: var(--text); }
+    .leak-track { display: flex; align-items: center; gap: 7px; margin-top: 3px; }
+    .leak-bar { height: 9px; border-radius: 0 5px 5px 0; min-width: 0; flex-shrink: 0; }
+    html[dir="rtl"] .leak-bar { border-radius: 5px 0 0 5px; }
+    .leak-bar-spent { background: #C2410C; }
+    .leak-bar-skipped { background: #1F9A6E; }
+    :root[data-theme="dark"] .leak-bar-spent { background: #E8734A; }
+    :root[data-theme="dark"] .leak-bar-skipped { background: #2FB183; }
+    .leak-count { font-size: 11px; color: var(--text-light); white-space: nowrap; }
+    .leak-insight { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--input-border); font-size: 13px; line-height: 1.6; color: var(--text); }
     .twin-card { margin: 16px 20px 0; background: var(--card-bg); border-radius: 20px; padding: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
     .twin-title { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
     .twin-sub { font-size: 13px; color: var(--text-light); margin-bottom: 14px; }
@@ -592,6 +615,18 @@
         <span data-i18n="activity_log_link">📋 יומן פעילות</span>
         <span class="arrow">‹</span>
       </button>
+
+      <div class="leak-card" id="leak-card" style="display:none;">
+        <div class="leak-title" data-i18n="leak_title">מפת הדליפות</div>
+        <div class="leak-sub" data-i18n="leak_sub">לאן הכסף באמת הולך — ואיפה כבר עצרת אותו</div>
+        <div class="leak-legend">
+          <span class="leak-key"><i class="leak-dot leak-dot-spent"></i><span data-i18n="leak_legend_spent">הוצאת</span></span>
+          <span class="leak-key"><i class="leak-dot leak-dot-skipped"></i><span data-i18n="leak_legend_skipped">דילגת</span></span>
+        </div>
+        <div id="leak-rows"></div>
+        <p class="leak-insight" id="leak-insight"></p>
+      </div>
+
       <div class="history-list" id="history-list">
         <div class="history-empty">
           <p data-i18n="history_empty_title">עדיין אין פעילות</p>
@@ -1252,6 +1287,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         twin_label_twin: 'התאום',
         twin_gap_label: 'הפער שההחלטות שלך יצרו',
         twin_chart_alt: 'גרף המשווה את ההוצאות שלך להוצאות של תאום שקנה גם את כל מה שדילגת עליו. הפער הנוכחי: {gap}',
+        leak_title: 'מפת הדליפות',
+        leak_sub: 'לאן הכסף באמת הולך — ואיפה כבר עצרת אותו',
+        leak_legend_spent: 'הוצאת',
+        leak_legend_skipped: 'דילגת',
+        leak_times_one: 'פעם אחת',
+        leak_times: '{count} פעמים',
+        leak_insight_large: 'הדליפה הגדולה שלך היא {cat}: {total} ב-{count} קניות, בממוצע {avg} כל אחת. כאן דווקא הסכום הבודד הוא מה שמכביד.',
+        leak_insight_drip_beats_lump: '{drip} עלתה לך {dripTotal} ב-{count} קניות קטנות של {dripAvg} בממוצע — יותר מ{lump}, ששם הוצאת {lumpTotal} בפעם-פעמיים. זה בדיוק מה שקשה לראות בלי לתעד.',
+        leak_insight_frequent: 'הדליפה הגדולה שלך היא {cat}: {total} ב-{count} קניות, בממוצע {avg} כל אחת. לא הסכום מכאיב, אלא התדירות.',
         circle_join_title: '🤝 הצטרף למעגל קיים',
         placeholder_invite_code: 'קוד הזמנה',
         btn_join_circle: 'הצטרף למעגל 🤝',
@@ -1509,6 +1553,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         twin_label_twin: 'The twin',
         twin_gap_label: 'The gap your decisions made',
         twin_chart_alt: 'A chart comparing your spending with a twin who also bought everything you skipped. The gap so far: {gap}',
+        leak_title: 'The leak map',
+        leak_sub: 'Where the money really goes — and where you already stopped it',
+        leak_legend_spent: 'Spent',
+        leak_legend_skipped: 'Skipped',
+        leak_times_one: 'once',
+        leak_times: '{count} times',
+        leak_insight_large: 'Your biggest leak is {cat}: {total} across {count} purchases, averaging {avg} each. Here it is the size of each one that weighs.',
+        leak_insight_drip_beats_lump: '{drip} cost you {dripTotal} across {count} small purchases averaging {dripAvg} — more than {lump}, where you spent {lumpTotal} in one or two. That is exactly what is hard to see without recording it.',
+        leak_insight_frequent: 'Your biggest leak is {cat}: {total} across {count} purchases, averaging {avg} each. It is not the size that hurts, it is how often.',
         circle_join_title: '🤝 Join an existing circle',
         placeholder_invite_code: 'Invite code',
         btn_join_circle: 'Join circle 🤝',
@@ -2088,6 +2141,106 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       line.style.display = 'block';
     }
 
+    // ========== THE LEAK MAP ==========
+    // Where the money actually goes, by category, next to where it was
+    // already stopped. The point is the surprise: a category of small,
+    // frequent buys usually outweighs the occasional large one, which is the
+    // small-amount fallacy showing up in the user's own spending.
+    const LEAK_MIN_RECORDS = 4;
+
+    function leakRows() {
+      const totals = new Map();
+      const add = (rec, field) => {
+        const key = rec.category || 'other';
+        if (!totals.has(key)) totals.set(key, { key, spent: 0, skipped: 0, buys: 0, skips: 0 });
+        const row = totals.get(key);
+        row[field] += Number(rec.amount) || 0;
+        row[field === 'spent' ? 'buys' : 'skips'] += 1;
+      };
+      (app.purchases || []).forEach(r => add(r, 'spent'));
+      (app.skips || []).forEach(r => add(r, 'skipped'));
+
+      const rows = Array.from(totals.values())
+        .filter(r => r.spent > 0 || r.skipped > 0)
+        .sort((a, b) => (b.spent + b.skipped) - (a.spent + a.skipped));
+
+      return rows.length ? rows : null;
+    }
+
+    function renderLeakMap() {
+      const card = document.getElementById('leak-card');
+      if (!card) return;
+
+      const records = (app.skips || []).length + (app.purchases || []).length;
+      const rows = records >= LEAK_MIN_RECORDS ? leakRows() : null;
+      if (!rows) { card.style.display = 'none'; return; }
+
+      // One scale across every row, so bar lengths are comparable.
+      const widest = Math.max(...rows.map(r => Math.max(r.spent, r.skipped))) || 1;
+      const pct = v => Math.max(v > 0 ? 2 : 0, (v / widest) * 100);
+
+      document.getElementById('leak-rows').innerHTML = rows.map(r => {
+        // Hebrew and English both read badly as "1 times".
+        const times = n => n === 1 ? t('leak_times_one') : t('leak_times', { count: n });
+        return `<div class="leak-row">
+          <div class="leak-row-head">
+            <span class="leak-cat">${categoryLabel(r.key)}</span>
+            <span class="leak-net">${money(r.spent)}</span>
+          </div>
+          <div class="leak-track" title="${t('leak_legend_spent')}: ${money(r.spent)}">
+            <div class="leak-bar leak-bar-spent" style="width:${pct(r.spent).toFixed(1)}%"></div>
+            <span class="leak-count">${r.buys ? times(r.buys) : ''}</span>
+          </div>
+          <div class="leak-track" title="${t('leak_legend_skipped')}: ${money(r.skipped)}">
+            <div class="leak-bar leak-bar-skipped" style="width:${pct(r.skipped).toFixed(1)}%"></div>
+            <span class="leak-count">${r.skips ? money(r.skipped) + ' · ' + times(r.skips) : ''}</span>
+          </div>
+        </div>`;
+      }).join('');
+
+      // The conclusion has to follow the data. A category of many small buys
+      // and one of a few large ones call for opposite advice, and claiming
+      // "it's the frequency" about four purchases averaging 89 is just wrong.
+      const insight = document.getElementById('leak-insight');
+      const spenders = rows.filter(r => r.spent > 0 && r.buys > 0);
+      insight.style.display = 'none';
+
+      if (spenders.length) {
+        const byTotal = spenders.slice().sort((a, b) => b.spent - a.spent);
+        const top = byTotal[0];
+        const avg = top.spent / top.buys;
+
+        // Strongest case: a drip of small buys costing more than a big one-off.
+        const drip = spenders.filter(r => r.buys >= 5)
+                             .sort((a, b) => b.spent - a.spent)[0];
+        const lump = spenders.filter(r => r.buys <= 2 && r !== drip)
+                             .sort((a, b) => (b.spent / b.buys) - (a.spent / a.buys))[0];
+
+        if (drip && lump && drip.spent >= lump.spent) {
+          insight.textContent = t('leak_insight_drip_beats_lump', {
+            drip: categoryLabel(drip.key), dripTotal: money(drip.spent),
+            count: drip.buys, dripAvg: money(drip.spent / drip.buys),
+            lump: categoryLabel(lump.key), lumpTotal: money(lump.spent)
+          });
+          insight.style.display = 'block';
+        } else if (top.buys >= 5 && avg <= 40) {
+          insight.textContent = t('leak_insight_frequent', {
+            cat: categoryLabel(top.key), total: money(top.spent),
+            count: top.buys, avg: money(avg)
+          });
+          insight.style.display = 'block';
+        } else if (top.buys >= 2) {
+          insight.textContent = t('leak_insight_large', {
+            cat: categoryLabel(top.key), total: money(top.spent),
+            count: top.buys, avg: money(avg)
+          });
+          insight.style.display = 'block';
+        }
+      }
+
+      card.style.display = 'block';
+    }
+
     // ========== THE TWIN WHO BOUGHT EVERYTHING ==========
     // Two lines of money going out: the user's real spending, and the same
     // person had they bought everything they skipped as well. The widening
@@ -2568,6 +2721,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     function updateHistory() {
+      renderLeakMap();
       const list = document.getElementById('history-list');
       const allItems = [...app.skips, ...app.purchases].sort((a, b) => new Date(b.date) - new Date(a.date));
 
