@@ -169,6 +169,12 @@
     :root[data-theme="dark"] .leak-bar-skipped { background: #2FB183; }
     .leak-count { font-size: 11px; color: var(--text-light); white-space: nowrap; }
     .leak-insight { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--input-border); font-size: 13px; line-height: 1.6; color: var(--text); }
+    .start-guide { margin: 16px 20px 0; background: var(--card-bg); border-radius: 20px; padding: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
+    .start-guide-title { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 14px; }
+    .start-guide-cta { margin: 0 0 16px; }
+    .start-guide-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
+    .start-line { font-size: 13.5px; line-height: 1.55; color: var(--text-light); padding-inline-start: 20px; position: relative; }
+    .start-line::before { content: '○'; position: absolute; inset-inline-start: 0; color: var(--primary-dark); font-size: 13px; }
     .twin-card { margin: 16px 20px 0; background: var(--card-bg); border-radius: 20px; padding: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
     .twin-title { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
     .twin-sub { font-size: 13px; color: var(--text-light); margin-bottom: 14px; }
@@ -472,6 +478,12 @@
         <div class="dash-saved-value" id="stat-saved">₪0</div>
         <div class="dash-units" id="dash-units" style="display:none;"></div>
         <div class="dash-projection" id="dash-projection" style="display:none;"></div>
+      </div>
+
+      <div class="start-guide" id="start-guide" style="display:none;">
+        <div class="start-guide-title" id="start-guide-title">בוא נתחיל</div>
+        <button class="btn-save start-guide-cta" id="start-guide-cta" onclick="goTo('skip-form')">תעד דילוג ראשון</button>
+        <ul class="start-guide-list" id="start-guide-list"></ul>
       </div>
 
       <div class="twin-card" id="twin-card" style="display:none;">
@@ -1299,6 +1311,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         leak_insight_large: 'הדליפה הגדולה שלך היא {cat}: {total} ב-{count} קניות, בממוצע {avg} כל אחת. כאן דווקא הסכום הבודד הוא מה שמכביד.',
         leak_insight_drip_beats_lump: '{drip} עלתה לך {dripTotal} ב-{count} קניות קטנות של {dripAvg} בממוצע — יותר מ{lump}, ששם הוצאת {lumpTotal} בפעם-פעמיים. זה בדיוק מה שקשה לראות בלי לתעד.',
         leak_insight_frequent: 'הדליפה הגדולה שלך היא {cat}: {total} ב-{count} קניות, בממוצע {avg} כל אחת. לא הסכום מכאיב, אלא התדירות.',
+        start_title_new: 'שלוש תצוגות ממתינות לנתונים שלך',
+        start_title_progress: 'עוד קצת ונפתחות לך תצוגות נוספות',
+        start_cta_first: '✏️ תעד דילוג ראשון',
+        start_cta_more: '✏️ תעד עוד דילוג',
+        start_line_units: 'כמה קפה, או כל דבר אחר, שווה הסכום שחסכת? אחרי שלושה תיעודים של אותו פריט נחשב לפי המחיר שלך.',
+        start_line_leak: 'איפה הכסף מצטבר? אחרי ארבעה תיעודים יוצג הפירוט לפי קטגוריות, במסך ההיסטוריה.',
+        start_line_twin: 'מה היה קורה אילו קנית הכול? אחרי חמישה דילוגים על פני שבוע לפחות תופיע כאן ההשוואה.',
         circle_join_title: '🤝 הצטרף למעגל קיים',
         placeholder_invite_code: 'קוד הזמנה',
         btn_join_circle: 'הצטרף למעגל 🤝',
@@ -1566,6 +1585,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         leak_insight_large: 'Your biggest leak is {cat}: {total} across {count} purchases, averaging {avg} each. Here it is the size of each one that weighs.',
         leak_insight_drip_beats_lump: '{drip} cost you {dripTotal} across {count} small purchases averaging {dripAvg} — more than {lump}, where you spent {lumpTotal} in one or two. That is exactly what is hard to see without recording it.',
         leak_insight_frequent: 'Your biggest leak is {cat}: {total} across {count} purchases, averaging {avg} each. It is not the size that hurts, it is how often.',
+        start_title_new: 'Three views are waiting for your data',
+        start_title_progress: 'A little more and the next view opens',
+        start_cta_first: '✏️ Log your first skip',
+        start_cta_more: '✏️ Log another skip',
+        start_line_units: 'How many coffees, or anything else, is your total worth? After three records of the same item we work it out at your price.',
+        start_line_leak: 'Where does the money gather? After four records you get the breakdown by category, on the history screen.',
+        start_line_twin: 'What if you had bought it all? After five skips over at least a week, the comparison appears here.',
         circle_join_title: '🤝 Join an existing circle',
         placeholder_invite_code: 'Invite code',
         btn_join_circle: 'Join circle 🤝',
@@ -2143,6 +2169,48 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       line.textContent = t('dash_projection', { amount: money(monthly * 12) });
       line.style.display = 'block';
+    }
+
+    // ========== THE FIRST DAY ==========
+    // The twin, the leak map and the unit line all stay hidden until there is
+    // enough history to mean something, which is right — but it leaves a new
+    // user's first screen nearly empty, on the day that decides whether they
+    // come back. This names what is coming and what unlocks it, so the blank
+    // space reads as a path rather than an absence.
+    function startGuideState() {
+      const skips = (app.skips || []);
+      const purchases = (app.purchases || []);
+      const records = skips.length + purchases.length;
+
+      // Each entry mirrors the threshold its own feature enforces.
+      const items = [
+        { key: 'units', done: unitEquivalent() !== null },
+        { key: 'leak',  done: records >= LEAK_MIN_RECORDS },
+        { key: 'twin',  done: twinSeries() !== null }
+      ];
+      return { items, hasAny: skips.length > 0, allDone: items.every(i => i.done) };
+    }
+
+    function renderStartGuide() {
+      const card = document.getElementById('start-guide');
+      if (!card) return;
+
+      const state = startGuideState();
+      if (state.allDone) { card.style.display = 'none'; return; }
+
+      document.getElementById('start-guide-title').textContent =
+        t(state.hasAny ? 'start_title_progress' : 'start_title_new');
+      document.getElementById('start-guide-cta').textContent =
+        t(state.hasAny ? 'start_cta_more' : 'start_cta_first');
+
+      // A line disappears once its feature is live, so the list only ever
+      // shows what is still ahead.
+      document.getElementById('start-guide-list').innerHTML = state.items
+        .filter(i => !i.done)
+        .map(i => `<li class="start-line">${t('start_line_' + i.key)}</li>`)
+        .join('');
+
+      card.style.display = 'block';
     }
 
     // ========== UNITS ==========
@@ -2766,6 +2834,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       renderUnitLine();
       renderDashboardProjection();
       renderTwinChart();
+      renderStartGuide();
 
       const goalCard = document.getElementById('goal-card');
       if (app.user && app.user.goal && app.user.goal.targetAmount) {
