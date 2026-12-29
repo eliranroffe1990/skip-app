@@ -176,6 +176,7 @@
     .twin-gap { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--input-border); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
     .twin-gap-label { font-size: 13px; color: var(--text-light); }
     .twin-gap-value { font-size: 22px; font-weight: 800; color: var(--primary-dark); }
+    .dash-units { margin-top: 8px; font-size: 15px; font-weight: 700; color: var(--text); }
     .dash-projection { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--text-light); }
     .projection-card { margin-top: 18px; background: var(--card-bg); border-radius: 20px; padding: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
     .projection-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -469,6 +470,7 @@
       <div class="dash-saved-hero">
         <div class="dash-saved-label" data-i18n="stat_saved">נחסך</div>
         <div class="dash-saved-value" id="stat-saved">₪0</div>
+        <div class="dash-units" id="dash-units" style="display:none;"></div>
         <div class="dash-projection" id="dash-projection" style="display:none;"></div>
       </div>
 
@@ -1265,6 +1267,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         projection_year_label: 'פעם בשבוע, במשך שנה',
         projection_decade_label: 'מושקע, אחרי 10 שנים',
         projection_note: 'הקרנה להמחשה בלבד, לפי תשואה שנתית של 5%. לא ייעוץ השקעות.',
+        dash_units: 'זה {count} × {name}',
         dash_projection: 'בקצב הנוכחי שלך: {amount} בשנה',
         invest_lead: 'כך נראה חיסכון קבוע לאורך זמן',
         invest_lead_observed: 'כך נראה החיסכון שלך לאורך זמן, לפי הקצב האמיתי שלך',
@@ -1531,6 +1534,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         projection_year_label: 'Once a week, for a year',
         projection_decade_label: 'Invested, after 10 years',
         projection_note: 'An illustration only, assuming a 5% annual return. Not investment advice.',
+        dash_units: "That's {count} × {name}",
         dash_projection: 'At your current rate: {amount} a year',
         invest_lead: 'This is how steady saving grows over time',
         invest_lead_observed: 'This is how your saving grows over time, at your real pace',
@@ -2141,6 +2145,61 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       line.style.display = 'block';
     }
 
+    // ========== UNITS ==========
+    // A total in shekels is abstract. The same total counted in the thing the
+    // user actually skips is not. Re-expressing a sum in familiar units is a
+    // standard way to counter the bias, and the unit here is taken from the
+    // user's own record rather than invented, so it is true for them.
+    const UNIT_MIN_REPEATS = 3;
+
+    function median(values) {
+      const sorted = values.slice().sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    }
+
+    // The item skipped most often, with its typical price.
+    function unitEquivalent() {
+      const skips = (app.skips || []).filter(s => Number(s.amount) > 0);
+      if (!skips.length) return null;
+
+      const groups = new Map();
+      skips.forEach(s => {
+        const name = String(s.description || '').trim().replace(/\s+/g, ' ');
+        if (!name) return;
+        if (!groups.has(name)) groups.set(name, []);
+        groups.get(name).push(Number(s.amount));
+      });
+
+      // Most repeated first; a tie goes to the more expensive item, which
+      // makes for the more striking count.
+      const best = Array.from(groups.entries())
+        .filter(([, amounts]) => amounts.length >= UNIT_MIN_REPEATS)
+        .sort((a, b) => b[1].length - a[1].length || median(b[1]) - median(a[1]))[0];
+      if (!best) return null;
+
+      const unitPrice = median(best[1]);
+      if (!(unitPrice > 0)) return null;
+
+      const total = skips.reduce((sum, s) => sum + Number(s.amount), 0);
+      const count = Math.floor(total / unitPrice);
+      // Below two it says nothing worth saying.
+      if (count < 2) return null;
+
+      return { name: best[0], unitPrice, count, total };
+    }
+
+    function renderUnitLine() {
+      const line = document.getElementById('dash-units');
+      if (!line) return;
+
+      const unit = unitEquivalent();
+      if (!unit) { line.style.display = 'none'; return; }
+
+      line.textContent = t('dash_units', { count: unit.count, name: unit.name });
+      line.style.display = 'block';
+    }
+
     // ========== THE LEAK MAP ==========
     // Where the money actually goes, by category, next to where it was
     // already stopped. The point is the surprise: a category of small,
@@ -2704,6 +2763,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const totalSaved = app.skips.reduce((sum, s) => sum + s.amount, 0);
 
       document.getElementById('stat-saved').textContent = '₪' + totalSaved;
+      renderUnitLine();
       renderDashboardProjection();
       renderTwinChart();
 
