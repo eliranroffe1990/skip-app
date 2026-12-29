@@ -1,4 +1,4 @@
-const CACHE_NAME = 'skipapp-v12';
+const CACHE_NAME = 'skipapp-v13';
 // Relative to the worker's own scope, so this keeps working wherever the app
 // is served from rather than only under /skip-app/.
 const urlsToCache = [

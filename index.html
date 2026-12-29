@@ -968,8 +968,104 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let selectedCategory = '';
 
     // ========== LOAD/SAVE ==========
+    // ========== STORAGE ==========
+    // The device holds the working copy: it is instant and works offline.
+    // The cloud holds the durable copy, so a new phone, a cleared browser or
+    // Safari's seven-day eviction does not wipe someone's whole history.
+    let cloudSyncTimer = null;
+    let cloudSyncPending = false;
+
     function save() {
-      localStorage.setItem('skipapp_data', JSON.stringify(app));
+      try {
+        localStorage.setItem('skipapp_data', JSON.stringify(app));
+      } catch (e) {
+        console.error('Could not write to local storage:', e);
+      }
+      scheduleCloudSync();
+    }
+
+    // Batched, because a burst of changes should cost one write, not five.
+    function scheduleCloudSync() {
+      if (!isFirebaseReady() || !currentUser) { cloudSyncPending = true; return; }
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => { pushToCloud(); }, 1200);
+    }
+
+    async function pushToCloud() {
+      if (!isFirebaseReady() || !currentUser) { cloudSyncPending = true; return false; }
+      try {
+        await db.collection('users').doc(currentUser.uid).set({
+          skips: app.skips || [],
+          purchases: app.purchases || [],
+          streak: app.streak || 0,
+          lastActivity: app.lastActivity || null,
+          activityLog: (app.activityLog || []).slice(-100),
+          dataUpdatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        cloudSyncPending = false;
+        return true;
+      } catch (e) {
+        // Staying offline is fine: the device copy is intact and the next
+        // save or sign-in tries again.
+        console.warn('Cloud sync deferred:', e);
+        cloudSyncPending = true;
+        return false;
+      }
+    }
+
+    // Records are only ever added, never deleted, so a union by id loses
+    // nothing and cannot resurrect anything.
+    function mergeById(local, remote) {
+      const byId = new Map();
+      (remote || []).forEach(item => { if (item && item.id != null) byId.set(String(item.id), item); });
+      (local || []).forEach(item => { if (item && item.id != null) byId.set(String(item.id), item); });
+      return Array.from(byId.values()).sort((a, b) => new Date(a.date) - new Date(b.date));
+    }
+
+    // Called once the user is signed in: brings the account's history onto
+    // this device, and pushes anything this device has that the cloud lacks.
+    async function pullFromCloud() {
+      if (!isFirebaseReady() || !currentUser) return false;
+
+      let remote;
+      try {
+        const snap = await db.collection('users').doc(currentUser.uid).get();
+        if (!snap.exists) { await pushToCloud(); return false; }
+        remote = snap.data() || {};
+      } catch (e) {
+        console.warn('Could not read the cloud copy:', e);
+        return false;
+      }
+
+      const localSkips = app.skips || [];
+      const localPurchases = app.purchases || [];
+      const mergedSkips = mergeById(localSkips, remote.skips);
+      const mergedPurchases = mergeById(localPurchases, remote.purchases);
+
+      const changed = mergedSkips.length !== localSkips.length
+        || mergedPurchases.length !== localPurchases.length;
+
+      app.skips = mergedSkips;
+      app.purchases = mergedPurchases;
+      app.streak = Math.max(app.streak || 0, remote.streak || 0);
+      if (!app.lastActivity && remote.lastActivity) app.lastActivity = remote.lastActivity;
+      if ((!app.activityLog || !app.activityLog.length) && remote.activityLog) {
+        app.activityLog = remote.activityLog;
+      }
+
+      try { localStorage.setItem('skipapp_data', JSON.stringify(app)); } catch (e) {}
+
+      // The device may hold entries the cloud has never seen, from an offline
+      // stretch or from before syncing existed.
+      const cloudMissing = mergedSkips.length !== (remote.skips || []).length
+        || mergedPurchases.length !== (remote.purchases || []).length;
+      if (cloudMissing || cloudSyncPending) await pushToCloud();
+
+      if (changed) {
+        updateDashboard();
+        showToast(t('toast_history_restored'));
+      }
+      return changed;
     }
 
     function load() {
@@ -1132,6 +1228,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         invest_table_toggle: 'הצג כטבלה',
         invest_chart_alt: 'גרף המשווה בין סך ההפקדות לבין השווי הכולל לאורך 20 שנה',
         invest_disclaimer: 'הקרנה להמחשה בלבד. תשואות עבר אינן מבטיחות תשואות עתיד, והמספרים אינם מביאים בחשבון מסים, עמלות או אינפלציה. אין באמור ייעוץ השקעות.',
+        toast_history_restored: 'ההיסטוריה שלך שוחזרה מהענן ✓',
         circle_join_title: '🤝 הצטרף למעגל קיים',
         placeholder_invite_code: 'קוד הזמנה',
         btn_join_circle: 'הצטרף למעגל 🤝',
@@ -1382,6 +1479,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         invest_table_toggle: 'Show as a table',
         invest_chart_alt: 'A chart comparing total deposits with total value over 20 years',
         invest_disclaimer: 'An illustration only. Past returns do not guarantee future returns, and these figures ignore tax, fees and inflation. This is not investment advice.',
+        toast_history_restored: 'Your history was restored from the cloud ✓',
         circle_join_title: '🤝 Join an existing circle',
         placeholder_invite_code: 'Invite code',
         btn_join_circle: 'Join circle 🤝',
@@ -1814,6 +1912,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       showToast(t('toast_welcome', { name }));
       goTo('dashboard');
 
+      // A returning user may be re-registering on a new device.
+      await pullFromCloud();
+
       // Someone who arrived through an invite link joins without typing a code.
       await consumePendingInvite();
       return false;
@@ -1852,6 +1953,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         logActivity('activity_login');
         showToast(t('toast_welcome_back'));
         goTo('dashboard');
+
+        // Bring this account's history onto this device before anything else,
+        // so a new phone is not greeted by an empty app.
+        await pullFromCloud();
 
         // An existing user who followed an invite link joins straight away.
         await consumePendingInvite();
@@ -3276,6 +3381,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (isFirebaseReady()) {
         auth.onAuthStateChanged(user => {
           currentUser = user;
+
+          // Opening the app on a device that is already signed in is the most
+          // common case of all, and the one that used to show an empty app
+          // after a reinstall or a cleared browser.
+          if (user && app.user && app.user.name) {
+            pullFromCloud().catch(e => console.warn('Initial sync failed:', e));
+          }
         });
       }
 
