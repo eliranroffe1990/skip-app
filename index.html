@@ -181,6 +181,8 @@
     .twin-gap { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--input-border); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
     .twin-gap-label { font-size: 13px; color: var(--text-light); }
     .twin-gap-value { font-size: 22px; font-weight: 800; color: var(--primary-dark); }
+    .dash-share { margin-top: 16px; background: var(--subtle-bg); border: none; border-radius: 16px; padding: 11px 22px; font-family: inherit; font-size: 14px; font-weight: 700; color: var(--text); cursor: pointer; }
+    .dash-share:hover { background: var(--primary); }
     .dash-units { margin-top: 8px; font-size: 15px; font-weight: 700; color: var(--text); }
     .dash-projection { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--text-light); }
     .projection-card { margin-top: 18px; background: var(--card-bg); border-radius: 20px; padding: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
@@ -487,6 +489,9 @@
         <div class="dash-saved-value" id="stat-saved">₪0</div>
         <div class="dash-units" id="dash-units" style="display:none;"></div>
         <div class="dash-projection" id="dash-projection" style="display:none;"></div>
+        <button type="button" class="dash-share" id="dash-share" style="display:none;" onclick="shareAchievement()">
+          <span data-i18n="btn_share_card">📤 שתפו את ההישג</span>
+        </button>
       </div>
 
       <div class="start-guide" id="start-guide" style="display:none;">
@@ -1327,6 +1332,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         start_line_units: 'כמה קפה, או כל דבר אחר, שווה הסכום שחסכת? אחרי שלושה תיעודים של אותו פריט נחשב לפי המחיר שלך.',
         start_line_leak: 'איפה הכסף מצטבר? אחרי ארבעה תיעודים יוצג הפירוט לפי קטגוריות, במסך ההיסטוריה.',
         start_line_twin: 'מה היה קורה אילו קנית הכול? אחרי חמישה דילוגים על פני שבוע לפחות תופיע כאן ההשוואה.',
+        btn_share_card: '📤 שתפו את ההישג',
+        share_line_units: 'ויתרתי על {count} × {name}',
+        share_line_count: 'דילגתי על {count} קניות',
+        share_line_generic: 'התחלתי לעקוב אחרי מה שאני לא קונה',
+        share_period: 'ב-{days} הימים האחרונים',
+        share_message: 'עוקב אחרי מה שאני לא קונה. מצטרף/ת?',
+        toast_share_need_data: 'תעדו עוד כמה דילוגים ויהיה מה לשתף',
+        toast_share_downloaded: 'התמונה הורדה — אפשר לשתף אותה מאיפה שתרצו',
+        toast_share_error: 'לא הצלחנו ליצור את התמונה',
         circle_join_title: '🤝 הצטרף למעגל קיים',
         placeholder_invite_code: 'קוד הזמנה',
         btn_join_circle: 'הצטרף למעגל 🤝',
@@ -1601,6 +1615,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         start_line_units: 'How many coffees, or anything else, is your total worth? After three records of the same item we work it out at your price.',
         start_line_leak: 'Where does the money gather? After four records you get the breakdown by category, on the history screen.',
         start_line_twin: 'What if you had bought it all? After five skips over at least a week, the comparison appears here.',
+        btn_share_card: '📤 Share this',
+        share_line_units: 'I passed on {count} × {name}',
+        share_line_count: 'I skipped {count} purchases',
+        share_line_generic: 'I started tracking what I do not buy',
+        share_period: 'over the last {days} days',
+        share_message: 'Tracking what I don\'t buy. Want to join?',
+        toast_share_need_data: 'Log a few more skips and there will be something to share',
+        toast_share_downloaded: 'Image saved — share it from wherever you like',
+        toast_share_error: 'We could not create the image',
         circle_join_title: '🤝 Join an existing circle',
         placeholder_invite_code: 'Invite code',
         btn_join_circle: 'Join circle 🤝',
@@ -2178,6 +2201,165 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       line.textContent = t('dash_projection', { amount: money(monthly * 12) });
       line.style.display = 'block';
+    }
+
+    // ========== SHARE CARD ==========
+    // Sharing is the only organic reach this app has, and a screenshot of the
+    // dashboard would expose what the person actually spends. So the card
+    // carries a choice, never a sum: no shekel figure appears on it anywhere.
+    const SHARE_W = 1080, SHARE_H = 1080;
+
+    // What this person can honestly say, in descending order of interest.
+    function shareHeadline() {
+      const skips = app.skips || [];
+      if (!skips.length) return null;
+
+      const days = (() => {
+        const times = skips.map(s => new Date(s.date).getTime()).filter(n => !isNaN(n));
+        if (!times.length) return null;
+        return Math.max(1, Math.round((Date.now() - Math.min(...times)) / 86400000));
+      })();
+
+      const unit = unitEquivalent();
+      if (unit) {
+        return { line: t('share_line_units', { count: unit.count, name: unit.name }), days };
+      }
+      if (skips.length >= 2) {
+        return { line: t('share_line_count', { count: skips.length }), days };
+      }
+      return null;
+    }
+
+    function drawShareCard(ctx) {
+      const palette = ['#B5EAD7', '#C7CEEA', '#FFE5B4'];
+      const bg = ctx.createLinearGradient(0, 0, SHARE_W, SHARE_H);
+      bg.addColorStop(0, palette[0]);
+      bg.addColorStop(0.55, palette[1]);
+      bg.addColorStop(1, palette[2]);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, SHARE_W, SHARE_H);
+
+      // Inner panel, so the text never sits straight on the gradient.
+      const m = 70, r = 56;
+      const x = m, y = m, w = SHARE_W - m * 2, h = SHARE_H - m * 2;
+      ctx.fillStyle = 'rgba(255,255,255,0.93)';
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      ctx.fill();
+
+      const head = shareHeadline();
+      const mid = SHARE_W / 2;
+      ctx.textAlign = 'center';
+      ctx.direction = currentLang === 'he' ? 'rtl' : 'ltr';
+
+      // The mark: a coin with an arc jumping it, as on the welcome screen.
+      ctx.strokeStyle = '#8FD9BE';
+      ctx.lineWidth = 22;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(mid - 150, 400);
+      ctx.bezierCurveTo(mid - 130, 170, mid + 130, 170, mid + 150, 400);
+      ctx.stroke();
+      ctx.fillStyle = '#8FD9BE';
+      ctx.beginPath();
+      ctx.arc(mid, 372, 52, 0, Math.PI * 2);
+      ctx.fill();
+      // The coin carries the shekel glyph, as the app's own mark does.
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 54px system-ui, -apple-system, "Segoe UI", sans-serif';
+      ctx.fillText('\u20AA', mid, 392);
+
+      ctx.fillStyle = '#333333';
+      ctx.font = '700 76px system-ui, -apple-system, "Segoe UI", sans-serif';
+      const headLines = wrapCanvasText(ctx, head ? head.line : t('share_line_generic'),
+                                       mid, 580, w - 140, 96);
+
+      if (head && head.days) {
+        ctx.fillStyle = '#666670';
+        ctx.font = '500 40px system-ui, -apple-system, "Segoe UI", sans-serif';
+        ctx.fillText(t('share_period', { days: head.days }),
+                     mid, 580 + (headLines * 96) / 2 + 70);
+      }
+
+      ctx.fillStyle = '#333333';
+      ctx.font = '800 46px system-ui, -apple-system, "Segoe UI", sans-serif';
+      ctx.direction = 'ltr';
+      ctx.fillText('SKIPAPP', mid, 905);
+      ctx.fillStyle = '#666670';
+      ctx.font = '400 30px system-ui, -apple-system, "Segoe UI", sans-serif';
+      ctx.fillText('eliranroffe1990.github.io/skip-app', mid, 955);
+    }
+
+    function wrapCanvasText(ctx, text, centreX, startY, maxWidth, lineHeight) {
+      const words = String(text).split(' ');
+      const lines = [];
+      let line = '';
+      words.forEach(word => {
+        const attempt = line ? line + ' ' + word : word;
+        if (ctx.measureText(attempt).width > maxWidth && line) { lines.push(line); line = word; }
+        else { line = attempt; }
+      });
+      if (line) lines.push(line);
+      // Keep the block centred on startY however many lines it needs.
+      const top = startY - ((lines.length - 1) * lineHeight) / 2;
+      lines.forEach((l, i) => ctx.fillText(l, centreX, top + i * lineHeight));
+      return lines.length;
+    }
+
+    function shareCanvas() {
+      const canvas = document.createElement('canvas');
+      canvas.width = SHARE_W;
+      canvas.height = SHARE_H;
+      drawShareCard(canvas.getContext('2d'));
+      return canvas;
+    }
+
+    async function shareAchievement() {
+      if (!shareHeadline()) { showToast(t('toast_share_need_data')); return; }
+
+      let blob;
+      try {
+        const canvas = shareCanvas();
+        blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        if (!blob) throw new Error('no blob');
+      } catch (e) {
+        console.error(e);
+        showToast(t('toast_share_error'));
+        return;
+      }
+
+      const file = new File([blob], 'skipapp.png', { type: 'image/png' });
+      trackEvent('share_card_created');
+
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], text: t('share_message') });
+          return;
+        }
+      } catch (e) {
+        // A cancelled share sheet throws too; nothing to report either way.
+        if (e && e.name === 'AbortError') return;
+        console.warn('Share sheet unavailable:', e);
+      }
+
+      // No share sheet (most desktops): hand over the file instead.
+      try {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'skipapp.png';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        showToast(t('toast_share_downloaded'));
+      } catch (e) {
+        console.error(e);
+        showToast(t('toast_share_error'));
+      }
     }
 
     // ========== THE FIRST DAY ==========
@@ -2843,6 +3025,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       renderUnitLine();
       renderDashboardProjection();
       renderTwinChart();
+      const shareBtn = document.getElementById('dash-share');
+      if (shareBtn) shareBtn.style.display = shareHeadline() ? 'inline-block' : 'none';
       renderStartGuide();
 
       const goalCard = document.getElementById('goal-card');
