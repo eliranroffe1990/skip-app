@@ -121,6 +121,16 @@
     .dash-saved-label { font-size: 15px; font-weight: 700; color: var(--text-light); margin-bottom: 8px; }
     .dash-saved-value { font-size: 44px; font-weight: 800; background: linear-gradient(135deg, var(--primary-dark) 0%, var(--lavender-dark) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 
+    .dash-projection { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--text-light); }
+    .projection-card { margin-top: 18px; background: var(--card-bg); border-radius: 20px; padding: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
+    .projection-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .projection-amount { font-size: 26px; font-weight: 800; color: var(--primary-dark); }
+    .projection-head-text { font-size: 14px; color: var(--text-light); }
+    .projection-rows { display: flex; flex-direction: column; gap: 10px; }
+    .projection-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .projection-label { font-size: 14px; color: var(--text); }
+    .projection-value { font-size: 20px; font-weight: 800; color: var(--text); white-space: nowrap; }
+    .projection-note { margin: 14px 0 0; font-size: 11px; line-height: 1.5; color: var(--text-light); }
     .goal-card { margin: 16px 20px 6px; background: linear-gradient(135deg, var(--secondary) 0%, var(--accent) 100%); border-radius: 20px; padding: 16px 18px; }
     .goal-card-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
     .goal-progress-bar { width: 100%; height: 12px; background: rgba(255,255,255,0.6); border-radius: 10px; overflow: hidden; }
@@ -404,6 +414,7 @@
       <div class="dash-saved-hero">
         <div class="dash-saved-label" data-i18n="stat_saved">נחסך</div>
         <div class="dash-saved-value" id="stat-saved">₪0</div>
+        <div class="dash-projection" id="dash-projection" style="display:none;"></div>
       </div>
 
       <div class="goal-card" id="goal-card" style="display:none;">
@@ -483,6 +494,24 @@
       </div>
       <p style="color: var(--text-light); margin-bottom: 12px; font-size: 12px;" data-i18n="skip_share_note">אם את/ה במעגל, הדילוג הזה ישותף עם חברי המעגל שלך 💚</p>
       <button class="btn-save" data-i18n="btn_save_skip" onclick="saveSkip()">שמור דילוג ✓</button>
+
+      <div class="projection-card" id="skip-projection" style="display:none;">
+        <div class="projection-head">
+          <span class="projection-amount" id="skip-projection-amount">₪0</span>
+          <span class="projection-head-text" data-i18n="projection_head">זה נראה קטן. הנה מה שהוא שווה:</span>
+        </div>
+        <div class="projection-rows">
+          <div class="projection-row">
+            <span class="projection-label" data-i18n="projection_year_label">פעם בשבוע, במשך שנה</span>
+            <span class="projection-value" id="skip-projection-year">₪0</span>
+          </div>
+          <div class="projection-row">
+            <span class="projection-label" data-i18n="projection_decade_label">מושקע, אחרי 10 שנים</span>
+            <span class="projection-value" id="skip-projection-decade">₪0</span>
+          </div>
+        </div>
+        <p class="projection-note" data-i18n="projection_note">הקרנה להמחשה בלבד, לפי תשואה שנתית של 5%. לא ייעוץ השקעות.</p>
+      </div>
     </div>
 
     <!-- Purchase Form -->
@@ -1025,6 +1054,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         btn_qr: '📱 קוד QR',
         qr_caption: 'סרקו עם המצלמה והצטרפו מיד',
         toast_qr_error: 'לא הצלחנו ליצור קוד QR',
+        projection_head: 'זה נראה קטן. הנה מה שהוא שווה:',
+        projection_year_label: 'פעם בשבוע, במשך שנה',
+        projection_decade_label: 'מושקע, אחרי 10 שנים',
+        projection_note: 'הקרנה להמחשה בלבד, לפי תשואה שנתית של 5%. לא ייעוץ השקעות.',
+        dash_projection: 'בקצב הנוכחי שלך: {amount} בשנה',
         circle_join_title: '🤝 הצטרף למעגל קיים',
         placeholder_invite_code: 'קוד הזמנה',
         btn_join_circle: 'הצטרף למעגל 🤝',
@@ -1256,6 +1290,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         btn_qr: '📱 QR code',
         qr_caption: 'Scan with the camera and join right away',
         toast_qr_error: 'We could not create a QR code',
+        projection_head: 'It looks small. Here is what it is worth:',
+        projection_year_label: 'Once a week, for a year',
+        projection_decade_label: 'Invested, after 10 years',
+        projection_note: 'An illustration only, assuming a 5% annual return. Not investment advice.',
+        dash_projection: 'At your current rate: {amount} a year',
         circle_join_title: '🤝 Join an existing circle',
         placeholder_invite_code: 'Invite code',
         btn_join_circle: 'Join circle 🤝',
@@ -1558,6 +1597,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (navHistory.length > 50) navHistory.shift();
       }
 
+      if (screenId === 'skip-form') hideSkipProjection();
+
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       const target = document.getElementById(screenId);
       target.classList.add('active');
@@ -1751,6 +1792,80 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       selectedCategory = category;
     }
 
+    // ========== PROJECTION ==========
+    // The small-amount fallacy is the habit of judging a purchase by its price
+    // tag rather than by what it costs when repeated. These helpers turn a
+    // single skipped amount into the figure people actually fail to picture.
+
+    // Future value of a recurring deposit, compounded monthly.
+    // annualRate is a fraction, e.g. 0.05 for 5%.
+    function futureValue(monthlyDeposit, annualRate, years) {
+      const months = Math.round(years * 12);
+      if (annualRate <= 0) return monthlyDeposit * months;
+      const r = annualRate / 12;
+      return monthlyDeposit * ((Math.pow(1 + r, months) - 1) / r);
+    }
+
+    function money(amount) {
+      return '₪' + Math.round(amount).toLocaleString('en-US');
+    }
+
+    // How much the user is actually saving per month, measured from their own
+    // history rather than assumed. Returns null until there is enough to be
+    // meaningful, so the app never shows an invented trend.
+    function observedMonthlyRate() {
+      if (!app.skips || app.skips.length < 3) return null;
+
+      const dates = app.skips.map(s => new Date(s.date).getTime()).filter(n => !isNaN(n));
+      if (dates.length < 3) return null;
+
+      const first = Math.min(...dates);
+      const daysActive = Math.max(1, (Date.now() - first) / 86400000);
+      if (daysActive < 3) return null;
+
+      const total = app.skips.reduce((sum, s) => sum + s.amount, 0);
+      return (total / daysActive) * 30.44;
+    }
+
+    // What one skipped amount is worth if it becomes a habit.
+    function projectSkip(amount) {
+      const weekly = amount * 52;             // once a week for a year
+      const monthly = amount * 4.33;
+      return {
+        amount,
+        perYear: weekly,
+        inTenYears: futureValue(monthly, 0.05, 10)
+      };
+    }
+
+    function renderSkipProjection(amount) {
+      const box = document.getElementById('skip-projection');
+      if (!box) return;
+
+      const p = projectSkip(amount);
+      document.getElementById('skip-projection-amount').textContent = money(p.amount);
+      document.getElementById('skip-projection-year').textContent = money(p.perYear);
+      document.getElementById('skip-projection-decade').textContent = money(p.inTenYears);
+      box.style.display = 'block';
+    }
+
+    function hideSkipProjection() {
+      const box = document.getElementById('skip-projection');
+      if (box) box.style.display = 'none';
+    }
+
+    // The dashboard line underneath the headline number.
+    function renderDashboardProjection() {
+      const line = document.getElementById('dash-projection');
+      if (!line) return;
+
+      const monthly = observedMonthlyRate();
+      if (monthly === null || monthly <= 0) { line.style.display = 'none'; return; }
+
+      line.textContent = t('dash_projection', { amount: money(monthly * 12) });
+      line.style.display = 'block';
+    }
+
     function saveSkip() {
       const desc = document.getElementById('skip-desc').value.trim();
       const amount = parseFloat(document.getElementById('skip-amount').value);
@@ -1788,6 +1903,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       });
 
       showToast(t('toast_skip_saved'));
+
+      // Show what this amount is worth repeated, at the moment the decision
+      // is still fresh. This is the whole point of the app.
+      renderSkipProjection(amount);
 
       if (isFirebaseReady() && currentUser && app.user.circleId) {
         syncMemberStats();
@@ -1896,6 +2015,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const totalSaved = app.skips.reduce((sum, s) => sum + s.amount, 0);
 
       document.getElementById('stat-saved').textContent = '₪' + totalSaved;
+      renderDashboardProjection();
 
       const goalCard = document.getElementById('goal-card');
       if (app.user && app.user.goal && app.user.goal.targetAmount) {
