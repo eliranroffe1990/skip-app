@@ -74,8 +74,7 @@
     /* Welcome Screen */
     .welcome-screen { justify-content: center; align-items: center; background: var(--welcome-gradient); padding: 40px 30px; text-align: center; }
     .welcome-logo { width: 120px; height: 120px; background: linear-gradient(135deg, var(--primary) 0%, var(--lavender) 100%); border-radius: 30px; display: flex; justify-content: center; align-items: center; margin-bottom: 30px; box-shadow: 0 10px 30px rgba(181, 234, 215, 0.5); }
-    .welcome-logo .play-icon { width: 50px; height: 50px; background: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; }
-    .welcome-logo .play-icon::before { content: ''; border-style: solid; border-width: 12px 0 12px 20px; border-color: transparent transparent transparent var(--lavender-dark); margin-left: 4px; }
+    .welcome-logo svg { width: 68px; height: 68px; }
     .welcome-title { font-size: 42px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
     .welcome-subtitle { font-size: 18px; color: var(--text-light); margin-bottom: 40px; line-height: 1.6; }
     .welcome-btn { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: var(--text); border: none; padding: 18px 50px; border-radius: 30px; font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 25px rgba(143, 217, 190, 0.5); transition: all 0.3s; font-family: inherit; }
@@ -357,7 +356,17 @@
     <!-- Welcome Screen -->
     <div class="screen welcome-screen active" id="welcome-screen">
       <div class="welcome-logo">
-        <div class="play-icon"></div>
+        <!-- A coin being jumped over: the thing you skipped, and the skip.
+             The old mark was a play triangle left over from a template. -->
+        <svg viewBox="0 0 64 64" fill="none" role="img" aria-label="SKIPAPP">
+          <circle cx="32" cy="48" r="8.5" fill="#fff" opacity="0.95"/>
+          <text x="32" y="52.5" text-anchor="middle" font-size="11" font-weight="700"
+                fill="#8FD9BE" font-family="system-ui, sans-serif">&#8362;</text>
+          <path d="M9 52 C 12 14, 52 14, 55 52" stroke="#fff" stroke-width="5"
+                stroke-linecap="round" fill="none"/>
+          <path d="M55 52 l -8 -1.5 M55 52 l -2.5 -7.5" stroke="#fff" stroke-width="5"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
       </div>
       <h1 class="welcome-title">SKIPAPP</h1>
       <div class="invite-banner" id="invite-banner" style="display:none;">
@@ -731,8 +740,8 @@
 
       <div id="circle-no-firebase" style="display:none;">
         <div class="empty-state">
-          <p data-i18n="circle_no_firebase_1">🔧 תכונת המעגל החברתי דורשת חיבור ל-Firebase (Firestore + Auth).</p>
-          <p style="margin-top:8px;font-size:13px;" data-i18n="circle_no_firebase_2">ראו את קובץ ה-FIREBASE-SETUP בפרויקט להוראות הגדרה.</p>
+          <p data-i18n="circle_no_firebase_1">📡 אין כרגע חיבור לאינטרנט, והמעגל צריך אותו כדי להציג את החברים שלך.</p>
+          <p style="margin-top:8px;font-size:13px;" data-i18n="circle_no_firebase_2">הדילוגים שתיעדת נשמרים כרגיל במכשיר, ויסתנכרנו כשהחיבור יחזור.</p>
         </div>
       </div>
 
@@ -1262,8 +1271,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         invest_search_youth_text: 'רוצה/ה ללמוד עוד על חיסכון לבני נוער?',
         invest_search_btn: '🌐 חפש/י באינטרנט',
         circle_title: 'המעגל שלי',
-        circle_no_firebase_1: '🔧 תכונת המעגל החברתי דורשת חיבור ל-Firebase (Firestore + Auth).',
-        circle_no_firebase_2: 'ראו את קובץ ה-FIREBASE-SETUP בפרויקט להוראות הגדרה.',
+        circle_no_firebase_1: 'אין כרגע חיבור לאינטרנט, והמעגל צריך אותו כדי להציג את החברים שלך.',
+        circle_no_firebase_2: 'הדילוגים שתיעדת נשמרים כרגיל במכשיר, ויסתנכרנו כשהחיבור יחזור.',
         circle_create_title: '✨ צור מעגל חדש',
         placeholder_circle_name: 'שם המעגל (למשל: החברים מהעבודה)',
         btn_create_circle: 'צור מעגל 🎉',
@@ -1398,7 +1407,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         toast_fill_all: 'נא למלא את כל השדות',
         toast_password_short: 'הסיסמה חייבת להכיל לפחות 6 תווים',
         toast_name_moderation: 'השם שהוזן לא עומד בכללי הקהילה',
-        toast_login_needs_firebase: 'התחברות דורשת הגדרת Firebase (ראו FIREBASE-SETUP)',
+        toast_login_needs_firebase: 'אין חיבור לאינטרנט, וההתחברות צריכה אותו. נסה שוב בעוד רגע',
         toast_welcome_back: 'ברוך/ה הבא/ה בחזרה! 👋',
         auth_error_email_in_use: 'האימייל כבר רשום במערכת, נסה/י להתחבר',
         auth_error_invalid_email: 'כתובת אימייל לא תקינה',
@@ -1536,8 +1545,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         invest_search_youth_text: 'Want to learn more about savings for teenagers?',
         invest_search_btn: '🌐 Search the web',
         circle_title: 'My Circle',
-        circle_no_firebase_1: '🔧 The social circle feature requires a Firebase connection (Firestore + Auth).',
-        circle_no_firebase_2: 'See the FIREBASE-SETUP file in the project for setup instructions.',
+        circle_no_firebase_1: 'You are offline at the moment, and the circle needs a connection to show your members.',
+        circle_no_firebase_2: 'Anything you log is still saved on this device and will sync when you are back online.',
         circle_create_title: '✨ Create a new circle',
         placeholder_circle_name: 'Circle name (e.g. Work friends)',
         btn_create_circle: 'Create circle 🎉',
@@ -1672,7 +1681,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         toast_fill_all: 'Please fill in all fields',
         toast_password_short: 'Password must be at least 6 characters',
         toast_name_moderation: 'The name entered does not meet community guidelines',
-        toast_login_needs_firebase: 'Login requires Firebase setup (see FIREBASE-SETUP)',
+        toast_login_needs_firebase: 'You are offline, and signing in needs a connection. Try again in a moment',
         toast_welcome_back: 'Welcome back! 👋',
         auth_error_email_in_use: 'This email is already registered, try logging in',
         auth_error_invalid_email: 'Invalid email address',
