@@ -146,6 +146,13 @@
     .invest-data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
     .invest-data-table th, .invest-data-table td { padding: 7px 4px; text-align: start; border-bottom: 1px solid var(--input-border); }
     .invest-data-table th { color: var(--text-light); font-weight: 700; font-size: 12px; }
+    .twin-card { margin: 16px 20px 0; background: var(--card-bg); border-radius: 20px; padding: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
+    .twin-title { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
+    .twin-sub { font-size: 13px; color: var(--text-light); margin-bottom: 14px; }
+    .twin-card svg { display: block; overflow: visible; }
+    .twin-gap { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--input-border); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .twin-gap-label { font-size: 13px; color: var(--text-light); }
+    .twin-gap-value { font-size: 22px; font-weight: 800; color: var(--primary-dark); }
     .dash-projection { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--text-light); }
     .projection-card { margin-top: 18px; background: var(--card-bg); border-radius: 20px; padding: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
     .projection-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -440,6 +447,16 @@
         <div class="dash-saved-label" data-i18n="stat_saved">נחסך</div>
         <div class="dash-saved-value" id="stat-saved">₪0</div>
         <div class="dash-projection" id="dash-projection" style="display:none;"></div>
+      </div>
+
+      <div class="twin-card" id="twin-card" style="display:none;">
+        <div class="twin-title" data-i18n="twin_title">אתה, והתאום שקנה הכל</div>
+        <div class="twin-sub" data-i18n="twin_sub">אותו אדם בדיוק — רק שהוא לא דילג על כלום</div>
+        <div id="twin-chart"></div>
+        <div class="twin-gap">
+          <span class="twin-gap-label" data-i18n="twin_gap_label">הפער שההחלטות שלך יצרו</span>
+          <span class="twin-gap-value" id="twin-gap-value">₪0</span>
+        </div>
       </div>
 
       <div class="goal-card" id="goal-card" style="display:none;">
@@ -1229,6 +1246,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         invest_chart_alt: 'גרף המשווה בין סך ההפקדות לבין השווי הכולל לאורך 20 שנה',
         invest_disclaimer: 'הקרנה להמחשה בלבד. תשואות עבר אינן מבטיחות תשואות עתיד, והמספרים אינם מביאים בחשבון מסים, עמלות או אינפלציה. אין באמור ייעוץ השקעות.',
         toast_history_restored: 'ההיסטוריה שלך שוחזרה מהענן ✓',
+        twin_title: 'אתה, והתאום שקנה הכל',
+        twin_sub: 'אותו אדם בדיוק — רק שהוא לא דילג על כלום',
+        twin_label_you: 'אתה',
+        twin_label_twin: 'התאום',
+        twin_gap_label: 'הפער שההחלטות שלך יצרו',
+        twin_chart_alt: 'גרף המשווה את ההוצאות שלך להוצאות של תאום שקנה גם את כל מה שדילגת עליו. הפער הנוכחי: {gap}',
         circle_join_title: '🤝 הצטרף למעגל קיים',
         placeholder_invite_code: 'קוד הזמנה',
         btn_join_circle: 'הצטרף למעגל 🤝',
@@ -1480,6 +1503,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         invest_chart_alt: 'A chart comparing total deposits with total value over 20 years',
         invest_disclaimer: 'An illustration only. Past returns do not guarantee future returns, and these figures ignore tax, fees and inflation. This is not investment advice.',
         toast_history_restored: 'Your history was restored from the cloud ✓',
+        twin_title: 'You, and the twin who bought everything',
+        twin_sub: 'The same person — except they skipped nothing',
+        twin_label_you: 'You',
+        twin_label_twin: 'The twin',
+        twin_gap_label: 'The gap your decisions made',
+        twin_chart_alt: 'A chart comparing your spending with a twin who also bought everything you skipped. The gap so far: {gap}',
         circle_join_title: '🤝 Join an existing circle',
         placeholder_invite_code: 'Invite code',
         btn_join_circle: 'Join circle 🤝',
@@ -2059,6 +2088,131 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       line.style.display = 'block';
     }
 
+    // ========== THE TWIN WHO BOUGHT EVERYTHING ==========
+    // Two lines of money going out: the user's real spending, and the same
+    // person had they bought everything they skipped as well. The widening
+    // gap is what their decisions came to.
+    //
+    // This is loss framing on purpose. "You saved ₪2,840" is a gain, and easy
+    // to shrug off; a line falling away beneath yours is a loss, and losses
+    // carry more weight. Only an app that records abstentions can draw it.
+    const TWIN_COLORS = {
+      light: { you: '#1F9A6E', twin: '#C2410C', grid: '#E8E8EE', axis: '#666670' },
+      dark:  { you: '#2FB183', twin: '#E8734A', grid: '#3A3A44', axis: '#A0A0AC' }
+    };
+    const TWIN_MIN_DAYS = 7;      // below a week the gap is noise, not a story
+    const TWIN_MIN_SKIPS = 5;
+
+    function twinPalette() {
+      return document.documentElement.getAttribute('data-theme') === 'dark'
+        ? TWIN_COLORS.dark : TWIN_COLORS.light;
+    }
+
+    const dayKey = d => {
+      const t = new Date(d);
+      return isNaN(t) ? null : Math.floor(t.getTime() / 86400000);
+    };
+
+    // Cumulative money out, per day, for the user and for the twin.
+    // Returns null when there is not yet enough history to mean anything.
+    function twinSeries() {
+      const skips = (app.skips || []).filter(s => dayKey(s.date) !== null);
+      const purchases = (app.purchases || []).filter(p => dayKey(p.date) !== null);
+      if (skips.length < TWIN_MIN_SKIPS) return null;
+
+      const allDays = skips.concat(purchases).map(r => dayKey(r.date));
+      const firstDay = Math.min(...allDays);
+      const today = Math.floor(Date.now() / 86400000);
+      const span = today - firstDay;
+      if (span < TWIN_MIN_DAYS) return null;
+
+      // One point per day would be too many over a long span; cap the
+      // resolution so the path stays small whatever the history length.
+      const steps = Math.min(span, 90);
+      const perDay = (arr) => {
+        const sums = new Map();
+        arr.forEach(r => {
+          const k = dayKey(r.date);
+          sums.set(k, (sums.get(k) || 0) + (Number(r.amount) || 0));
+        });
+        return sums;
+      };
+      const skipByDay = perDay(skips);
+      const buyByDay = perDay(purchases);
+
+      const points = [];
+      let spent = 0, skipped = 0, cursor = firstDay;
+      for (let i = 0; i <= steps; i++) {
+        const upTo = firstDay + Math.round((span * i) / steps);
+        for (let d = cursor; d <= upTo; d++) {
+          spent += buyByDay.get(d) || 0;
+          skipped += skipByDay.get(d) || 0;
+        }
+        cursor = upTo + 1;
+        points.push({ day: upTo, you: spent, twin: spent + skipped });
+      }
+      return { points, firstDay, lastDay: today, gap: skipped };
+    }
+
+    function renderTwinChart() {
+      const card = document.getElementById('twin-card');
+      if (!card) return;
+
+      const series = twinSeries();
+      if (!series) { card.style.display = 'none'; return; }
+
+      const { points, firstDay, lastDay, gap } = series;
+      const c = twinPalette();
+      const W = 320, H = 170;
+      const pad = { top: 12, right: 52, bottom: 24, left: 8 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const maxOut = Math.max(...points.map(p => p.twin)) || 1;
+
+      // Money leaving, so both lines descend from the top.
+      const x = i => pad.left + (i / (points.length - 1 || 1)) * plotW;
+      const y = v => pad.top + (v / maxOut) * plotH;
+      const path = key => points.map((p, i) =>
+        (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[key]).toFixed(1)).join(' ');
+
+      const last = points[points.length - 1];
+
+      // When the gap is small the two end labels would sit on top of each
+      // other, so nudge them apart without moving the lines.
+      let youY = y(last.you), twinY = y(last.twin);
+      if (twinY - youY < 11) twinY = youY + 11;
+
+      const fmtDay = k => {
+        const d = new Date(k * 86400000);
+        return d.toLocaleDateString(currentLang === 'he' ? 'he-IL' : 'en-GB',
+                                    { day: 'numeric', month: 'short' });
+      };
+
+      document.getElementById('twin-chart').innerHTML =
+        `<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet"
+              role="img" aria-label="${t('twin_chart_alt', { gap: money(gap) })}">
+           <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left + plotW}" y2="${pad.top}"
+                 stroke="${c.grid}" stroke-width="1"/>
+           <path d="${path('twin')}" fill="none" stroke="${c.twin}" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round"/>
+           <path d="${path('you')}" fill="none" stroke="${c.you}" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round"/>
+           <text x="${(pad.left + plotW + 7).toFixed(1)}" y="${(youY + 3).toFixed(1)}"
+                 fill="${c.you}" font-size="10" font-weight="700"
+                 direction="ltr" text-anchor="start">${t('twin_label_you')}</text>
+           <text x="${(pad.left + plotW + 7).toFixed(1)}" y="${(twinY + 3).toFixed(1)}"
+                 fill="${c.twin}" font-size="10" font-weight="700"
+                 direction="ltr" text-anchor="start">${t('twin_label_twin')}</text>
+           <text x="${pad.left}" y="${H - 6}" fill="${c.axis}" font-size="9"
+                 direction="ltr" text-anchor="start">${fmtDay(firstDay)}</text>
+           <text x="${(pad.left + plotW).toFixed(1)}" y="${H - 6}" fill="${c.axis}" font-size="9"
+                 direction="ltr" text-anchor="end">${fmtDay(lastDay)}</text>
+         </svg>`;
+
+      document.getElementById('twin-gap-value').textContent = money(gap);
+      card.style.display = 'block';
+    }
+
     // ========== INVESTMENT CHART ==========
     // Two lines: what you put in, and what it becomes. The widening gap between
     // them is compound growth, which is the thing a column of numbers hides.
@@ -2398,6 +2552,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       document.getElementById('stat-saved').textContent = '₪' + totalSaved;
       renderDashboardProjection();
+      renderTwinChart();
 
       const goalCard = document.getElementById('goal-card');
       if (app.user && app.user.goal && app.user.goal.targetAmount) {
@@ -3047,6 +3202,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
       // The chart's colours are chosen per surface, so it is redrawn rather
       // than left with steps picked for the other background.
+      if (document.getElementById('twin-card') &&
+          document.getElementById('twin-card').style.display === 'block') {
+        renderTwinChart();
+      }
       if (document.getElementById('invest-chart') &&
           document.querySelector('.screen.active') &&
           document.querySelector('.screen.active').id === 'investment-screen') {
