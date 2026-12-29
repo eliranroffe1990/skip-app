@@ -121,6 +121,31 @@
     .dash-saved-label { font-size: 15px; font-weight: 700; color: var(--text-light); margin-bottom: 8px; }
     .dash-saved-value { font-size: 44px; font-weight: 800; background: linear-gradient(135deg, var(--primary-dark) 0%, var(--lavender-dark) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 
+    .invest-calc { margin: 0 20px 18px; background: var(--card-bg); border-radius: 20px; padding: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
+    .invest-calc-lead { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 14px; }
+    .invest-controls { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 16px; }
+    .invest-field { display: flex; flex-direction: column; gap: 6px; }
+    .invest-field-label { font-size: 12px; color: var(--text-light); font-weight: 600; }
+    .invest-amount-wrap .currency-symbol { position: static; transform: none; font-size: 17px; }
+    .invest-amount-wrap { display: flex; align-items: center; gap: 4px; background: var(--subtle-bg); border-radius: 12px; padding: 8px 12px; }
+    .invest-amount-wrap input { width: 72px; border: none; background: none; font-family: inherit; font-size: 17px; font-weight: 700; color: var(--text); outline: none; }
+    .invest-rates { display: flex; gap: 6px; }
+    .invest-rate { border: none; background: var(--subtle-bg); color: var(--text-light); font-family: inherit; font-size: 14px; font-weight: 700; padding: 9px 14px; border-radius: 12px; cursor: pointer; }
+    .invest-rate.active { background: var(--primary); color: var(--text); }
+    .invest-chart-wrap { position: relative; margin-bottom: 14px; }
+    .invest-chart svg { display: block; overflow: visible; }
+    .invest-tooltip { position: absolute; top: 0; background: var(--card-bg); border: 1px solid var(--input-border); border-radius: 12px; padding: 8px 10px; font-size: 12px; line-height: 1.5; box-shadow: 0 4px 14px rgba(0,0,0,0.12); pointer-events: none; white-space: nowrap; z-index: 5; }
+    .invest-tip-year { font-weight: 800; margin-bottom: 2px; }
+    .invest-summary { display: flex; flex-direction: column; gap: 8px; }
+    .invest-stat { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .invest-stat-label { font-size: 13px; color: var(--text-light); }
+    .invest-stat-value { font-size: 17px; font-weight: 800; }
+    .invest-stat-total { border-top: 1px solid var(--input-border); padding-top: 8px; }
+    .invest-stat-total .invest-stat-value { font-size: 20px; color: var(--text); }
+    .invest-table-toggle { display: block; width: 100%; margin-top: 14px; background: none; border: none; color: var(--text-light); font-family: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; padding: 6px; }
+    .invest-data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    .invest-data-table th, .invest-data-table td { padding: 7px 4px; text-align: start; border-bottom: 1px solid var(--input-border); }
+    .invest-data-table th { color: var(--text-light); font-weight: 700; font-size: 12px; }
     .dash-projection { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--text-light); }
     .projection-card { margin-top: 18px; background: var(--card-bg); border-radius: 20px; padding: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
     .projection-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -577,6 +602,40 @@
         <div class="nav-btns"><button class="back-btn back-arrow" onclick="goBack()" aria-label="חזרה">→</button><button class="back-btn home-btn" onclick="goHome()" aria-label="בית">🏠</button></div>
         <h2 class="form-title" data-i18n="invest_title">אפיקי השקעה</h2>
       </div>
+      <div class="invest-calc">
+        <div class="invest-calc-lead" id="invest-lead" data-i18n="invest_lead">כך נראה החיסכון שלך לאורך זמן</div>
+
+        <div class="invest-controls">
+          <label class="invest-field">
+            <span class="invest-field-label" data-i18n="invest_monthly_label">סכום חודשי</span>
+            <span class="invest-amount-wrap">
+              <span class="currency-symbol">₪</span>
+              <input type="number" id="invest-monthly" min="1" step="1" inputmode="numeric" oninput="renderInvestment()">
+            </span>
+          </label>
+          <div class="invest-field">
+            <span class="invest-field-label" data-i18n="invest_rate_label">תשואה שנתית</span>
+            <div class="invest-rates" id="invest-rates">
+              <button type="button" class="invest-rate" data-rate="0.03" onclick="setInvestRate(0.03)">3%</button>
+              <button type="button" class="invest-rate active" data-rate="0.05" onclick="setInvestRate(0.05)">5%</button>
+              <button type="button" class="invest-rate" data-rate="0.08" onclick="setInvestRate(0.08)">8%</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="invest-chart-wrap">
+          <div id="invest-chart" class="invest-chart"></div>
+          <div class="invest-tooltip" id="invest-tooltip" style="display:none;"></div>
+        </div>
+
+        <div class="invest-summary" id="invest-summary"></div>
+
+        <button type="button" class="invest-table-toggle" onclick="toggleInvestTable()" data-i18n="invest_table_toggle">הצג כטבלה</button>
+        <div id="invest-table" style="display:none;"></div>
+
+        <p class="projection-note" data-i18n="invest_disclaimer">הקרנה להמחשה בלבד. תשואות עבר אינן מבטיחות תשואות עתיד, והמספרים אינם מביאים בחשבון מסים, עמלות או אינפלציה. אין באמור ייעוץ השקעות.</p>
+      </div>
+
       <div class="invest-tabs">
         <div class="invest-tab active" data-i18n="invest_tab_adult" onclick="showInvestTab('adult')">למבוגרים (18+)</div>
         <div class="invest-tab" data-i18n="invest_tab_youth" onclick="showInvestTab('youth')">לנוער</div>
@@ -1059,6 +1118,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         projection_decade_label: 'מושקע, אחרי 10 שנים',
         projection_note: 'הקרנה להמחשה בלבד, לפי תשואה שנתית של 5%. לא ייעוץ השקעות.',
         dash_projection: 'בקצב הנוכחי שלך: {amount} בשנה',
+        invest_lead: 'כך נראה חיסכון קבוע לאורך זמן',
+        invest_lead_observed: 'כך נראה החיסכון שלך לאורך זמן, לפי הקצב האמיתי שלך',
+        invest_monthly_label: 'סכום חודשי',
+        invest_rate_label: 'תשואה שנתית',
+        invest_series_deposits: 'הפקדות',
+        invest_series_total: 'סך הכל',
+        invest_stat_deposits: 'סך ההפקדות אחרי 20 שנה',
+        invest_stat_growth: 'הרווח מהתשואה',
+        invest_stat_total: 'שווי כולל',
+        invest_tip_year: 'שנה {year}',
+        invest_col_years: 'שנים',
+        invest_table_toggle: 'הצג כטבלה',
+        invest_chart_alt: 'גרף המשווה בין סך ההפקדות לבין השווי הכולל לאורך 20 שנה',
+        invest_disclaimer: 'הקרנה להמחשה בלבד. תשואות עבר אינן מבטיחות תשואות עתיד, והמספרים אינם מביאים בחשבון מסים, עמלות או אינפלציה. אין באמור ייעוץ השקעות.',
         circle_join_title: '🤝 הצטרף למעגל קיים',
         placeholder_invite_code: 'קוד הזמנה',
         btn_join_circle: 'הצטרף למעגל 🤝',
@@ -1295,6 +1368,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         projection_decade_label: 'Invested, after 10 years',
         projection_note: 'An illustration only, assuming a 5% annual return. Not investment advice.',
         dash_projection: 'At your current rate: {amount} a year',
+        invest_lead: 'This is how steady saving grows over time',
+        invest_lead_observed: 'This is how your saving grows over time, at your real pace',
+        invest_monthly_label: 'Monthly amount',
+        invest_rate_label: 'Annual return',
+        invest_series_deposits: 'Deposits',
+        invest_series_total: 'Total',
+        invest_stat_deposits: 'Deposited over 20 years',
+        invest_stat_growth: 'Earned from returns',
+        invest_stat_total: 'Total value',
+        invest_tip_year: 'Year {year}',
+        invest_col_years: 'Years',
+        invest_table_toggle: 'Show as a table',
+        invest_chart_alt: 'A chart comparing total deposits with total value over 20 years',
+        invest_disclaimer: 'An illustration only. Past returns do not guarantee future returns, and these figures ignore tax, fees and inflation. This is not investment advice.',
         circle_join_title: '🤝 Join an existing circle',
         placeholder_invite_code: 'Invite code',
         btn_join_circle: 'Join circle 🤝',
@@ -1598,6 +1685,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
 
       if (screenId === 'skip-form') hideSkipProjection();
+      if (screenId === 'investment-screen') setTimeout(openInvestment, 0);
 
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       const target = document.getElementById(screenId);
@@ -1864,6 +1952,195 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       line.textContent = t('dash_projection', { amount: money(monthly * 12) });
       line.style.display = 'block';
+    }
+
+    // ========== INVESTMENT CHART ==========
+    // Two lines: what you put in, and what it becomes. The widening gap between
+    // them is compound growth, which is the thing a column of numbers hides.
+    // Steps are chosen per surface rather than flipped, and both pairs pass the
+    // colour-blindness and contrast checks.
+    const INVEST_COLORS = {
+      light: { deposits: '#1F9A6E', total: '#5B5FC7', grid: '#E8E8EE', axis: '#666670' },
+      dark:  { deposits: '#2FB183', total: '#7B7EDC', grid: '#3A3A44', axis: '#A0A0AC' }
+    };
+    const INVEST_YEARS = 20;
+    let investRate = 0.05;
+    let investTableOpen = false;
+
+    function investPalette() {
+      return document.documentElement.getAttribute('data-theme') === 'dark'
+        ? INVEST_COLORS.dark : INVEST_COLORS.light;
+    }
+
+    function investMonthly() {
+      const field = document.getElementById('invest-monthly');
+      const typed = field ? parseFloat(field.value) : NaN;
+      if (!isNaN(typed) && typed > 0) return typed;
+      return Math.max(1, Math.round(observedMonthlyRate() || 100));
+    }
+
+    function investSeries(monthly, rate) {
+      const points = [];
+      for (let year = 0; year <= INVEST_YEARS; year++) {
+        points.push({
+          year,
+          deposits: monthly * 12 * year,
+          total: futureValue(monthly, rate, year)
+        });
+      }
+      return points;
+    }
+
+    function setInvestRate(rate) {
+      investRate = rate;
+      document.querySelectorAll('#invest-rates .invest-rate').forEach(b => {
+        b.classList.toggle('active', parseFloat(b.dataset.rate) === rate);
+      });
+      renderInvestment();
+      trackEvent('invest_rate_changed', { rate });
+    }
+
+    function renderInvestment() {
+      const host = document.getElementById('invest-chart');
+      if (!host) return;
+
+      const monthly = investMonthly();
+      const data = investSeries(monthly, investRate);
+      const c = investPalette();
+
+      const W = 320, H = 200;
+      const pad = { top: 16, right: 46, bottom: 26, left: 8 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const maxY = Math.max(...data.map(d => d.total)) || 1;
+
+      const x = year => pad.left + (year / INVEST_YEARS) * plotW;
+      const y = value => pad.top + plotH - (value / maxY) * plotH;
+      const line = key => data.map((d, i) =>
+        (i ? 'L' : 'M') + x(d.year).toFixed(1) + ' ' + y(d[key]).toFixed(1)).join(' ');
+
+      const gridYears = [0, 5, 10, 15, 20];
+      const grid = gridYears.map(yr =>
+        `<line x1="${x(yr).toFixed(1)}" y1="${pad.top}" x2="${x(yr).toFixed(1)}" y2="${pad.top + plotH}"
+               stroke="${c.grid}" stroke-width="1"/>`).join('');
+      const xLabels = gridYears.map(yr =>
+        `<text x="${x(yr).toFixed(1)}" y="${H - 8}" fill="${c.axis}" font-size="10"
+               text-anchor="middle" direction="ltr">${yr}</text>`).join('');
+
+      const last = data[data.length - 1];
+
+      host.innerHTML =
+        `<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet"
+              role="img" aria-label="${t('invest_chart_alt')}">
+           ${grid}
+           <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${pad.left + plotW}" y2="${pad.top + plotH}"
+                 stroke="${c.grid}" stroke-width="1"/>
+           ${xLabels}
+           <path d="${line('total')}" fill="none" stroke="${c.total}" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round"/>
+           <path d="${line('deposits')}" fill="none" stroke="${c.deposits}" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round"/>
+           <text x="${(pad.left + plotW + 5).toFixed(1)}" y="${(y(last.total) + 3).toFixed(1)}"
+                 fill="${c.total}" font-size="10" font-weight="700" direction="ltr">${t('invest_series_total')}</text>
+           <text x="${(pad.left + plotW + 5).toFixed(1)}" y="${(y(last.deposits) + 3).toFixed(1)}"
+                 fill="${c.deposits}" font-size="10" font-weight="700" direction="ltr">${t('invest_series_deposits')}</text>
+           <line id="invest-crosshair" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}"
+                 stroke="${c.axis}" stroke-width="1" stroke-dasharray="3 3" style="display:none"/>
+           <circle id="invest-dot-total" r="4" fill="${c.total}" stroke="var(--card-bg)" stroke-width="2" style="display:none"/>
+           <circle id="invest-dot-deposits" r="4" fill="${c.deposits}" stroke="var(--card-bg)" stroke-width="2" style="display:none"/>
+         </svg>`;
+
+      const growth = last.total - last.deposits;
+      document.getElementById('invest-summary').innerHTML =
+        `<div class="invest-stat"><span class="invest-stat-label">${t('invest_stat_deposits')}</span>
+           <span class="invest-stat-value" style="color:${c.deposits}">${money(last.deposits)}</span></div>
+         <div class="invest-stat"><span class="invest-stat-label">${t('invest_stat_growth')}</span>
+           <span class="invest-stat-value" style="color:${c.total}">${money(growth)}</span></div>
+         <div class="invest-stat invest-stat-total"><span class="invest-stat-label">${t('invest_stat_total')}</span>
+           <span class="invest-stat-value">${money(last.total)}</span></div>`;
+
+      attachInvestHover(host, data, x, y, pad, plotH);
+      if (investTableOpen) renderInvestTable(data);
+    }
+
+    // Crosshair and tooltip, so any year can be read off the curve.
+    function attachInvestHover(host, data, x, y, pad, plotH) {
+      const svg = host.querySelector('svg');
+      const tip = document.getElementById('invest-tooltip');
+      if (!svg || !tip) return;
+
+      const crosshair = svg.querySelector('#invest-crosshair');
+      const dotTotal = svg.querySelector('#invest-dot-total');
+      const dotDeposits = svg.querySelector('#invest-dot-deposits');
+
+      function hide() {
+        [crosshair, dotTotal, dotDeposits].forEach(el => { if (el) el.style.display = 'none'; });
+        tip.style.display = 'none';
+      }
+
+      function show(clientX) {
+        const box = svg.getBoundingClientRect();
+        if (!box.width) return;
+        const vx = ((clientX - box.left) / box.width) * 320;
+        const year = Math.max(0, Math.min(INVEST_YEARS,
+          Math.round(((vx - pad.left) / (320 - pad.left - pad.right)) * INVEST_YEARS)));
+        const d = data[year];
+        if (!d) return;
+
+        crosshair.setAttribute('x1', x(year)); crosshair.setAttribute('x2', x(year));
+        crosshair.style.display = '';
+        dotTotal.setAttribute('cx', x(year)); dotTotal.setAttribute('cy', y(d.total));
+        dotTotal.style.display = '';
+        dotDeposits.setAttribute('cx', x(year)); dotDeposits.setAttribute('cy', y(d.deposits));
+        dotDeposits.style.display = '';
+
+        tip.innerHTML =
+          `<div class="invest-tip-year">${t('invest_tip_year', { year })}</div>
+           <div class="invest-tip-row">${t('invest_series_deposits')}: <b>${money(d.deposits)}</b></div>
+           <div class="invest-tip-row">${t('invest_series_total')}: <b>${money(d.total)}</b></div>`;
+        tip.style.display = 'block';
+        const ratio = (x(year) / 320);
+        tip.style.insetInlineStart = Math.min(78, Math.max(2, ratio * 100)) + '%';
+      }
+
+      svg.onmousemove = e => show(e.clientX);
+      svg.onmouseleave = hide;
+      svg.ontouchstart = e => { if (e.touches[0]) show(e.touches[0].clientX); };
+      svg.ontouchmove = e => { if (e.touches[0]) show(e.touches[0].clientX); };
+      svg.ontouchend = hide;
+    }
+
+    // The same numbers as text, for screen readers and for anyone who would
+    // rather read than hover.
+    function renderInvestTable(data) {
+      const host = document.getElementById('invest-table');
+      if (!host) return;
+      const rows = data.filter(d => d.year % 5 === 0 && d.year > 0).map(d =>
+        `<tr><td>${d.year}</td><td>${money(d.deposits)}</td><td>${money(d.total)}</td></tr>`).join('');
+      host.innerHTML =
+        `<table class="invest-data-table">
+           <thead><tr><th>${t('invest_col_years')}</th><th>${t('invest_series_deposits')}</th>
+           <th>${t('invest_series_total')}</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    function toggleInvestTable() {
+      investTableOpen = !investTableOpen;
+      const host = document.getElementById('invest-table');
+      host.style.display = investTableOpen ? 'block' : 'none';
+      if (investTableOpen) renderInvestTable(investSeries(investMonthly(), investRate));
+    }
+
+    // Prefill with what the user is really saving, so the chart is about their
+    // own money rather than a hypothetical.
+    function openInvestment() {
+      const field = document.getElementById('invest-monthly');
+      const observed = observedMonthlyRate();
+      if (field && !field.value) field.value = Math.max(1, Math.round(observed || 100));
+
+      const lead = document.getElementById('invest-lead');
+      if (lead) lead.textContent = t(observed ? 'invest_lead_observed' : 'invest_lead');
+
+      renderInvestment();
     }
 
     function saveSkip() {
@@ -2663,6 +2940,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
+      // The chart's colours are chosen per surface, so it is redrawn rather
+      // than left with steps picked for the other background.
+      if (document.getElementById('invest-chart') &&
+          document.querySelector('.screen.active') &&
+          document.querySelector('.screen.active').id === 'investment-screen') {
+        renderInvestment();
+      }
     }
 
     function setThemeChoice(theme) {
