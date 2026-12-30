@@ -88,8 +88,10 @@ const server = http.createServer((req, res) => {
       check('empty ' + tab + ' explains itself' + at, await page.isVisible(`#${tab} .empty p`) && !await page.isVisible(`#${tab} .viz`));
       await shot(page, 'empty-' + tab + w); await fits(page, 'empty ' + tab + at);
       await page.click(`#${tab} .empty button`);
-      check('and leads home' + at, await active(page) === 'dashboard');
+      const leads = tab === 'leak-screen' ? 'purchase-form' : 'dashboard';
+      check('and leads to ' + leads + at, await active(page) === leads);
     }
+    await page.click('#tabs [data-tab=dashboard]');
     await page.click('.pick[data-category=drink]');
     check('pricing hides the tabs' + at, !await page.isVisible('#tabs'));
     await shot(page, 'price' + w); await fits(page, 'price' + at);
@@ -106,8 +108,32 @@ const server = http.createServer((req, res) => {
     check('skip undone' + at, await amounts() === '16,9');
     await page.reload();
     check('survives reload' + at, await amounts() === '16,9');
-    await go(page, 'leak-screen');
-    check('skips shown when nothing was bought' + at, await page.locator('.leak').count() === 1);
+    // ---- Spending is about purchases, whatever was skipped
+    const openMoney = async () => { await page.click('#tabs [data-tab=leak-screen]'); await page.waitForTimeout(500); };
+    const stage = () => page.innerText('#leak-stage');
+    await openMoney();
+    check('spending opens on purchases' + at, await page.textContent('#leak-heading') === 'הוצאות' && await page.isVisible('#leak-screen .empty') && await page.locator('.leak:visible').count() === 0);
+    await reads(page, 'no purchases yet' + at, 'כאן יופיעו הקניות שלך, לפי קטגוריה.', 'הוספת קנייה');
+    await shot(page, 'no-purchases' + w); await fits(page, 'no purchases yet' + at);
+    check('the switch stays above' + at, await page.evaluate(() => document.getElementById('leak-mode').getBoundingClientRect().bottom <= document.querySelector('#leak-screen .empty').getBoundingClientRect().top));
+    await page.click('#leak-mode [data-mode=skipped]'); await page.waitForTimeout(400);
+    check('the skips are still one touch away' + at, (await stage()).includes('25') && !await page.isVisible('#leak-screen .empty'));
+    await openMoney();
+    check('and it opens on purchases again' + at, await page.isVisible('#leak-screen .empty'));
+    await page.click('#leak-screen .empty button');
+    await page.click('#purchase-categories .category-btn:nth-child(2)');
+    await page.fill('#purchase-amount', '12'); await page.click('#purchase-form .btn-save'); await page.waitForTimeout(500);
+    const bought = async name => check(name + at, await active(page) === 'leak-screen' && (await stage()).includes('12') && !(await stage()).includes('25') && await page.getAttribute('#leak-mode [data-mode=spent]', 'aria-pressed') === 'true', await stage());
+    await bought('a saved purchase is shown at once');
+    await shot(page, 'bought' + w); await fits(page, 'after a purchase' + at);
+    await page.click('#leak-mode [data-mode=skipped]');
+    await page.click('#tabs [data-tab=dashboard]'); await openMoney();
+    await bought('and after leaving and coming back');
+    await page.reload(); await openMoney();
+    await bought('and after a reload');
+    check('the skips were not touched' + at, await amounts() === '16,9');
+    await page.goBack(); await page.waitForTimeout(100);
+    check('back from spending is home' + at, await active(page) === 'dashboard');
     await go(page, 'settings-screen');
     check('guest sees where skips are kept' + at, await page.isVisible('#settings-screen .scene-say.guest-only'));
     await fits(page, 'guest account' + at); await shot(page, 'guest' + w);

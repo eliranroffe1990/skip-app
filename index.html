@@ -223,7 +223,7 @@
     .scene-back + .scene-title { margin-top: -44px; min-height: 40px; padding: 0 40px; }
     .scene .cta { flex: none; }
     .empty { display: none; }
-    .is-empty > :not(.scene-title, .empty) { display: none; }
+    .is-empty > :not(.scene-title, .empty, .seg) { display: none; }
     .is-empty > .empty { display: block; margin: auto 12px; text-align: center; font-size: 19px; line-height: 1.5; color: var(--text); }
     .empty .cta { margin-top: 22px; }
 
@@ -673,11 +673,11 @@
     <div class="screen scene" id="leak-screen">
       <h1 class="scene-title" id="leak-heading"></h1>
       <p class="scene-say" id="leak-say"></p>
-      <div class="empty"><p data-i18n="leak_empty">כאן יופיעו הקניות והדילוגים שלך, לפי קטגוריה.</p><button class="cta" onclick="openTab('dashboard')" data-i18n="empty_go">לדילוג הראשון</button></div>
       <div class="seg" id="leak-mode" role="group" data-i18n-aria="more_leaks" aria-label="הוצאות" hidden>
         <button onclick="setLeakMode('spent')" data-mode="spent" data-i18n="leak_legend_spent">הוצאת</button>
         <button onclick="setLeakMode('skipped')" data-mode="skipped" data-i18n="leak_legend_skipped">דילגת</button>
       </div>
+      <div class="empty"><p data-i18n="leak_empty">כאן יופיעו הקניות שלך, לפי קטגוריה.</p><button class="cta" onclick="goTo('purchase-form')" data-i18n="leak_add">הוספת קנייה</button></div>
       <div class="viz" id="leak-stage" role="group" data-i18n-aria="leak_stage_aria" aria-label="קטגוריות, גודל התמונה לפי הסכום"></div>
       <button class="cta" id="leak-add" onclick="goTo('purchase-form')" data-i18n="leak_add">הוספת קנייה</button>
       <details class="extra" id="leak-extra">
@@ -1193,7 +1193,7 @@
         leak_say_skipped: 'כאן רואים על כמה דילגת בכל קטגוריה.',
         leak_say_open: 'נוגעים שוב כדי לחזור',
         leak_add: 'הוספת קנייה',
-        leak_empty: 'כאן יופיעו הקניות והדילוגים שלך, לפי קטגוריה.',
+        leak_empty: 'כאן יופיעו הקניות שלך, לפי קטגוריה.',
         empty_go: 'לדילוג הראשון',
         invest_say: 'בוחרים מספר שנים ומשווים בין שלוש תשואות אפשריות.',
         guest_say: 'הדילוגים שמורים רק בטלפון הזה',
@@ -1442,7 +1442,7 @@
         leak_say_skipped: 'What you skipped in each category.',
         leak_say_open: 'Touch again to go back',
         leak_add: 'Add a purchase',
-        leak_empty: 'Your purchases and skips will show here, by category.',
+        leak_empty: 'Your purchases will show here, by category.',
         empty_go: 'Log the first skip',
         invest_say: 'Pick a number of years and compare three possible returns.',
         guest_say: 'Your skips are saved on this phone only',
@@ -1788,6 +1788,7 @@
       stopAsking();
       closeChip();
       leakOpen = '';
+      leakMode = 'spent';   // the spending tab always opens on purchases
 
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       const target = document.getElementById(screenId);
@@ -2672,13 +2673,13 @@
       const host = document.getElementById('leak-stage');
       const rows = leakRows() || [];
       const has = field => rows.some(r => r[field] > 0);
-      if (!has(leakMode)) leakMode = has('spent') ? 'spent' : 'skipped';
+      if (!has('skipped')) leakMode = 'spent';
       const toggle = document.getElementById('leak-mode');
-      toggle.hidden = !(has('spent') && has('skipped'));
+      toggle.hidden = !has('skipped');
       toggle.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === leakMode)));
       document.getElementById('leak-heading').textContent = t(leakMode === 'spent' ? 'more_leaks' : 'leak_heading_skipped');
 
-      document.getElementById('leak-screen').classList.toggle('is-empty', !rows.length);
+      document.getElementById('leak-screen').classList.toggle('is-empty', !has(leakMode));
       document.getElementById('leak-say').textContent = t(leakOpen ? 'leak_say_open' : leakMode === 'spent' ? 'leak_say_spent' : 'leak_say_skipped');
 
       const amount = r => leakMode === 'spent' ? r.buys : r.skips;
@@ -3400,7 +3401,7 @@
       selectedCategory = '';
       document.querySelectorAll('#purchase-categories .category-btn').forEach(btn => btn.classList.remove('active'));
 
-      goTo('dashboard');
+      openTab('leak-screen');
     }
 
     // ========== HEBREW DATE ==========
