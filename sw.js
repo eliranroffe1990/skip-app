@@ -1,4 +1,4 @@
-const CACHE_NAME = 'skipapp-v31';
+const CACHE_NAME = 'skipapp-v32';
 // Relative to the worker's own scope, so this keeps working wherever the app
 // is served from rather than only under /skip-app/.
 const urlsToCache = [
@@ -63,7 +63,8 @@ self.addEventListener('fetch', event => {
         return response;
       })
       .catch(() => {
-        return caches.match(event.request);
+        // The demo link is the same page with ?demo on the end.
+        return caches.match(event.request, { ignoreSearch: event.request.mode === 'navigate' });
       })
   );
 });

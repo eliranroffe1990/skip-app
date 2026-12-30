@@ -184,6 +184,34 @@ const server = http.createServer((req, res) => {
     check('old invite opens home' + at, await active(page) === 'dashboard' && !page.url().includes('join'));
     await page.context().close();
 
+    // ---- The demo: full from the first moment, and apart from the real data
+    page = await open(w, h, { user, termsAccepted: true, skips: skips.slice(0, 1), purchases: [], streak: 1, lastActivity: null });
+    const real = await page.evaluate(() => localStorage.skipapp_data);
+    await page.goto(url + '?demo'); await page.waitForTimeout(500);
+    check('the demo says what it is' + at, await page.isVisible('#demo-bar') && (await page.innerText('#demo-bar')).includes('נתוני דוגמה'));
+    check('the demo never reaches the server' + at, await page.evaluate(() => !isFirebaseReady() && !auth && !analytics));
+    check('this week has eight skips' + at, await page.evaluate(() => weekSkips().length) === 8);
+    check('nothing is in the future' + at, await page.evaluate(() => [...app.skips, ...app.purchases].every(r => new Date(r.date) <= new Date())));
+    check('demo home fits without scrolling' + at, await page.evaluate(() => { const s = document.getElementById('dashboard'); return s.scrollHeight <= s.clientHeight + 1; }));
+    for (const id of ['dashboard', 'twin-screen', 'leak-screen', 'investment-screen', 'settings-screen', 'purchase-form', 'history-screen']) {
+      await go(page, id); if (id === 'twin-screen') await page.waitForTimeout(1800);
+      await shot(page, 'demo-' + id + w); await fits(page, 'demo ' + id + at);
+      check('the demo bar covers nothing on ' + id + at, await page.evaluate(() => document.querySelector('.screen.active').getBoundingClientRect().top >= document.getElementById('demo-bar').getBoundingClientRect().bottom - 1));
+      check('no empty screen in the demo: ' + id + at, !await page.isVisible('.screen.active .empty'));
+    }
+    check('no sign-up inside the demo' + at, await page.locator('.settings-section.guest-only:visible').count() === 0);
+    await go(page, 'dashboard');
+    await page.click('.pick[data-category=drink]'); await page.waitForTimeout(800);
+    check('a demo skip is one touch' + at, await page.evaluate(() => weekSkips().length) === 9);
+    await shot(page, 'demo-skip' + w); await fits(page, 'demo skip' + at);
+    await page.reload(); await page.waitForTimeout(300);
+    check('and survives a reload' + at, await page.evaluate(() => DEMO && weekSkips().length) === 9);
+    await page.click('#demo-bar button:has-text("איפוס")'); await page.waitForTimeout(800);
+    check('reset starts the demo over' + at, await page.evaluate(() => weekSkips().length) === 8 && await page.isVisible('#demo-bar'));
+    await page.click('#demo-bar button:has-text("יציאה")'); await page.waitForTimeout(800);
+    check('leaving returns to the real data' + at, !await page.isVisible('#demo-bar') && await page.evaluate(() => app.skips.length) === 1 && await page.evaluate(() => localStorage.skipapp_data) === real);
+    await page.context().close();
+
     // ---- The other screens, by the bar
     // The account still belongs to a circle, as existing ones may.
         page = await open(w, h, { user: { ...user, circleId: 'old' }, circleItem: { item: 'drink', week: 'x' }, termsAccepted: true, skips, purchases, streak: 1, lastActivity: null, circlePrivate: true });

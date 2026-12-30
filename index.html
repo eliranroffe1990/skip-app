@@ -237,6 +237,17 @@
     .has-tabs .screen { height: calc(100% - 66px - env(safe-area-inset-bottom)); }
     .has-tabs .dashboard { padding-bottom: 14px; }
 
+    /* The demo says so on every screen, and takes its own room to do it. */
+    .demo-bar { position: absolute; inset: 0 0 auto; z-index: 21; height: 46px; padding: 0 8px 0 0; display: flex; align-items: center; background: var(--ink-green); color: var(--bg); font-size: 15px; }
+    [dir=ltr] .demo-bar { padding: 0 0 0 8px; }
+    .demo-bar[hidden], .app:not(.is-demo) .demo-only, .is-demo .guest-only:not(span) { display: none; }
+    .demo-bar span { flex: 1; padding-inline: 8px; font-weight: 700; white-space: nowrap; }
+    .demo-bar button { min-width: 60px; height: 46px; padding: 0 10px; border: none; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .demo-bar button:focus-visible { outline: 3px solid var(--bg); outline-offset: -5px; border-radius: 12px; }
+    .is-demo .screen { top: 46px; height: calc(100% - 46px); }
+    .is-demo .dashboard .stack-stage { min-height: 100px; }
+    .is-demo.has-tabs .screen { height: calc(100% - 112px - env(safe-area-inset-bottom)); }
+
     /* Touching a picture is the skip. */
     .picks { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; height: clamp(176px, 27dvh, 226px); grid-auto-rows: minmax(0, 1fr); }
     #home-say { min-height: 2.7em; }
@@ -454,6 +465,11 @@
 <body>
 
   <div class="app">
+    <div class="demo-bar" id="demo-bar" role="region" data-i18n-aria="demo_label" aria-label="הדגמה · נתוני דוגמה" hidden>
+      <span data-i18n="demo_label">הדגמה · נתוני דוגמה</span>
+      <button onclick="resetDemo()" data-i18n="demo_reset">איפוס</button>
+      <button onclick="leaveDemo()" data-i18n="demo_exit">יציאה</button>
+    </div>
 
     <!-- Welcome Screen -->
     <!-- Terms Screen -->
@@ -822,6 +838,7 @@
     <div class="screen scene settings-screen" id="settings-screen">
       <h1 class="scene-title" data-i18n="account_heading">חשבון</h1>
       <p class="scene-say member-only"><span data-i18n="account_say">כאן מנהלים את הפרופיל ואת גיבוי הנתונים.</span><br><bdi id="account-email"></bdi></p>
+      <p class="scene-say demo-only" data-i18n="demo_say">זו הדגמה. שום דבר ממנה לא נשמר בחשבון.</p>
       <p class="scene-say guest-only" data-i18n="guest_say">הדילוגים שמורים רק בטלפון הזה</p>
       <div class="settings-section guest-only">
         <button class="cta" data-i18n="guest_signup" onclick="goTo('terms-screen')">שמירת הערימה בחשבון</button>
@@ -969,7 +986,13 @@
       measurementId: "G-SQVTRYR5TQ"
     };
 
-    const firebaseConfigured = firebaseConfig.apiKey !== "YOUR_API_KEY_HERE";
+    // ?demo shows the app to an audience with example data. It never connects to
+    // the server and keeps its entries in this tab only, so the data and the
+    // account on the device are neither read nor changed.
+    const DEMO = new URLSearchParams(location.search).has('demo');
+    const store = DEMO ? sessionStorage : localStorage;
+
+    const firebaseConfigured = !DEMO && firebaseConfig.apiKey !== "YOUR_API_KEY_HERE";
     let analytics = null;
     let auth = null;
     let db = null;
@@ -1032,7 +1055,7 @@
 
     function save() {
       try {
-        localStorage.setItem('skipapp_data', JSON.stringify(app));
+        store.setItem('skipapp_data', JSON.stringify(app));
       } catch (e) {
         console.error('Could not write to local storage:', e);
       }
@@ -1120,7 +1143,7 @@
         app.activityLog = remote.activityLog;
       }
 
-      try { localStorage.setItem('skipapp_data', JSON.stringify(app)); } catch (e) {}
+      try { store.setItem('skipapp_data', JSON.stringify(app)); } catch (e) {}
 
       // The device may hold entries the cloud has never seen, from an offline
       // stretch or from before syncing existed.
@@ -1137,8 +1160,36 @@
       return changed;
     }
 
+    // Two weeks of example entries, always leading up to the present moment, so
+    // this week's pile is never empty, whatever day the demo is shown on.
+    function demoData() {
+      const now = Date.now(), start = weekStart(new Date()), day = 86400000;
+      const price = { drink: 16, food: 60, shopping: 120, transport: 35, fun: 45, other: 25 };
+      const record = (type, category, time, i) => ({ id: (type === 'skip' ? 1000 : 2000) + i, type, category, description: '', amount: price[category], date: new Date(time).toISOString() });
+      const week = ['drink', 'food', 'drink', 'transport', 'shopping', 'drink', 'fun', 'food'];
+      const earlier = ['drink', 'food', 'drink', 'fun', 'drink', 'transport'];
+      const bought = ['food', 'drink', 'transport', 'drink', 'fun', 'drink', 'food', 'other', 'drink'];
+      return {
+        termsAccepted: false, user: null, streak: 0, lastActivity: null, activityLog: [],
+        skips: [...earlier.map((c, i) => record('skip', c, start - (13 - i * 2) * day, i)),
+          ...week.map((c, i) => record('skip', c, start + (now - start) * (i + 1) / (week.length + 1), 100 + i))],
+        purchases: bought.map((c, i) => record('purchase', c, now - (bought.length - i) * 1.4 * day, i))
+      };
+    }
+
+    function resetDemo() {
+      store.removeItem('skipapp_data');
+      location.reload();
+    }
+
+    function leaveDemo() {
+      store.removeItem('skipapp_data');
+      location.href = location.pathname;
+    }
+
     function load() {
-      const data = localStorage.getItem('skipapp_data');
+      if (DEMO && !store.getItem('skipapp_data')) { app = demoData(); return true; }
+      const data = store.getItem('skipapp_data');
       if (data) {
         app = JSON.parse(data);
         if (!app.activityLog) app.activityLog = [];
@@ -1199,6 +1250,10 @@
         week_open: 'לצפייה לפי ימים · {count} השבוע',
         chip_fix: 'תיקון',
         pad_ok_short: 'אישור',
+        demo_label: 'הדגמה · נתוני דוגמה',
+        demo_reset: 'איפוס',
+        demo_exit: 'יציאה',
+        demo_say: 'זו הדגמה. שום דבר ממנה לא נשמר בחשבון.',
         twin_say: 'התאום קנה את כל מה שדילגת עליו.',
         twin_me_say: 'דילגתי',
         twin_sum_say: 'התאום הוציא · תרחיש',
@@ -1457,6 +1512,10 @@
         week_open: 'See by day · {count} this week',
         chip_fix: 'Edit',
         pad_ok_short: 'OK',
+        demo_label: 'Demo · example data',
+        demo_reset: 'Reset',
+        demo_exit: 'Exit',
+        demo_say: 'This is a demo. Nothing in it is saved to an account.',
         twin_say: 'Your twin bought everything you skipped.',
         twin_me_say: 'skipped',
         twin_sum_say: 'the twin spent · scenario',
@@ -3770,7 +3829,7 @@
         if (isFirebaseReady() && auth.currentUser) {
           auth.signOut().catch(e => console.error(e));
         }
-        localStorage.removeItem('skipapp_data');
+        store.removeItem('skipapp_data');
         location.reload();
       }
     }
@@ -3850,7 +3909,7 @@
       // Local-only account: nothing on the server to remove.
       if (!user) {
         if (!await askConfirmation({ needsPassword: false })) return;
-        localStorage.removeItem('skipapp_data');
+        store.removeItem('skipapp_data');
         location.reload();
         return;
       }
@@ -3911,7 +3970,7 @@
       }
 
       trackEvent('account_deleted');
-      localStorage.removeItem('skipapp_data');
+      store.removeItem('skipapp_data');
       location.reload();
     }
 
@@ -3987,6 +4046,8 @@
 
     window.onload = function() {
       initBackButtonHandling();
+      document.querySelector('.app').classList.toggle('is-demo', DEMO);
+      document.getElementById('demo-bar').hidden = !DEMO;
       if (load()) {
         applyLanguage((app.user && app.user.language) || app.language || 'he');
         if (app.user) {
@@ -4003,7 +4064,7 @@
         applyLanguage('he');
       }
       // Old invite links to the circle, which is gone, simply open the app.
-      if (location.search) try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
+      if (location.search && !DEMO) try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
       goTo('dashboard');
 
       window.addEventListener('resize', () => {
