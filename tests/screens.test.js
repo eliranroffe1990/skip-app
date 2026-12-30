@@ -88,7 +88,8 @@ const server = http.createServer((req, res) => {
     check('says what to do' + at, await page.isVisible('#home-title') && await page.isVisible('#home-say'));
     check('a word under every picture' + at, (await page.locator('.pick').allInnerTexts()).every(x => x.trim()));
     check('four named tabs' + at, (await page.locator('#tabs button').allInnerTexts()).filter(x => x.trim()).length === 4);
-    await reads(page, 'first home' + at, 'על מה דילגת היום?', 'כדי לרשום דילוג, נוגעים בתמונה של מה שלא קנית.', 'שתייה', 'אוכל', 'קניות', 'תחבורה', 'בילויים', 'אחר', 'דילוג', 'התאום', 'הוצאות', 'חשבון');
+    await reads(page, 'first home' + at, 'על מה דילגת היום?', 'ויתרת על קפה? נוגעים בכוס ומזינים כמה היה עולה.', 'שתייה', 'אוכל', 'קניות', 'תחבורה', 'בילויים', 'אחר', 'דילוג', 'התאום', 'הוצאות', 'חשבון');
+    check('only the cup is pointed at' + at, await page.locator('.guide').count() === 1 && await page.isVisible('.pick.guide[data-category=drink]'));
     check('no week yet' + at, !await page.isVisible('#week-bar'));
     check('the first screen tells the story in three pictures' + at, await page.locator('.story > div:visible').count() === 3 && !await page.isVisible('#mini-receipt'));
     await reads(page, 'story' + at, 'נוגעים במה שלא קנית', 'הכוס מצטרפת לערימה', 'רואים כמה לא הוצאת');
@@ -185,6 +186,38 @@ const server = http.createServer((req, res) => {
     await go(page, 'settings-screen');
     check('guest sees where skips are kept' + at, await page.isVisible('#settings-screen .scene-say.guest-only'));
     await fits(page, 'guest account' + at); await shot(page, 'guest' + w);
+    await page.context().close();
+
+    // ---- Someone new is led through their own first skip, once
+    const pointed = () => page.evaluate(() => [...document.querySelectorAll('.guide')].map(b => b.dataset.category || b.dataset.tab).join());
+    const say = () => page.innerText('#home-say');
+    const typeFirst = async item => { await page.click(`.pick[data-category=${item}]`); await page.click('#price-pad button:has-text("9")'); await page.click('#price-ok'); };
+    page = await open(w, h);
+    await typeFirst('food');
+    check('any picture will do, and the twin is next' + at, await pointed() === 'twin-screen' && (await say()).includes('התאום'), await pointed());
+    await page.waitForTimeout(700); await shot(page, 'guide-twin' + w); await fits(page, 'guide to the twin' + at);
+    check('the guided home fits without scrolling' + at, await noScroll());
+    await page.click('#skip-chip button:last-child');
+    check('undoing the first skip starts over' + at, await pointed() === 'drink' && await page.evaluate(() => !app.guide));
+    await typeFirst('drink'); await page.reload();
+    check('a reload keeps the place' + at, await pointed() === 'twin-screen');
+    await page.click('#tabs [data-tab=twin-screen]'); await page.waitForTimeout(700);
+    check('the twin leads to the receipt' + at, await page.innerText('#twin-next') === 'לקבלה השבועית' && await pointed() === '');
+    await shot(page, 'guide-receipt' + w); await fits(page, 'guide to the receipt' + at);
+    await page.click('#twin-next');
+    check('and the receipt ends it' + at, await active(page) === 'receipt-screen' && await page.evaluate(() => !app.guide && !JSON.parse(localStorage.skipapp_data).guide));
+    await page.click('#tabs [data-tab=dashboard]');
+    check('home is back to its usual words' + at, await pointed() === '' && await say() === 'כדי לרשום דילוג, נוגעים בתמונה של מה שלא קנית.');
+    await page.click('#tabs [data-tab=twin-screen]');
+    check('and so is the twin' + at, (await page.innerText('#twin-next')).includes('השקעת'));
+    await page.evaluate(() => { app.skips = []; delete app.guide; applyLanguage('en'); goTo('dashboard'); }); await page.waitForTimeout(700);
+    await fits(page, 'first home en' + at); check('first home fits in English' + at, await noScroll()); await shot(page, 'first-en' + w);
+    await typeFirst('drink'); await page.waitForTimeout(700); await fits(page, 'guide en' + at); check('guided home fits in English' + at, await noScroll());
+    await page.context().close();
+    // Whoever already has skips is never led.
+    page = await open(w, h, { user, termsAccepted: true, skips: skips.slice(0, 1), purchases: [], streak: 1, lastActivity: null });
+    await page.click('.pick[data-category=drink]');
+    check('an existing user is not led' + at, await pointed() === '' && await page.evaluate(() => !app.guide));
     await page.context().close();
 
     // An old invite link just opens the app.

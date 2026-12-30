@@ -261,7 +261,7 @@
     .story i { font-style: normal; position: relative; display: block; min-height: 0; }
     .story img { position: absolute; object-fit: contain; filter: drop-shadow(3px 5px 4px rgba(43,58,68,0.25)); }
     .story .s-one img { inset: 14% 12% 0; width: 76%; height: 86%; }
-    .story .s-one i::after, .guide::after { content: ''; position: absolute; left: 50%; top: 58%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; border: 3px solid var(--ink-green); background: rgba(255,255,255,0.35); animation: tap-ring 1.8s ease-out infinite; }
+    .guide::after { content: ''; position: absolute; left: 50%; top: 58%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; border: 3px solid var(--ink-green); background: rgba(255,255,255,0.35); animation: tap-ring 1.8s ease-out infinite; }
     @keyframes tap-ring { from { transform: scale(0.45); opacity: 1; } 70%, to { transform: scale(1.35); opacity: 0; } }
     .story .s-pile img { width: 54%; height: 54%; bottom: 14%; left: 0; }
     .story .s-pile img:nth-child(2) { left: 44%; bottom: 20%; } .story .s-pile img:nth-child(3) { left: 24%; bottom: 0; }
@@ -272,6 +272,7 @@
     .pick { position: relative; }
     .guide { outline: 3px solid var(--ink-green); outline-offset: -3px; }
     .guide::after { top: 40%; pointer-events: none; }
+    .tabs .guide { border-radius: 16px; }
 
     /* Paper: torn at the foot, and the same in the dark theme. */
     :root { --torn: polygon(0 0, 100% 0, 100% calc(100% - 7px), 95% 100%, 90% calc(100% - 7px), 85% 100%, 80% calc(100% - 7px), 75% 100%, 70% calc(100% - 7px), 65% 100%, 60% calc(100% - 7px), 55% 100%, 50% calc(100% - 7px), 45% 100%, 40% calc(100% - 7px), 35% 100%, 30% calc(100% - 7px), 25% 100%, 20% calc(100% - 7px), 15% 100%, 10% calc(100% - 7px), 5% 100%, 0 calc(100% - 7px)); }
@@ -437,7 +438,7 @@
     .entry-back { align-self: flex-start; flex: none; margin-bottom: 8px; }
 
     @media (prefers-reduced-motion: reduce) {
-      .stack-pile, .shelf-item, .pick, .story > div, .story .s-one i::after, .guide::after, .tab-item {
+      .stack-pile, .shelf-item, .pick, .story > div, .guide::after, .tab-item {
         transition: none !important; animation: none !important; }
     }
 
@@ -744,7 +745,7 @@
         <div><b data-i18n="twin_me">אני</b><span data-i18n="twin_me_say">דילגתי</span></div>
         <div><b id="twin-sum"></b><span data-i18n="twin_sum_say">התאום הוציא · תרחיש</span></div>
       </div>
-      <button class="cta" onclick="goTo('investment-screen')" data-i18n="twin_to_invest">מה היה קורה אילו השקעת את הסכום?</button>
+      <button class="cta" id="twin-next" onclick="goTo(app.guide === 'receipt' ? 'receipt-screen' : 'investment-screen')" data-i18n="twin_to_invest">מה היה קורה אילו השקעת את הסכום?</button>
       <details class="extra" id="twin-extra">
         <summary data-i18n="extra_chart">גרף</summary>
         <div class="twin-card" id="twin-card">
@@ -1391,6 +1392,9 @@
         twin_to_invest: 'מה היה קורה אילו השקעת את הסכום?',
         demo_ask: 'ויתרת על קפה ב־{price}?',
         demo_ask_say: 'נגיעה בכוס תרשום את הדילוג.',
+        first_say: 'ויתרת על קפה? נוגעים בכוס ומזינים כמה היה עולה.',
+        first_to_twin: 'נוגעים ב"התאום" כדי לראות מה היה קורה אילו קנית.',
+        first_to_receipt: 'לקבלה השבועית',
         story_touch: 'נוגעים במה שלא קנית',
         story_pile: 'הכוס מצטרפת לערימה',
         story_receipt: 'רואים כמה לא הוצאת',
@@ -1667,6 +1671,9 @@
         twin_to_invest: 'What if I had invested it?',
         demo_ask: 'Passed on a {price} coffee?',
         demo_ask_say: 'Touch the cup to log the skip.',
+        first_say: 'Passed on a coffee? Touch the cup and enter what it would have cost.',
+        first_to_twin: 'Touch "Twin" to see what would have happened had you bought it.',
+        first_to_receipt: 'To the weekly receipt',
         story_touch: 'Touch what you did not buy',
         story_pile: 'The cup joins the pile',
         story_receipt: 'See what you did not spend',
@@ -1995,6 +2002,7 @@
       document.querySelectorAll('#tabs button').forEach(b => {
         if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
       });
+      document.querySelector('#tabs [data-tab=twin-screen]').classList.toggle('guide', screenId === 'dashboard' && app.guide === 'twin');
       renderTwinTab();
     }
 
@@ -2035,6 +2043,9 @@
       target.classList.add('active');
       renderTabs(screenId);
       target.scrollTop = 0;
+
+      if (screenId === 'twin-screen' && app.guide === 'twin') setGuide('receipt');
+      if (screenId === 'receipt-screen' && app.guide) setGuide(null);
 
       // Track screen view
       trackEvent('screen_view', { screen_name: screenId });
@@ -2548,6 +2559,13 @@
     let chipTimer = null;
     let toTwin = null;           // id of the skip the twin has not shown yet
     let demoGuide = DEMO;        // the demo opens by asking about the coffee
+    // Someone new is led through their own first skip: the cup, then the twin,
+    // then the receipt. app.guide is the step still ahead. It is kept on the
+    // device only, and is never set for anyone who already has skips.
+    function setGuide(step) {
+      if (step) app.guide = step; else delete app.guide;
+      save();
+    }
 
     // The pictures and the keys only change with the language.
     function buildPictures() {
@@ -2661,6 +2679,7 @@
       lastSkip = { id: skip.id, streak: app.streak, lastActivity: app.lastActivity };
 
       // Stored before anything moves, so closing the app midway loses nothing.
+      if (!DEMO && !app.skips.length) app.guide = 'twin';
       app.skips.push(skip);
       updateStreak();
       save();
@@ -2671,7 +2690,7 @@
       demoGuide = false;
       openChip();
       updateDashboard(skip.id);
-      announce(t('skip_landed', { item: skip.description, price: priceText(amount) }));
+      announce(t('skip_landed', { item: skip.description, price: priceText(amount) }) + (app.guide === 'twin' ? '. ' + t('first_to_twin') : ''));
     }
 
     function undoSkip() {
@@ -2681,6 +2700,7 @@
       if (toTwin === lastSkip.id) toTwin = null;
       // Remembered, so that a sync does not bring it back from the cloud copy.
       app.removedSkips = [...(app.removedSkips || []), lastSkip.id].slice(-300);
+      if (!app.skips.length) delete app.guide;
       app.streak = lastSkip.streak;
       app.lastActivity = lastSkip.lastActivity;
       save();
@@ -2723,6 +2743,7 @@
     function renderMid() {
       const skip = lastSkip && !asking && app.skips.find(s => s.id === lastSkip.id);
       const guided = demoGuide && !shelfOpen && lastPrice('drink', app.skips) !== null;
+      const isNew = !DEMO && !app.skips.length && !asking, toTwinNext = app.guide === 'twin' && !shelfOpen;
       const value = document.getElementById('price-value');
       value.hidden = !asking;
       value.textContent = '₪' + price;
@@ -2743,8 +2764,8 @@
         : skip ? t('landed_title', { item: categoryLabel(skip.category), price: priceText(skip.amount) })
         : guided ? t('demo_ask', { price: priceText(lastPrice('drink', app.skips)) })
         : t(shelfOpen ? 'home_title' : 'first_question');
-      document.getElementById('home-say').textContent = asking ? categoryLabel(asking) : skip ? '' : shelfOpen ? countText(count) : t(guided ? 'demo_ask_say' : 'home_say');
-      document.querySelector('#picks [data-category=drink]').classList.toggle('guide', guided);
+      document.getElementById('home-say').textContent = asking ? categoryLabel(asking) : toTwinNext ? t('first_to_twin') : skip ? '' : shelfOpen ? countText(count) : t(guided ? 'demo_ask_say' : isNew ? 'first_say' : 'home_say');
+      document.querySelector('#picks [data-category=drink]').classList.toggle('guide', guided || isNew);
       document.getElementById('mini-receipt').hidden = !!asking || shelfOpen || !count;
     }
 
@@ -2887,6 +2908,7 @@
     function renderTwin() {
       const host = document.getElementById('twin-stage');
       const n = (app.skips || []).length;
+      document.getElementById('twin-next').textContent = t(app.guide === 'receipt' ? 'first_to_receipt' : 'twin_to_invest');
       document.getElementById('twin-extra').hidden = !twinSeries();
       document.getElementById('twin-screen').classList.toggle('is-empty', !n);
       // The words come first: the picture is measured in the room they leave.
@@ -2916,7 +2938,7 @@
           <g stroke="#1F7A5C" stroke-width="13">${notches}</g>
           <path d="M20 78A83 83 0 0 1 78 20" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
         </svg>
-        <div class="ring-count" style="left:${left}px;width:${D}px;top:${top + D / 2 - 34}px"><b>${n}</b>${t('twin_skips')}</div>`;
+        <div class="ring-count" style="left:${left}px;width:${D}px;top:${top + D / 2 - 34}px"><b>${n}</b>${n === 1 ? t('history_skip').toLowerCase() : t('twin_skips')}</div>`;
       renderTwinChart();
       if (sceneStill || reducedMotion()) {
         if (!sceneStill && toTwin) { toTwin = null; renderTwinTab(); }
