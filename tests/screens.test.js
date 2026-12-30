@@ -252,6 +252,23 @@ const server = http.createServer((req, res) => {
     await fits(page, 'first home en' + at); check('first home fits in English' + at, await noScroll()); await shot(page, 'first-en' + w);
     await typeFirst('drink'); await page.waitForTimeout(700); await fits(page, 'guide en' + at); check('guided home fits in English' + at, await noScroll());
     await page.context().close();
+    // Deleting that only skip from the history starts over too, instead of pointing at an empty twin.
+    page = await open(w, h);
+    await typeFirst('drink'); await go(page, 'history-screen');
+    await page.click('.history-del'); await page.click('#reauth-confirm'); await page.waitForTimeout(100);
+    await go(page, 'dashboard');
+    check('deleting the only skip starts over' + at, await pointed() === 'drink' && (await say()).includes('ויתרת על קפה?') && await page.evaluate(() => !app.guide), await pointed() + ' ' + await say());
+    // Someone who signs in to an account with a history turns out not to be new.
+    await typeFirst('drink');
+    const ledBefore = await pointed();
+    await page.evaluate(async old => {
+      const doc = { get: async () => ({ exists: true, data: () => ({ skips: old }) }), set: async () => {}, update: async () => {} };
+      db = { collection: () => ({ doc: () => doc }) }; currentUser = { uid: 'me' }; isFirebaseReady = () => true;
+      window.firebase = { firestore: { FieldValue: { serverTimestamp: () => null } } };
+      await pullFromCloud();
+    }, skips);
+    check('a restored history ends the guide' + at, ledBefore === 'twin-screen' && await page.evaluate(() => app.skips.length) === 13 && await pointed() === '' && await page.evaluate(() => !JSON.parse(localStorage.skipapp_data).guide), await pointed());
+    await page.context().close();
     // Whoever already has skips is never led.
     page = await open(w, h, { user, termsAccepted: true, skips: skips.slice(0, 1), purchases: [], streak: 1, lastActivity: null });
     await page.click('.pick[data-category=drink]');

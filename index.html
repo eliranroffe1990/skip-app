@@ -1271,6 +1271,8 @@
       app.removedSkips = removed;
       app.removedPurchases = removedBuys;
       app.skips = mergedSkips;
+      // Skips from another device: not someone new after all.
+      if (!mergedSkips.length || mergedSkips.length > localSkips.length) delete app.guide;
       app.purchases = mergedPurchases;
       app.streak = Math.max(app.streak || 0, remote.streak || 0);
       if (!app.lastActivity && remote.lastActivity) app.lastActivity = remote.lastActivity;
@@ -4016,6 +4018,7 @@
       app[records] = app[records].filter(x => x !== record);
       // Remembered, so that a sync does not bring it back from the cloud copy.
       app[gone] = [...(app[gone] || []), record.id].slice(-300);
+      if (!app.skips.length) delete app.guide;
       save();
       updateDashboard();
       updateHistory();
