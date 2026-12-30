@@ -1,5 +1,6 @@
 // Drives the whole app in a browser. Run: node tests/screens.test.js
 // SHOTS=<folder> also saves a picture of every screen.
+// WIDTH=390 or WIDTH=360 runs one phone size, so the two can run side by side.
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const root = path.join(__dirname, '..'), shots = process.env.SHOTS;
@@ -52,12 +53,16 @@ const server = http.createServer((req, res) => {
   const purchases = [...buy('drink', 26, 16), ...buy('food', 5, 60), ...buy('shopping', 1, 120), ...buy('transport', 2, 20), ...buy('fun', 3, 45), ...buy('other', 1, 5)];
   const user = { uid: 'me', name: 'Test', email: 'test@example.com', language: 'he', symbol: 'sun' };
 
-  for (const [w, h] of [[390, 844], [360, 640]]) {
+  for (const [w, h] of [[390, 844], [360, 640]].filter(([w]) => !process.env.WIDTH || w === +process.env.WIDTH)) {
     const at = ` ${w}`;
     // ---- Home: first run, price once, repeat, correct, undo
     let page = await open(w, h);
     check('opens on home' + at, await active(page) === 'dashboard');
     await shot(page, 'first' + w); await fits(page, 'first' + at);
+    await page.click('#home-gear');
+    check('with nothing logged the gear opens the account' + at, await active(page) === 'settings-screen');
+    await page.click('#settings-screen .scene-back');
+    check('and back is home' + at, await active(page) === 'dashboard');
     await page.click('.pick[data-category=drink]');
     await page.click('#price-pad button:has-text("1")'); await page.click('#price-pad button:has-text("6")');
     await page.click('#price-ok');
@@ -71,6 +76,8 @@ const server = http.createServer((req, res) => {
     check('skip undone' + at, await amounts() === '16,9');
     await page.reload();
     check('survives reload' + at, await amounts() === '16,9');
+    await page.click('#home-gear'); await page.waitForTimeout(200);
+    check('gear opens the pictures once there are some' + at, await active(page) === 'more-screen' && await page.locator('#more-grid button').count() === 2);
     await go(page, 'leak-screen');
     check('skips shown when nothing was bought' + at, await page.locator('.leak').count() === 1);
     await go(page, 'settings-screen');
@@ -83,7 +90,7 @@ const server = http.createServer((req, res) => {
     await page.waitForTimeout(500); await shot(page, 'home' + w); await fits(page, 'home' + at);
     await page.click('#home-gear'); await page.waitForTimeout(200);
     await shot(page, 'more' + w); await fits(page, 'more' + at);
-    check('three pictures' + at, await page.locator('#more-grid button').count() === 3);
+    check('two pictures, no circle' + at, await page.locator('#more-grid button').count() === 2 && !await page.locator('#circle-screen, #invite-screen').count());
 
     await page.click('#more-grid button:nth-child(1)'); await page.waitForTimeout(2500);
     check('twin sum' + at, (await page.textContent('#twin-sum')).includes('568'), await page.textContent('#twin-sum'));
@@ -121,33 +128,6 @@ const server = http.createServer((req, res) => {
     await page.click('#leak-mode [data-mode=skipped]'); await page.waitForTimeout(400);
     check('switches to skips' + at, (await page.textContent('#leak-heading')) === 'על מה דילגתי');
 
-    // ---- Circle, with the network replaced
-    await go(page, 'circle-screen');
-    check('offline message' + at, await page.isVisible('#circle-no-firebase'));
-    await page.evaluate(() => {
-      isFirebaseReady = () => true; currentUser = { uid: 'me' }; window.sent = [];
-      loadCircle = async () => { currentCircle = { id: 'c', name: 'חברים', inviteCode: 'ABC123' }; lastMembers = [{ uid: 'me', name: 'Test' }, { uid: 'b', name: 'דנה', symbol: 'star' }]; updateCircleTableForTest(); };
-      window.updateCircleTableForTest = () => renderCircleTable();
-      pushToCloud = async () => {}; db = { collection: () => ({ doc: () => ({ update: async () => {} }) }) }; syncMember = async c => { sent.push(c); }; postItemToFeed = () => {};
-      app.user.circleId = 'c';
-    });
-    await go(page, 'circle-screen');
-    check('choice starts hidden' + at, !await page.isVisible('#circle-tray'));
-    await shot(page, 'circle' + w); await fits(page, 'circle' + at);
-    await page.click('#circle-table [aria-expanded]'); await page.waitForTimeout(300);
-    check('my coaster opens the choice' + at, await page.isVisible('#circle-tray') && await page.isVisible('#tray-label'));
-    const choices = page.locator('#circle-tray button');
-    if (await choices.count() > 1) {
-      await choices.nth(1).click(); await page.waitForTimeout(200);
-      check('chosen item is sent, and only that' + at, await page.evaluate(() => sent.length === 1 && Object.keys(sent[0]).sort().join() === 'item,itemWeek'));
-    }
-    await shot(page, 'circle-open' + w); await fits(page, 'circle open' + at);
-    await page.click('#circle-table [aria-expanded]');
-    check('and closes it' + at, !await page.isVisible('#circle-tray'));
-    await page.click('#circle-table button:not([aria-expanded])');
-    check('free seat invites' + at, await active(page) === 'invite-screen');
-    await page.waitForTimeout(200); await shot(page, 'invite' + w); await fits(page, 'invite' + at);
-
     // ---- Account
     await go(page, 'settings-screen'); await shot(page, 'account' + w); await fits(page, 'account' + at);
     check('symbols start hidden' + at, !await page.isVisible('#symbol-tray'));
@@ -162,10 +142,42 @@ const server = http.createServer((req, res) => {
 
     // ---- English and dark
     await page.evaluate(() => { applyLanguage('en'); applyTheme('dark'); });
-    for (const id of ['more-screen', 'twin-screen', 'leak-screen', 'investment-screen', 'circle-screen', 'invite-screen', 'settings-screen']) {
+    for (const id of ['more-screen', 'twin-screen', 'leak-screen', 'investment-screen', 'settings-screen']) {
       await go(page, id); await fits(page, id + ' en dark' + at); if (w === 390) await shot(page, 'en-' + id);
       check('no raw keys ' + id + at, !/\b[a-z]+_[a-z_]+\b/.test(await page.evaluate(() => document.querySelector('.screen.active').innerText)));
     }
+    await page.context().close();
+
+    // ---- The circle is gone: old links and old accounts still work
+    page = await open(w, h);
+    await page.goto(url + '?join=ABC123&c=Friends&by=Dana'); await page.waitForTimeout(300);
+    check('an old invite link opens home' + at, await active(page) === 'dashboard');
+    await page.context().close();
+
+    page = await open(w, h, { user: { ...user, circleId: 'c1', nickname: 'Dani' }, termsAccepted: true, skips, purchases, streak: 1, lastActivity: null, circleItem: { item: 'drink', week: '2026-12-27' },
+      activityLog: [{ key: 'activity_circle_joined', params: { name: 'Friends' }, date: new Date(now).toISOString() }] });
+    check('an account from a circle opens home' + at, await active(page) === 'dashboard');
+    await go(page, 'activity-log-screen');
+    check('old log entries still read' + at, (await page.textContent('#activity-log-list')).includes('Friends'));
+    // Everything the app writes, recorded instead of sent.
+    await page.evaluate(() => {
+      window.calls = [];
+      const ref = path => ({ path, collection: n => ref(path + '/' + n), doc: n => ref(path + '/' + n), where: () => ref(path),
+        get: async () => ({ exists: true, data: () => ({}), docs: [{ ref: ref(path + '/post') }] }),
+        ...Object.fromEntries(['set', 'update', 'delete'].map(m => [m, async v => { calls.push({ m, path, keys: Object.keys(v || {}) }); }])) });
+      const me = { uid: 'me', getIdTokenResult: async () => ({ authTime: new Date().toISOString() }), delete: async () => { calls.push({ m: 'delete', path: 'auth', keys: [] }); throw { code: 'test-stop' }; } };
+      db = ref(''); auth = { currentUser: me }; currentUser = me; isFirebaseReady = () => true;
+      window.firebase = { firestore: { FieldValue: { arrayRemove: x => x, delete: () => null, serverTimestamp: () => null } } };
+      askConfirmation = async () => true;
+    });
+    await go(page, 'settings-screen');
+    await page.evaluate(async () => { setSymbol('star'); await saveAccountSettings(); });
+    const saved = await page.evaluate(() => calls.splice(0));
+    check('nothing is written to a circle' + at, saved.length > 0 && !saved.some(c => c.path.includes('circles')), JSON.stringify(saved));
+    check('the stored nickname is left alone' + at, !saved.some(c => c.keys.includes('nickname')) && await page.evaluate(() => app.user.nickname) === 'Dani');
+    await page.evaluate(() => deleteAccount());
+    const deleted = (await page.evaluate(() => calls)).map(c => c.m + ' ' + c.path);
+    check('deleting the account still leaves the circle' + at, ['delete /circles/c1/feed/post', 'delete /circles/c1/members/me', 'update /circles/c1', 'delete /users/me', 'delete auth'].every(x => deleted.includes(x)), deleted.join());
     await page.context().close();
   }
   check('no page errors', !errors.length, errors.join(' | '));

@@ -1,7 +1,7 @@
 {
-  "name": "SKIPAPP - מעגל החיסכון החכם",
+  "name": "SKIPAPP - חיסכון חכם",
   "short_name": "SKIPAPP",
-  "description": "אפליקציה חברתית לתיעוד דילוגים על הוצאות וחיסכון משותף עם מעגל חברים",
+  "description": "אפליקציה לתיעוד דילוגים על קניות, שמראה כמה הם מצטברים",
   "start_url": "/skip-app/",
   "scope": "/skip-app/",
   "display": "standalone",
