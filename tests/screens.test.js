@@ -85,7 +85,10 @@ const server = http.createServer((req, res) => {
     check('four named tabs' + at, (await page.locator('#tabs button').allInnerTexts()).filter(x => x.trim()).length === 4);
     await reads(page, 'first home' + at, 'על מה דילגת היום?', 'כדי לרשום דילוג, נוגעים בתמונה של מה שלא קנית.', 'שתייה', 'אוכל', 'קניות', 'תחבורה', 'בילויים', 'אחר', 'דילוג', 'התאום', 'הוצאות', 'חשבון');
     check('no week yet' + at, !await page.isVisible('#week-bar'));
-    await shot(page, 'first' + w); await fits(page, 'first' + at);
+    check('the first screen tells the story in three pictures' + at, await page.locator('.story > div:visible').count() === 3 && !await page.isVisible('#mini-receipt'));
+    await reads(page, 'story' + at, 'נוגעים במה שלא קנית', 'הכוס מצטרפת לערימה', 'רואים כמה לא הוצאת');
+    check('the story stays above the pictures' + at, await page.evaluate(() => [...document.querySelectorAll('.story > div')].every(d => d.scrollHeight <= d.clientHeight + 1 && d.getBoundingClientRect().bottom <= document.getElementById('picks').getBoundingClientRect().top && d.querySelector('i').clientHeight >= 40)));
+    await page.waitForTimeout(1400); await shot(page, 'first' + w); await fits(page, 'first' + at);
     for (const tab of ['twin-screen', 'leak-screen']) {
       await page.click(`#tabs [data-tab=${tab}]`);
       check('empty ' + tab + ' explains itself' + at, await page.isVisible(`#${tab} .empty p`) && !await page.isVisible(`#${tab} .viz`));
@@ -103,6 +106,7 @@ const server = http.createServer((req, res) => {
     const amounts = () => page.evaluate(() => app.skips.map(s => s.amount).join());
     check('first skip stored' + at, await amounts() === '16');
     await page.click('.pick[data-category=drink]');
+    check('the story is over after a skip' + at, !await page.isVisible('#story'));
     check('second skip is one tap' + at, await amounts() === '16,16');
     await reads(page, 'after a skip' + at, 'נרשם דילוג · שתייה · ₪16', 'תיקון', 'ביטול');
     await page.waitForTimeout(700); await shot(page, 'chip' + w); await fits(page, 'chip' + at);
@@ -193,19 +197,47 @@ const server = http.createServer((req, res) => {
     check('this week has eight skips' + at, await page.evaluate(() => weekSkips().length) === 8);
     check('nothing is in the future' + at, await page.evaluate(() => [...app.skips, ...app.purchases].every(r => new Date(r.date) <= new Date())));
     check('demo home fits without scrolling' + at, await page.evaluate(() => { const s = document.getElementById('dashboard'); return s.scrollHeight <= s.clientHeight + 1; }));
-    for (const id of ['dashboard', 'twin-screen', 'leak-screen', 'investment-screen', 'settings-screen', 'purchase-form', 'history-screen']) {
-      await go(page, id); if (id === 'twin-screen') await page.waitForTimeout(1800);
+    for (const id of ['dashboard', 'twin-screen', 'leak-screen', 'investment-screen', 'receipt-screen', 'settings-screen', 'purchase-form', 'history-screen']) {
+      await go(page, id); if (id === 'twin-screen' || id === 'receipt-screen') await page.waitForTimeout(1800);
       await shot(page, 'demo-' + id + w); await fits(page, 'demo ' + id + at);
       check('the demo bar covers nothing on ' + id + at, await page.evaluate(() => document.querySelector('.screen.active').getBoundingClientRect().top >= document.getElementById('demo-bar').getBoundingClientRect().bottom - 1));
       check('no empty screen in the demo: ' + id + at, !await page.isVisible('.screen.active .empty'));
     }
     check('no sign-up inside the demo' + at, await page.locator('.settings-section.guest-only:visible').count() === 0);
     await go(page, 'dashboard');
-    await page.click('.pick[data-category=drink]'); await page.waitForTimeout(800);
+    await reads(page, 'the demo asks about the coffee' + at, 'ויתרת על קפה ב־₪16?', 'נגיעה בכוס תרשום את הדילוג.');
+    check('and points at the cup' + at, await page.locator('.pick.guide').count() === 1 && await page.locator('.pick[data-category=drink].guide').count() === 1);
+    await page.click('.pick[data-category=drink]'); await page.waitForTimeout(1000);
+    check('the cup waits on the tab of the twin' + at, (await page.getAttribute('#tabs .tab-item', 'src')).includes('drink') && !await page.locator('.pick.guide').count());
     check('a demo skip is one touch' + at, await page.evaluate(() => weekSkips().length) === 9);
     await shot(page, 'demo-skip' + w); await fits(page, 'demo skip' + at);
     await page.reload(); await page.waitForTimeout(300);
     check('and survives a reload' + at, await page.evaluate(() => DEMO && weekSkips().length) === 9);
+    // ---- The same cup, followed to the end: the twin, the investment, the receipt
+    await page.click('.pick[data-category=drink]'); await page.click('#skip-chip button:last-child');
+    check('undo takes it off the tab' + at, await page.locator('#tabs .tab-item').count() === 0);
+    await page.click('.pick[data-category=drink]');
+    await page.click('#tabs [data-tab=twin-screen]'); await page.waitForTimeout(500);
+    check('the twin starts from the old sum' + at, await page.textContent('#twin-sum') === '₪572', await page.textContent('#twin-sum'));
+    await page.waitForTimeout(1900);
+    check('and the cup raises it' + at, await page.textContent('#twin-sum') === '₪588' && (await page.innerText('.twin-new')).includes('16') && await page.locator('#tabs .tab-item').count() === 0);
+    check('the cup is inside the picture' + at, await drawnInside(page, 'twin-stage'));
+    await shot(page, 'demo-twin-new' + w); await fits(page, 'twin with the new cup' + at);
+    await page.click('#twin-screen > .cta'); await page.waitForTimeout(300); await page.click('#invest-receipt'); await page.waitForTimeout(2000);
+    check('investing leads to the receipt' + at, await active(page) === 'receipt-screen');
+    await reads(page, 'receipt' + at, 'הקבלה שלא קיבלת', 'סה״כ שלא הוצאת השבוע', 'לא נקנה', 'שיתוף');
+    check('the receipt adds up to this week alone' + at, await page.evaluate(() => { const n = x => Number(x.textContent.replace(/[^0-9]/g, '')), rows = [...document.querySelectorAll('.paper-row b')].reduce((a, b) => a + n(b), 0); return rows === n(document.querySelector('.paper-sum b')) && rows === weekSkips().reduce((a, s) => a + s.amount, 0); }));
+    check('the receipt is dated Sunday to Saturday' + at, await page.evaluate(() => { const a = new Date(weekStart(new Date())), b = new Date(a); b.setDate(b.getDate() + 6); const [x, y] = document.querySelector('.paper-top span').textContent.split('–'); return a.getDay() === 0 && b.getDay() === 6 && x.startsWith(a.getDate() + '.' + (a.getMonth() + 1)) && y === [b.getDate(), b.getMonth() + 1, b.getFullYear()].join('.'); }));
+    check('and names its dates in other weeks' + at, await page.evaluate(() => datesText(new Date(2026, 5, 7)) === '7.6–13.6.2026' && datesText(new Date(2026, 11, 27)) === '27.12.2026–2.1.2027' && datesText(new Date(2026, 5, 7), new Date(2026, 5, 7)) === '7.6.2026'));
+    await shot(page, 'demo-receipt' + w); await fits(page, 'demo receipt' + at);
+    await page.click('#receipt-share'); await page.waitForTimeout(600);
+    check('the receipt can be shared' + at, await page.evaluate(() => document.getElementById('share-sheet').open && document.getElementById('share-preview').naturalWidth === 1080));
+    await shot(page, 'demo-receipt-share' + w);
+    await page.click('.share-close');
+    await page.goBack(); await page.waitForTimeout(200);
+    check('back from the receipt returns to investing' + at, await active(page) === 'investment-screen');
+    await page.click('#tabs [data-tab=dashboard]'); await page.waitForTimeout(200); await page.click('#mini-receipt');
+    check('the receipt is one touch from home' + at, await active(page) === 'receipt-screen');
     check('the demo bar fits in one row' + at, await page.evaluate(() => { const b = document.getElementById('demo-bar'), s = b.firstElementChild; return b.scrollWidth <= b.clientWidth && s.scrollWidth <= s.clientWidth; }));
     await go(page, 'twin-screen');
     await page.click('#demo-bar button:has-text("התחלה מחדש")'); await page.waitForTimeout(800);
@@ -243,7 +275,7 @@ const server = http.createServer((req, res) => {
     const week = await page.evaluate(() => countText(weekSkips().length));
     await reads(page, 'week button' + at, 'לצפייה לפי ימים · ' + week + ' השבוע');
     await page.click('#week-toggle'); await page.waitForTimeout(500);
-    check('week opens by day' + at, await page.locator('.shelf-day').count() === 7 && await page.isVisible('.shelf-item') && await page.isVisible('#home-share'));
+    check('week opens by day' + at, await page.locator('.shelf-day').count() === 7 && await page.isVisible('.shelf-item') && await page.isVisible('#home-share') && !await page.isVisible('#mini-receipt'));
     await shot(page, 'week' + w); await fits(page, 'week' + at);
     await page.click('#week-toggle');
     check('week closes' + at, !await page.isVisible('#home-share'));
@@ -251,7 +283,7 @@ const server = http.createServer((req, res) => {
     await page.click('#tabs [data-tab=twin-screen]'); await page.waitForTimeout(2500);
     check('bar marks the twin' + at, await page.getAttribute('#tabs [data-tab=twin-screen]', 'aria-current') === 'page');
     check('twin sum' + at, (await page.textContent('#twin-sum')).includes('568'), await page.textContent('#twin-sum'));
-    await reads(page, 'twin' + at, 'התאום שלי', 'התאום קנה את כל מה שדילגת עליו.', 'ואם הייתי משקיע את הסכום?');
+    await reads(page, 'twin' + at, 'התאום שלי', 'התאום קנה את כל מה שדילגת עליו.', 'מה היה קורה אילו השקעת את הסכום?');
     check('the twin picture stays in its room' + at, await drawnInside(page, 'twin-stage'));
     await shot(page, 'twin' + w); await fits(page, 'twin' + at);
     await page.click('#twin-screen > .cta');
@@ -309,8 +341,8 @@ const server = http.createServer((req, res) => {
 
     // ---- English and dark
     await page.evaluate(() => { applyLanguage('en'); applyTheme('dark'); });
-    for (const id of ['dashboard', 'twin-screen', 'leak-screen', 'investment-screen', 'purchase-form', 'settings-screen']) {
-      await go(page, id); await fits(page, id + ' en dark' + at); if (w === 390) await shot(page, 'en-' + id);
+    for (const id of ['dashboard', 'twin-screen', 'leak-screen', 'investment-screen', 'receipt-screen', 'purchase-form', 'settings-screen']) {
+      await go(page, id); if (id === 'receipt-screen') await page.waitForTimeout(1300); await fits(page, id + ' en dark' + at); if (w === 390) await shot(page, 'en-' + id);
       check('no raw keys ' + id + at, !/\b[a-z]+_[a-z_]+\b/.test(await page.evaluate(() => document.querySelector('.screen.active').innerText)));
     }
     await go(page, 'purchase-form'); await page.click('#buy-picks [data-category=drink]'); await fits(page, 'price en dark' + at); if (w === 390) await shot(page, 'en-buy-price');

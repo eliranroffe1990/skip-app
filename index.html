@@ -245,11 +245,79 @@
     .demo-bar button { min-width: 60px; height: 46px; padding: 0 7px; white-space: nowrap; border: none; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .demo-bar button:focus-visible { outline: 3px solid var(--bg); outline-offset: -5px; border-radius: 12px; }
     /* Leaving the demo lands here, so an audience never sees personal data. */
-    .demo-over { position: absolute; inset: 0; z-index: 3000; display: flex; flex-direction: column; justify-content: center; gap: 32px; padding: 24px; text-align: center; background: var(--bg); color: var(--text); }
+    .demo-over { position: absolute; inset: 0; z-index: 3000; display: flex; flex-direction: column; justify-content: center; gap: 32px; padding: 24px; text-align: center; background: var(--scene), var(--bg); color: var(--text); }
     .demo-over[hidden] { display: none; }
     .is-demo .screen { top: 46px; height: calc(100% - 46px); }
     .is-demo .dashboard .stack-stage { min-height: 100px; }
     .is-demo.has-tabs .screen { height: calc(100% - 112px - env(safe-area-inset-bottom)); }
+
+    /* First run: what the tool does, from the touch to the end, in three pictures. */
+    .story { position: absolute; inset: 0 8px 6px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: center; }
+    .story[hidden], .mini-receipt[hidden] { display: none; }
+    .story > div { height: 100%; max-height: 190px; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; text-align: center; font-size: 16px; font-weight: 700; line-height: 1.2; color: var(--text); animation: story-in 460ms cubic-bezier(.16,1,.3,1) backwards; }
+    .story > div:nth-child(2) { animation-delay: 420ms; } .story > div:nth-child(3) { animation-delay: 840ms; }
+    @keyframes story-in { from { opacity: 0; transform: translateY(-22px); } }
+    .is-first .home-mid { display: none; }
+    .story i { font-style: normal; position: relative; display: block; min-height: 0; }
+    .story img { position: absolute; object-fit: contain; filter: drop-shadow(3px 5px 4px rgba(43,58,68,0.25)); }
+    .story .s-one img { inset: 14% 12% 0; width: 76%; height: 86%; }
+    .story .s-one i::after, .guide::after { content: ''; position: absolute; left: 50%; top: 58%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; border: 3px solid var(--ink-green); background: rgba(255,255,255,0.35); animation: tap-ring 1.8s ease-out infinite; }
+    @keyframes tap-ring { from { transform: scale(0.45); opacity: 1; } 70%, to { transform: scale(1.35); opacity: 0; } }
+    .story .s-pile img { width: 54%; height: 54%; bottom: 14%; left: 0; }
+    .story .s-pile img:nth-child(2) { left: 44%; bottom: 20%; } .story .s-pile img:nth-child(3) { left: 24%; bottom: 0; }
+    .story .s-paper { display: grid; place-items: end center; }
+    .story .s-paper b { width: 62%; height: 88%; max-width: 76px; padding: 12px 9px; display: grid; align-content: start; gap: 7px; background: #FFFEFA; clip-path: var(--torn); }
+    .story .s-paper img { position: static; width: 100%; height: 40px; }
+    .story .s-paper b::after { content: '₪16'; direction: ltr; font-size: 20px; font-weight: 800; color: #1F7A5C; }
+    .pick { position: relative; }
+    .guide { outline: 3px solid var(--ink-green); outline-offset: -3px; }
+    .guide::after { top: 40%; pointer-events: none; }
+
+    /* Paper: torn at the foot, and the same in the dark theme. */
+    :root { --torn: polygon(0 0, 100% 0, 100% calc(100% - 7px), 95% 100%, 90% calc(100% - 7px), 85% 100%, 80% calc(100% - 7px), 75% 100%, 70% calc(100% - 7px), 65% 100%, 60% calc(100% - 7px), 55% 100%, 50% calc(100% - 7px), 45% 100%, 40% calc(100% - 7px), 35% 100%, 30% calc(100% - 7px), 25% 100%, 20% calc(100% - 7px), 15% 100%, 10% calc(100% - 7px), 5% 100%, 0 calc(100% - 7px)); }
+    .mini-receipt { flex: none; align-self: center; position: relative; z-index: 3; margin-bottom: -40px; min-height: 48px; padding: 0; border: none; background: none; cursor: pointer; font-family: inherit; font-size: 16px; font-weight: 750; color: #26302E; filter: drop-shadow(0 5px 6px rgba(38,48,46,0.2)); }
+    .mini-receipt span { display: grid; place-items: center; min-height: 48px; padding: 4px 22px 10px; background: linear-gradient(#E9ECE6, #FFFEFA 9px); clip-path: var(--torn); }
+    .printer { flex: none; position: relative; width: min(100%, 330px); margin: 4px auto 16px; padding: 9px 14px 16px; overflow: hidden; }
+    .printer::before { content: ''; position: absolute; inset: 0 0 auto; height: 14px; border-radius: 7px; background: linear-gradient(#17483A, #2C7F65); box-shadow: 0 3px 6px rgba(38,48,46,0.25); }
+    .paper-shade { filter: drop-shadow(0 9px 9px rgba(38,48,46,0.2)); clip-path: inset(0 -20px -30px); }
+    .paper { position: relative; padding: 16px 18px 24px; color: #26302E; clip-path: var(--torn);
+      background: linear-gradient(rgba(38,48,46,0.22), transparent 12px), linear-gradient(90deg, rgba(38,48,46,0.05), transparent 12% 88%, rgba(38,48,46,0.06)), #FFFEFA; }
+    .paper-top { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px; font-size: 14px; color: #55615D; border-bottom: 2px dashed #B9C4C0; }
+    .paper-top b { font-size: 18px; font-weight: 800; letter-spacing: 1px; color: #26302E; }
+    .paper-row { display: flex; align-items: center; gap: 10px; height: clamp(34px, 5.4dvh, 46px); font-size: 17px; font-weight: 650; }
+    .paper-row img { width: 36px; height: 88%; object-fit: contain; }
+    .paper-row span { flex: 1; } .paper-row small { font-size: 15px; font-weight: 600; color: #55615D; }
+    .paper-row b { font-weight: 750; text-decoration: line-through; text-decoration-color: #1F7A5C; text-decoration-thickness: 2px; }
+    .paper-sum { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding-top: 10px; border-top: 2px dashed #B9C4C0; font-size: 17px; font-weight: 700; }
+    .paper-sum b { font-size: 34px; font-weight: 800; line-height: 1; }
+    .paper-stamp { width: max-content; margin: 10px auto 2px; padding: 3px 16px 5px; border: 3px solid #1F7A5C; border-radius: 9px; color: #1F7A5C; font-size: 23px; font-weight: 800; transform: rotate(-6deg); opacity: 0.88; }
+
+    /* A phone's browser bars leave little height: the words give way, not the pictures. */
+    @media (max-width: 380px) { #receipt-screen .scene-title { font-size: 26px; } }
+    @media (max-height: 700px) {
+      .dashboard { padding-top: 10px; }
+      .dashboard .scene-title { font-size: 26px; margin-top: 0; }
+      #home-say { font-size: 16px; margin: 2px 0 4px; }
+      .home-mid { height: 60px; }
+      #twin-screen, #investment-screen, #receipt-screen { padding-top: 12px; }
+      #investment-screen .invest-plot { flex-basis: 186px; }
+      #investment-screen .scene-title { margin-top: -46px; }
+      #investment-screen .big-num { font-size: 46px; }
+      #investment-screen .scene-sub { margin-bottom: 4px; }
+      #investment-screen .share-hint { margin-bottom: 6px; }
+      .mini-receipt { margin-bottom: -10px; }
+      .mini-receipt, .mini-receipt span { min-height: 44px; }
+      .mini-receipt span { padding: 2px 20px 8px; }
+    }
+
+    /* What was just skipped waits on the twin's tab until it is looked at. */
+    .tabs button { position: relative; }
+    .tab-item { position: absolute; top: 2px; left: calc(50% + 8px); width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(38,48,46,0.3)); animation: tab-in 420ms 420ms cubic-bezier(.16,1,.3,1) backwards; }
+    @keyframes tab-in { from { opacity: 0; transform: translateY(-46px) scale(1.7); } }
+    .twin-new { position: absolute; z-index: 3; padding: 2px 11px 3px; border-radius: 14px; background: var(--ink-green); color: var(--bg); font-size: 17px; font-weight: 750; direction: ltr; }
+    .over-art { position: relative; height: 190px; width: 300px; margin: 0 auto; }
+    .over-art img { position: absolute; bottom: 24px; left: 0; width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(5px 8px 6px rgba(43,58,68,0.27)); }
+    .over-art img:nth-child(2) { left: 88px; bottom: 34px; } .over-art img:nth-child(3) { left: 176px; } .over-art img:nth-child(4) { left: 98px; bottom: 0; width: 104px; height: 104px; }
 
     /* Touching a picture is the skip. */
     .picks { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; height: clamp(176px, 27dvh, 226px); grid-auto-rows: minmax(0, 1fr); }
@@ -341,6 +409,7 @@
     .leak-open .scene-sub { bottom: 0; font-weight: 500; }
     #twin-stage { cursor: pointer; }
     #twin-sum { font-size: 26px; }
+    #twin-screen > .cta { font-size: clamp(17px, 4.8vw, 19px); padding-inline: 10px; }
     .invest-plot { flex: 1 0 250px; position: relative; margin: 0 -8px 8px; }
     .invest-plot .viz { position: absolute; inset: 0; margin: 0; }
     .invest-ends { position: absolute; inset: 0; pointer-events: none; }
@@ -368,7 +437,7 @@
     .entry-back { align-self: flex-start; flex: none; margin-bottom: 8px; }
 
     @media (prefers-reduced-motion: reduce) {
-      .stack-pile, .shelf-item, .pick {
+      .stack-pile, .shelf-item, .pick, .story > div, .story .s-one i::after, .guide::after, .tab-item {
         transition: none !important; animation: none !important; }
     }
 
@@ -474,6 +543,7 @@
       <button onclick="leaveDemo()" data-i18n="demo_exit">יציאה מהדגמה</button>
     </div>
     <div class="demo-over" id="demo-over" hidden>
+      <div class="over-art" aria-hidden="true"><img src="items/food.webp" alt=""><img src="items/shopping.webp" alt=""><img src="items/fun.webp" alt=""><img src="items/drink.webp" alt=""></div>
       <h2 class="scene-title" data-i18n="demo_over">ההדגמה הסתיימה</h2>
       <button class="cta" onclick="openRealApp()" data-i18n="demo_to_app">מעבר לאפליקציה</button>
     </div>
@@ -585,10 +655,12 @@
       <p class="scene-say" id="home-say"></p>
       <div class="vh" id="home-live" aria-live="polite"></div>
 
+      <button class="mini-receipt" id="mini-receipt" hidden onclick="goTo('receipt-screen')"><span data-i18n="receipt_heading">הקבלה שלא קיבלת</span></button>
       <div class="stack-stage" id="stack-stage">
         <button class="stack-open" onclick="toggleShelf()" tabindex="-1" aria-hidden="true"></button>
         <div class="stack-pile" id="stack-pile" aria-hidden="true"></div>
         <div class="stack-shelf" id="stack-shelf"></div>
+        <div class="story" id="story" hidden></div>
         <img class="ask-art" id="ask-art" alt="" hidden>
       </div>
 
@@ -672,7 +744,7 @@
         <div><b data-i18n="twin_me">אני</b><span data-i18n="twin_me_say">דילגתי</span></div>
         <div><b id="twin-sum"></b><span data-i18n="twin_sum_say">התאום הוציא · תרחיש</span></div>
       </div>
-      <button class="cta" onclick="goTo('investment-screen')" data-i18n="twin_to_invest">ואם הייתי משקיע את הסכום?</button>
+      <button class="cta" onclick="goTo('investment-screen')" data-i18n="twin_to_invest">מה היה קורה אילו השקעת את הסכום?</button>
       <details class="extra" id="twin-extra">
         <summary data-i18n="extra_chart">גרף</summary>
         <div class="twin-card" id="twin-card">
@@ -684,6 +756,15 @@
         </div>
         </div>
       </details>
+    </div>
+
+    <!-- Where the story ends: the week as a receipt nobody had to pay -->
+    <div class="screen scene" id="receipt-screen">
+      <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <h1 class="scene-title" data-i18n="receipt_heading">הקבלה שלא קיבלת</h1>
+      <p class="scene-say" id="receipt-say"></p>
+      <div class="printer"><div class="paper-shade"><div class="paper" id="receipt"></div></div></div>
+      <button class="cta" id="receipt-share" onclick="openShare(true)" data-i18n="share_send">שיתוף</button>
     </div>
 
     <div class="screen scene" id="leak-screen">
@@ -752,6 +833,7 @@
       <div class="big-num" id="invest-value"></div>
       <div class="scene-sub" id="invest-caption"></div>
       <p class="share-hint" data-i18n="invest_note">להמחשה בלבד, לא ייעוץ השקעות</p>
+      <button class="cta" id="invest-receipt" onclick="goTo('receipt-screen')" data-i18n="invest_to_receipt">לקבלה שלא קיבלת</button>
       <details class="extra">
         <summary data-i18n="extra_monthly">הפקדה חודשית</summary>
       <div class="invest-calc">
@@ -1306,7 +1388,22 @@
         invest_say: 'בוחרים מספר שנים ומשווים בין שלוש תשואות אפשריות.',
         guest_say: 'הדילוגים שמורים רק בטלפון הזה',
         twin_heading: 'התאום שלי',
-        twin_to_invest: 'ואם הייתי משקיע את הסכום?',
+        twin_to_invest: 'מה היה קורה אילו השקעת את הסכום?',
+        demo_ask: 'ויתרת על קפה ב־{price}?',
+        demo_ask_say: 'נגיעה בכוס תרשום את הדילוג.',
+        story_touch: 'נוגעים במה שלא קנית',
+        story_pile: 'הכוס מצטרפת לערימה',
+        story_receipt: 'רואים כמה לא הוצאת',
+        tab_twin_new: 'התאום, {item} חדש אצלו',
+        receipt_heading: 'הקבלה שלא קיבלת',
+        receipt_week: 'כל מה שדילגת עליו השבוע.',
+        receipt_recent: 'הדילוגים האחרונים שלך.',
+        receipt_total: 'סה״כ שלא הוצאת השבוע',
+        receipt_total_recent: 'סה״כ שלא הוצאת',
+        receipt_stamp: 'לא נקנה',
+        receipt_line: 'דילגתי על {count} קניות',
+        receipt_line_one: 'דילגתי על קנייה אחת',
+        invest_to_receipt: 'לקבלה שלא קיבלת',
         twin_skips: 'דילוגים',
         twin_stage_aria: '{count} דילוגים שתיעדתי, מול ערימה של כל מה שהייתי קונה, {sum} בתרחיש',
         extra_chart: 'גרף',
@@ -1567,6 +1664,21 @@
         guest_say: 'Your skips are saved on this phone only',
         twin_heading: 'My twin',
         twin_to_invest: 'What if I had invested it?',
+        demo_ask: 'Passed on a {price} coffee?',
+        demo_ask_say: 'Touch the cup to log the skip.',
+        story_touch: 'Touch what you did not buy',
+        story_pile: 'The cup joins the pile',
+        story_receipt: 'See what you did not spend',
+        tab_twin_new: 'Twin, now with a new item: {item}',
+        receipt_heading: 'The receipt you never got',
+        receipt_week: 'Everything you skipped this week.',
+        receipt_recent: 'Your latest skips.',
+        receipt_total: 'Total not spent this week',
+        receipt_total_recent: 'Total not spent',
+        receipt_stamp: 'NOT BOUGHT',
+        receipt_line: 'I skipped {count} purchases',
+        receipt_line_one: 'I skipped one purchase',
+        invest_to_receipt: 'To the receipt you never got',
         twin_skips: 'skips',
         twin_stage_aria: '{count} skips I logged, next to a pile of everything I would have bought, {sum} in this scenario',
         extra_chart: 'Chart',
@@ -1868,7 +1980,7 @@
     // The bar below stays put on every screen it leads to, and marks which of
     // the four the current screen belongs to. Sign-up and pricing hide it.
     const TAB_OF = {
-      'dashboard': 'dashboard', 'twin-screen': 'twin-screen', 'investment-screen': 'twin-screen',
+      'dashboard': 'dashboard', 'receipt-screen': 'dashboard', 'twin-screen': 'twin-screen', 'investment-screen': 'twin-screen',
       'leak-screen': 'leak-screen', 'purchase-form': 'leak-screen',
       'settings-screen': 'settings-screen', 'amounts-screen': 'settings-screen', 'history-screen': 'settings-screen',
       'goal-screen': 'settings-screen', 'activity-log-screen': 'settings-screen', 'settings-terms-screen': 'settings-screen'
@@ -1881,6 +1993,17 @@
       document.querySelectorAll('#tabs button').forEach(b => {
         if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
       });
+      renderTwinTab();
+    }
+
+    // The item just skipped goes to the twin, and can be followed there.
+    function renderTwinTab() {
+      const tab = document.querySelector('#tabs [data-tab=twin-screen]');
+      const skip = toTwin && app.skips.find(s => s.id === toTwin), shown = tab.querySelector('.tab-item');
+      if (shown && (!skip || shown.dataset.id !== String(skip.id))) shown.remove();
+      if (!skip) { tab.removeAttribute('aria-label'); return; }
+      tab.setAttribute('aria-label', t('tab_twin_new', { item: categoryLabel(skip.category) }));
+      if (!tab.querySelector('.tab-item')) tab.insertAdjacentHTML('beforeend', `<img class="tab-item" data-id="${skip.id}" src="${itemArt(skip.category).src}" alt="">`);
     }
 
     // Tabs are side by side, so "back" from any of them is home.
@@ -2201,10 +2324,10 @@
     }
 
     // x is measured from the middle of the stage, y up from its floor.
-    function pileLayout(categories, W, H) {
+    function pileLayout(categories, W, H, clear = 0) {
       const n = categories.length;
       const unit = n === 1 ? Math.min(W * 0.62, H * 0.72)
-        : n <= 3 ? Math.min(W * 0.42, H * 0.52) : Math.min(W * 0.34, H * 0.36);
+        : n <= 3 ? Math.min(W * 0.42, H * 0.52) : Math.min(W * 0.34, (H - clear) * 0.46);
 
       // A flat item, like the car key, disappears behind anything that stands
       // up, so flat items lie along the front edge.
@@ -2214,7 +2337,7 @@
       let rows = 1, room = PILE_ROWS[0];
       while (room < standing) room += PILE_ROWS[rows++];
       const lift = mixed ? unit * 0.2 : 0;
-      const rise = rows > 1 ? Math.min(unit * 0.42, (H - unit * 0.95 - lift - 14) / (rows - 1)) : 0;
+      const rise = rows > 1 ? Math.min(unit * 0.42, (H - clear - unit * 0.95 - lift - 14) / (rows - 1)) : 0;
 
       let stood = 0, laid = 0;
       const spots = categories.map((category, k) => {
@@ -2277,7 +2400,7 @@
       if (!W || !H) return;
       stage.classList.toggle('is-faded', faded);
 
-      const spots = pileLayout(shown.map(s => s.category), W, H);
+      const spots = pileLayout(shown.map(s => s.category), W, H, faded || H < 170 ? 0 : 40);
       const calm = still || reducedMotion() || !pileItems.size && !landed;
       const last = shown.length - 1;
       const pushed = landed && shown.length && shown[last].id === landed ? neighbours(spots, last) : [];
@@ -2421,6 +2544,8 @@
     let priceFresh = false;      // the next digit replaces the price shown
     let lastSkip = null;         // { id, streak, lastActivity }: what undo restores
     let chipTimer = null;
+    let toTwin = null;           // id of the skip the twin has not shown yet
+    let demoGuide = DEMO;        // the demo opens by asking about the coffee
 
     // The pictures and the keys only change with the language.
     function buildPictures() {
@@ -2540,6 +2665,8 @@
       shelfOpen = false;
       trackEvent('skip_added', { category, amount });
 
+      toTwin = skip.id;
+      demoGuide = false;
       openChip();
       updateDashboard(skip.id);
       announce(t('skip_landed', { item: skip.description, price: priceText(amount) }));
@@ -2549,6 +2676,7 @@
       if (!lastSkip) return;
       const skip = app.skips.find(s => s.id === lastSkip.id);
       app.skips = app.skips.filter(s => s.id !== lastSkip.id);
+      if (toTwin === lastSkip.id) toTwin = null;
       // Remembered, so that a sync does not bring it back from the cloud copy.
       app.removedSkips = [...(app.removedSkips || []), lastSkip.id].slice(-300);
       app.streak = lastSkip.streak;
@@ -2592,6 +2720,7 @@
     // price just logged, or, with the pile spread by days, how many there were.
     function renderMid() {
       const skip = lastSkip && !asking && app.skips.find(s => s.id === lastSkip.id);
+      const guided = demoGuide && !shelfOpen && lastPrice('drink', app.skips) !== null;
       const value = document.getElementById('price-value');
       value.hidden = !asking;
       value.textContent = '₪' + price;
@@ -2610,18 +2739,31 @@
       document.getElementById('week-toggle').textContent = shelfOpen ? t('stack_back_to_pile') : t('week_open', { count: countText(count) });
       document.getElementById('home-title').textContent = asking ? t('cost_title')
         : skip ? t('landed_title', { item: categoryLabel(skip.category), price: priceText(skip.amount) })
+        : guided ? t('demo_ask', { price: priceText(lastPrice('drink', app.skips)) })
         : t(shelfOpen ? 'home_title' : 'first_question');
-      document.getElementById('home-say').textContent = asking ? categoryLabel(asking) : skip ? '' : shelfOpen ? countText(count) : t('home_say');
+      document.getElementById('home-say').textContent = asking ? categoryLabel(asking) : skip ? '' : shelfOpen ? countText(count) : t(guided ? 'demo_ask_say' : 'home_say');
+      document.querySelector('#picks [data-category=drink]').classList.toggle('guide', guided);
+      document.getElementById('mini-receipt').hidden = !!asking || shelfOpen || !count;
     }
 
     function countText(count) {
       return count === 0 ? t('stack_count_none') : count === 1 ? t('stack_count_one') : t('stack_count', { count });
     }
 
+    function storyHtml() {
+      const img = c => `<img src="${itemArt(c).src}" alt="">`;
+      return `<div class="s-one"><i>${img('drink')}</i>${t('story_touch')}</div>
+        <div class="s-pile"><i>${img('food')}${img('shopping')}${img('drink')}</i>${t('story_pile')}</div>
+        <div><i class="s-paper"><b>${img('drink')}</b></i>${t('story_receipt')}</div>`;
+    }
+
     function renderHome(landed, still) {
       const first = !(app.skips || []).length && !asking;
       const home = document.getElementById('dashboard');
       home.classList.toggle('is-first', first);
+      const story = document.getElementById('story');
+      story.hidden = !first;
+      if (first) story.innerHTML = storyHtml();
       home.classList.toggle('is-asking', !!asking);
       renderTabs('dashboard');
       document.getElementById('price-cancel').hidden = !asking;
@@ -2654,6 +2796,7 @@
     function renderScene(id, still) {
       sceneStill = !!still;
       if (id === 'twin-screen') renderTwin();
+      if (id === 'receipt-screen') renderReceipt();
       if (id === 'leak-screen') { renderLeakMap(); renderLeaks(); }
       if (id === 'investment-screen') { renderInvestStage(); openInvestment(); }
       sceneStill = false;
@@ -2703,6 +2846,43 @@
     // ---------- The twin: a ring for what I did, a pile for what I would own ----------
     const TWIN_DRAWN = 40;       // beyond this the count goes on and the picture stays readable
 
+    function freshHtml(skip, W, H) {
+      const size = Math.min(H * 0.38, 112), left = W / 2 - size / 2, top = H - 16 - size;
+      return `<img class="art fresh" alt="" src="${itemArt(skip.category).src}" style="width:${size}px;height:${size}px;left:${left}px;top:${top}px;z-index:2">
+        <span class="twin-new" style="left:${left + size * 0.62}px;top:${top - 14}px">+${priceText(skip.amount)}</span>`;
+    }
+
+    // ---------- The receipt: what was not bought, listed like what was ----------
+    // The same skips as the pile at home, so the two always agree.
+    function receiptData() {
+      const { shown, faded } = pileContents(), skips = faded ? shown : weekSkips();
+      const rows = CATEGORIES.map(category => ({ category, items: skips.filter(s => (CATEGORIES.includes(s.category) ? s.category : 'other') === category) }))
+        .filter(r => r.items.length).map(r => ({ category: r.category, count: r.items.length, sum: r.items.reduce((a, s) => a + (Number(s.amount) || 0), 0) }));
+      return { rows, week: !faded, count: skips.length, sum: rows.reduce((a, r) => a + r.sum, 0), date: datesText(faded && skips.length ? new Date(skips[0].date) : new Date(weekStart(new Date())), faded && skips.length ? new Date(skips[skips.length - 1].date) : null) };
+    }
+
+    // The whole week, Sunday to Saturday, or the days the older skips cover.
+    function datesText(from, to) {
+      if (!to) { to = new Date(from); to.setDate(to.getDate() + 6); }
+      const day = d => d.getDate() + '.' + (d.getMonth() + 1), year = d => '.' + d.getFullYear();
+      if (day(from) + year(from) === day(to) + year(to)) return day(to) + year(to);
+      return day(from) + (from.getFullYear() === to.getFullYear() ? '' : year(from)) + '–' + day(to) + year(to);
+    }
+
+    function renderReceipt() {
+      const { rows, week, sum, date } = receiptData();
+      document.getElementById('receipt-say').textContent = t(week ? 'receipt_week' : 'receipt_recent');
+      const paper = document.getElementById('receipt');
+      paper.innerHTML = `<div class="paper-top"><b>SKIPAPP</b><span dir="ltr">${date}</span></div>
+        ${rows.map(r => `<div class="paper-row"><img src="${itemArt(r.category).src}" alt=""><span>${escapeHtml(categoryLabel(r.category))} <small dir="ltr">×${r.count}</small></span><b>${money(r.sum)}</b></div>`).join('')}
+        <div class="paper-sum"><span>${t(week ? 'receipt_total' : 'receipt_total_recent')}</span><b>${money(sum)}</b></div>
+        <div class="paper-stamp">${t('receipt_stamp')}</div>`;
+      if (sceneStill || reducedMotion()) return;
+      paper.animate([{ transform: 'translateY(-100%)' }, { transform: 'none' }], { duration: 1300, easing: 'steps(26, end)', fill: 'backwards' });
+      paper.querySelector('.paper-stamp').animate([{ opacity: 0, transform: 'rotate(-14deg) scale(2.4)' }, { opacity: 0.88, transform: 'rotate(-6deg) scale(0.94)', offset: 0.75 }, { opacity: 0.88, transform: 'rotate(-6deg)' }],
+        { duration: 300, delay: 1450, fill: 'backwards', easing: 'ease-in' });
+    }
+
     function renderTwin() {
       const host = document.getElementById('twin-stage');
       const n = (app.skips || []).length;
@@ -2711,12 +2891,13 @@
       // The words come first: the picture is measured in the room they leave.
       const sum = money((app.skips || []).reduce((total, s) => total + (Number(s.amount) || 0), 0));
       document.getElementById('twin-sum').textContent = sum;
+      const all = app.skips || [], fresh = toTwin && all.length > 1 && all[n - 1].id === toTwin ? all[n - 1] : null;
       const W = host.clientWidth, H = host.clientHeight;
       if (!n || !W) return;
       const drawn = app.skips.slice(-TWIN_DRAWN).map(s => s.category), m = drawn.length;
       host.setAttribute('aria-label', t('twin_stage_aria', { count: n, sum }));
 
-      const half = W / 2, D = Math.min(half - 14, 176), left = half + (half - D) / 2, top = H - 18 - D;
+      const half = W * 0.55, room = W - half, D = Math.min(room - 14, 176), left = half + (room - D) / 2, top = H - 18 - D;
       const gap = m > 1 ? Math.min(5, 120 / m) : 0, step = 360 / m;
       const point = deg => {
         const a = (deg - 90) * Math.PI / 180;
@@ -2724,7 +2905,7 @@
       };
       const notches = drawn.map((_, i) =>
         `<path class="notch" d="M${point(i * step + gap)}A80 80 0 ${step - 2 * gap > 180 ? 1 : 0} 1 ${point((i + 1) * step - gap)}"/>`).join('');
-      host.innerHTML = `<div class="twin-heap" style="position:absolute;left:0;top:0;width:${half - 4}px;height:${H}px">${heapHtml(drawn, half - 4, H, m < 20 ? 78 : 58)}</div>
+      host.innerHTML = `<div class="twin-heap" style="position:absolute;left:0;top:0;width:${half - 4}px;height:${H}px">${heapHtml(fresh ? drawn.slice(0, -1) : drawn, half - 4, fresh ? H - 26 : H, Math.min(H * 0.34, m < 20 ? 98 : 72))}${fresh ? freshHtml(fresh, half - 4, H) : ''}</div>
         <span class="art-shadow" style="left:${left + D * 0.12}px;top:${H - 24}px;width:${D * 0.8}px;height:14px"></span>
         <svg aria-hidden="true" viewBox="0 0 200 200" width="${D}" height="${D}" style="left:${left}px;top:${top}px" fill="none">
           <defs><linearGradient id="ring-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4FFFB"/><stop offset=".35" stop-color="#A5E3CD"/><stop offset=".7" stop-color="#6CC5A6"/><stop offset="1" stop-color="#C9F3E4"/></linearGradient></defs>
@@ -2736,7 +2917,31 @@
         </svg>
         <div class="ring-count" style="left:${left}px;width:${D}px;top:${top + D / 2 - 34}px"><b>${n}</b>${t('twin_skips')}</div>`;
       renderTwinChart();
-      if (sceneStill || reducedMotion()) return;
+      if (sceneStill || reducedMotion()) {
+        if (!sceneStill && toTwin) { toTwin = null; renderTwinTab(); }
+        return;
+      }
+
+      if (fresh) {
+        // It was followed here from the home screen: it lands alone, and the sum rises.
+        const box = host.querySelector('.twin-heap .fresh'), tag = host.querySelector('.twin-new'), out = document.getElementById('twin-sum');
+        const to = all.reduce((total, s) => total + (Number(s.amount) || 0), 0), from = to - (Number(fresh.amount) || 0);
+        toTwin = null;
+        renderTwinTab();
+        box.animate([{ opacity: 0, transform: 'translateY(-190px) scale(1.25)' }, { opacity: 1, offset: 0.3 }, { transform: 'none', offset: 0.8 }, { transform: 'translateY(-8px)', offset: 0.9 }, { transform: 'none' }], { duration: 760, delay: 450, fill: 'backwards', easing: 'ease-in' });
+        tag.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 1060, fill: 'backwards', easing: 'ease-out' });
+        host.querySelector('.notch:last-of-type').animate([{ opacity: 0, strokeWidth: 26 }, { opacity: 1, strokeWidth: 13 }], { duration: 420, delay: 1060, fill: 'backwards' });
+        out.textContent = money(from);
+        const start = performance.now() + 1060;
+        const step = now => {
+          const k = Math.max(0, Math.min(1, (now - start) / 700));
+          if (!host.contains(box)) return;       // drawn again meanwhile, with the full sum
+          out.textContent = money(from + (to - from) * k);
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+        return;
+      }
 
       // Each thing that lands on the twin's side lights one notch on mine.
       const lit = host.querySelectorAll('.notch'), pause = Math.min(110, 1500 / m);
@@ -2979,9 +3184,60 @@
       return { canvas, line };
     }
 
-    async function openShare() {
+    // The receipt as a picture: what and how many, never how much.
+    async function drawReceiptCard() {
+      const { rows, week, count, date } = receiptData();
+      const images = await Promise.all(rows.map(r => loadImage(itemArt(r.category).src)));
+      const canvas = document.createElement('canvas'), S = SHARE_SIZE, he = currentLang === 'he';
+      canvas.width = canvas.height = S;
+      const ctx = canvas.getContext('2d');
+      const bg = ctx.createLinearGradient(0, 0, S * 0.2, S);
+      [[0, '#C3ECDC'], [0.34, '#DFEEF0'], [0.62, '#ECEAF6'], [1, '#FDFCFB']].forEach(c => bg.addColorStop(c[0], c[1]));
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, S, S);
+      const font = 'Assistant, system-ui, -apple-system, "Segoe UI", sans-serif';
+      const step = Math.min(92, 520 / rows.length), W = 640, L = (S - W) / 2, R = L + W, T = 50, B = T + 120 + rows.length * step + 170;
+      ctx.save();
+      ctx.shadowColor = 'rgba(38,48,46,0.28)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+      ctx.fillStyle = '#FFFEFA';
+      ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(R, T); ctx.lineTo(R, B - 14);
+      for (let i = 1; i <= 20; i++) ctx.lineTo(R - W * i / 20, i % 2 ? B : B - 14);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+      const from = he ? R - 40 : L + 40, to = he ? L + 40 : R - 40, dir = he ? -1 : 1;
+      const write = (text, x, y, size, weight, color, align, direction = he ? 'rtl' : 'ltr') => {
+        ctx.font = `${weight} ${size}px ${font}`; ctx.fillStyle = color; ctx.textAlign = align; ctx.direction = direction; ctx.fillText(text, x, y, W - 60);
+      };
+      const near = he ? 'right' : 'left', far = he ? 'left' : 'right';
+      const rule = y => { ctx.strokeStyle = '#B9C4C0'; ctx.lineWidth = 4; ctx.setLineDash([12, 9]); ctx.beginPath(); ctx.moveTo(L + 40, y); ctx.lineTo(R - 40, y); ctx.stroke(); ctx.setLineDash([]); };
+      write('SKIPAPP', from, T + 74, 40, 800, '#26302E', near, 'ltr');
+      write(date, to, T + 74, 30, 500, '#55615D', far, 'ltr');
+      rule(T + 102);
+      rows.forEach((r, i) => {
+        const y = T + 116 + step * (i + 0.5), size = step * 0.86, scale = size / Math.max(images[i].width, images[i].height);
+        const w = images[i].width * scale, h = images[i].height * scale;
+        ctx.drawImage(images[i], from + dir * size / 2 - w / 2, y - h / 2, w, h);
+        write(categoryLabel(r.category), from + dir * (size + 22), y + 13, 40, 650, '#26302E', near);
+        write('×' + r.count, to, y + 13, 40, 750, '#26302E', far, 'ltr');
+      });
+      const foot = T + 120 + rows.length * step;
+      rule(foot + 6);
+      ctx.save();
+      ctx.translate(S / 2, foot + 84); ctx.rotate(-0.09);
+      ctx.font = `800 54px ${font}`; ctx.textAlign = 'center'; ctx.direction = he ? 'rtl' : 'ltr';
+      const half = ctx.measureText(t('receipt_stamp')).width / 2 + 34;
+      ctx.strokeStyle = ctx.fillStyle = '#1F7A5C'; ctx.lineWidth = 7; ctx.strokeRect(-half, -44, half * 2, 88);
+      ctx.fillText(t('receipt_stamp'), 0, 19);
+      ctx.restore();
+      const line = t((week ? 'share_line' : 'receipt_line') + (count === 1 ? '_one' : ''), { count });
+      write(line, S / 2, 988, 52, 700, '#26302E', 'center');
+      write(APP_URL.replace(/^https:\/\/|\/$/g, ''), S / 2, 1042, 28, 400, '#46544F', 'center', 'ltr');
+      return { canvas, line };
+    }
+
+    async function openShare(receipt) {
       try {
-        const { canvas, line } = await drawShareCard();
+        const { canvas, line } = await (receipt ? drawReceiptCard() : drawShareCard());
         shareBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
         if (!shareBlob) throw new Error('no blob');
         const preview = document.getElementById('share-preview');
