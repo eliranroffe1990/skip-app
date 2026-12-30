@@ -181,23 +181,42 @@
     .twin-gap { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--input-border); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
     .twin-gap-label { font-size: 13px; color: var(--text-light); }
     .twin-gap-value { font-size: 22px; font-weight: 800; color: var(--primary-dark); }
-    .stack-section { padding: 6px 20px 4px; text-align: center; }
-    .stack-stage { position: relative; height: 268px; display: flex; align-items: flex-end;
+    .stack-section { padding: 6px 20px 18px; text-align: center; }
+    .stack-stage { position: relative; height: 232px; display: flex; align-items: flex-end;
       justify-content: center; cursor: pointer; border-radius: 26px; outline: none;
       background: radial-gradient(ellipse 70% 55% at 50% 88%, rgba(181,234,215,0.42), transparent 70%); }
     .stack-stage:focus-visible { box-shadow: 0 0 0 3px var(--primary-dark); }
     .stack-pile { position: relative; width: 100%; height: 100%;
       transform: scale(var(--zoom, 1)); transform-origin: 50% 86%;
       transition: transform 420ms cubic-bezier(.22,.8,.3,1), opacity 240ms ease; }
-    .stack-item { position: absolute; width: 92px; height: 92px; left: 50%; bottom: 26px;
-      transform: translateX(calc(-50% + var(--dx))) translateY(calc(var(--lift) * -1)) rotate(var(--rot));
-      transition: opacity 300ms ease, transform 420ms cubic-bezier(.22,.8,.3,1); }
-    @keyframes stack-drop {
-      0%   { opacity: 0; transform: translateX(calc(-50% + var(--dx))) translateY(calc(var(--lift) * -1 - 150px)) rotate(calc(var(--rot) - 25deg)); }
-      70%  { opacity: 1; transform: translateX(calc(-50% + var(--dx))) translateY(calc(var(--lift) * -1 + 9px)) rotate(var(--rot)); }
-      100% { opacity: 1; transform: translateX(calc(-50% + var(--dx))) translateY(calc(var(--lift) * -1)) rotate(var(--rot)); }
+    /* The slot holds a place in the pile. The item moves inside it; the shadow
+       stays put on the surface below, which is what sells the fall. */
+    .stack-slot { position: absolute; left: 50%; bottom: 20px;
+      width: calc(96px * var(--scale, 1)); height: calc(96px * var(--scale, 1));
+      transform: translateX(calc(-50% + var(--dx))) translateY(calc(var(--lift) * -1)); }
+    .stack-item { width: 100%; height: 100%; object-fit: contain;
+      transform: rotate(var(--rot)); user-select: none; -webkit-user-drag: none;
+      filter: drop-shadow(0 2px 3px rgba(38,48,46,0.10)); }
+    .stack-shadow { position: absolute; left: 50%; bottom: 1px; width: 70%; height: 9%;
+      border-radius: 50%; background: rgba(38,48,46,0.22);
+      transform: translateX(-50%); filter: blur(4px); }
+
+    @keyframes stack-fall {
+      0%   { opacity: 0; transform: translateY(-168px) rotate(calc(var(--rot) - 26deg)); }
+      62%  { opacity: 1; transform: translateY(0) rotate(var(--rot)); }
+      74%  { transform: translateY(-13px) rotate(calc(var(--rot) + 2deg)); }
+      100% { opacity: 1; transform: translateY(0) rotate(var(--rot)); }
     }
-    .stack-item.is-dropping { animation: stack-drop 620ms cubic-bezier(.3,1.1,.4,1) both; }
+    /* Wide and faint while the item is in the air, tight and dark the moment it
+       touches down — the shadow is what tells the eye how high the item was. */
+    @keyframes stack-shadow-fall {
+      0%   { opacity: 0.1; transform: translateX(-50%) scale(1.75, 0.7); }
+      62%  { opacity: 1;   transform: translateX(-50%) scale(1); }
+      74%  { opacity: 0.6; transform: translateX(-50%) scale(1.3, 0.85); }
+      100% { opacity: 1;   transform: translateX(-50%) scale(1); }
+    }
+    .stack-slot.is-dropping .stack-item { animation: stack-fall 620ms cubic-bezier(.3,1.05,.4,1) both; }
+    .stack-slot.is-dropping .stack-shadow { animation: stack-shadow-fall 620ms cubic-bezier(.3,1.05,.4,1) both; }
     .stack-stage.is-faded .stack-pile { opacity: 0.3; filter: grayscale(0.7); }
     .stack-empty { display: none; margin: 0 0 54px; font-size: 14px; color: var(--text-light); }
     .stack-stage.is-empty .stack-empty { display: block; }
@@ -209,9 +228,11 @@
     .stack-stage.shelf-open .stack-pile { opacity: 0; pointer-events: none; }
     .stack-stage.shelf-open .stack-shelf { display: flex; }
     .shelf-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .shelf-slot { position: relative; width: 100%; height: 58px; display: flex;
+    .shelf-slot { position: relative; width: 100%; height: 64px; display: flex;
       align-items: flex-end; justify-content: center; }
-    .shelf-item { width: 46px; height: 46px; animation: shelf-in 340ms cubic-bezier(.22,.8,.3,1) both; }
+    .shelf-item { width: 46px; height: 46px; object-fit: contain;
+      animation: shelf-in 340ms cubic-bezier(.22,.8,.3,1) both;
+      filter: drop-shadow(0 2px 2px rgba(38,48,46,0.16)); }
     @keyframes shelf-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
     .shelf-blank { width: 18px; height: 3px; border-radius: 2px; background: var(--input-border); }
     .shelf-badge { position: absolute; top: 0; inset-inline-end: 4px; min-width: 18px; height: 18px;
@@ -224,11 +245,20 @@
     .stack-cta { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
       color: var(--text); border: none; padding: 15px 52px; border-radius: 26px; font-family: inherit;
       font-size: 18px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 20px rgba(143,217,190,0.45); }
-    .stack-hint { margin: 12px 0 0; font-size: 12px; color: var(--text-light); }
-    .stack-hint.is-hidden { visibility: hidden; }
+    /* Without this the pile looks like a picture, not a control: nothing on the
+       v20 screen said it opened. */
+    .stack-toggle { margin: 14px auto 0; display: flex; width: fit-content;
+      align-items: center; gap: 6px;
+      background: none; border: none; padding: 8px 12px; cursor: pointer;
+      font-family: inherit; font-size: 13px; font-weight: 700; color: var(--text-light); }
+    .stack-toggle:focus-visible { outline: 2px solid var(--primary-dark); border-radius: 10px; }
+    .stack-chevron { transition: transform 240ms cubic-bezier(.22,.8,.3,1); }
+    .stack-toggle[aria-expanded="true"] .stack-chevron { transform: rotate(180deg); }
+    .stack-toggle.is-hidden { visibility: hidden; }
 
     @media (prefers-reduced-motion: reduce) {
-      .stack-item, .stack-pile, .shelf-item { transition: none !important; animation: none !important; }
+      .stack-item, .stack-slot, .stack-shadow, .stack-pile, .shelf-item {
+        transition: none !important; animation: none !important; }
     }
 
     .dash-share { margin-top: 16px; background: var(--subtle-bg); border: none; border-radius: 16px; padding: 11px 22px; font-family: inherit; font-size: 14px; font-weight: 700; color: var(--text); cursor: pointer; }
@@ -403,70 +433,6 @@
   </style>
 </head>
 <body>
-  <!-- Objects for the skip stack. One light source, upper left, throughout. -->
-  <svg width="0" height="0" style="position:absolute">
- <defs>
-  <!-- One light source, upper left, for every object: lit face, body, shade. -->
-
-  <symbol id="it-drink" viewBox="0 0 100 100">
-    <ellipse cx="50" cy="86" rx="26" ry="6" fill="#000" opacity="0.10"/>
-    <path d="M30 34 L36 84 Q36 88 40 88 L60 88 Q64 88 64 84 L70 34 Z" fill="#F2E4D0"/>
-    <path d="M50 34 L50 88 L60 88 Q64 88 64 84 L70 34 Z" fill="#DCC7AC"/>
-    <rect x="31" y="48" width="38" height="19" rx="2" fill="#C98F6B"/>
-    <path d="M50 48 h19 l-1.5 19 H50 z" fill="#B0754F"/>
-    <ellipse cx="50" cy="34" rx="20" ry="6.5" fill="#8C6A52"/>
-    <ellipse cx="50" cy="32" rx="20" ry="6.5" fill="#A88068"/>
-    <ellipse cx="50" cy="31" rx="13" ry="4" fill="#8C6A52" opacity="0.5"/>
-  </symbol>
-
-  <symbol id="it-food" viewBox="0 0 100 100">
-    <ellipse cx="50" cy="86" rx="28" ry="6" fill="#000" opacity="0.10"/>
-    <path d="M26 44 L32 84 Q32 88 36 88 L64 88 Q68 88 68 84 L74 44 Z" fill="#E8D5B5"/>
-    <path d="M50 44 L50 88 L64 88 Q68 88 68 84 L74 44 Z" fill="#D2BB97"/>
-    <path d="M24 38 L76 38 L74 48 L26 48 Z" fill="#F0E2C9"/>
-    <path d="M50 38 L76 38 L74 48 L50 48 Z" fill="#DBC8A6"/>
-    <path d="M40 38 Q50 26 60 38 Z" fill="#C98F6B"/>
-    <rect x="44" y="56" width="12" height="3" rx="1.5" fill="#C9B394"/>
-  </symbol>
-
-  <symbol id="it-shopping" viewBox="0 0 100 100">
-    <ellipse cx="50" cy="87" rx="25" ry="5.5" fill="#000" opacity="0.10"/>
-    <path d="M28 40 L32 86 L68 86 L72 40 Z" fill="#E7B8C2"/>
-    <path d="M50 40 L50 86 L68 86 L72 40 Z" fill="#D29AA7"/>
-    <path d="M26 36 L74 36 L72 44 L28 44 Z" fill="#EFC8D0"/>
-    <path d="M50 36 L74 36 L72 44 L50 44 Z" fill="#DCAAB7"/>
-    <path d="M39 36 V28 a11 11 0 0 1 22 0 v8" fill="none" stroke="#C98FA0" stroke-width="3.5" stroke-linecap="round"/>
-  </symbol>
-
-  <symbol id="it-transport" viewBox="0 0 100 100">
-    <ellipse cx="50" cy="84" rx="30" ry="5.5" fill="#000" opacity="0.10"/>
-    <path d="M20 68 Q20 54 30 52 L36 40 Q38 36 42 36 L64 36 Q68 36 70 40 L76 52 Q82 55 82 68 L82 72 Q82 76 78 76 L24 76 Q20 76 20 72 Z" fill="#9FC9C4"/>
-    <path d="M50 36 L64 36 Q68 36 70 40 L76 52 Q82 55 82 68 L82 72 Q82 76 78 76 L50 76 Z" fill="#84B0AB"/>
-    <path d="M40 42 L60 42 L64 52 L36 52 Z" fill="#E4F0EE"/>
-    <circle cx="33" cy="76" r="7.5" fill="#4C5558"/><circle cx="33" cy="76" r="3" fill="#8A9497"/>
-    <circle cx="67" cy="76" r="7.5" fill="#3E4649"/><circle cx="67" cy="76" r="3" fill="#788285"/>
-    <rect x="43" y="26" width="14" height="8" rx="2" fill="#F0D79B"/>
-  </symbol>
-
-  <symbol id="it-fun" viewBox="0 0 100 100">
-    <ellipse cx="50" cy="80" rx="27" ry="5" fill="#000" opacity="0.10"/>
-    <path d="M22 36 h56 v10 a6 6 0 0 0 0 12 v10 H22 V58 a6 6 0 0 0 0-12 Z" fill="#F2D79B"/>
-    <path d="M50 36 h28 v10 a6 6 0 0 0 0 12 v10 H50 Z" fill="#DFBF7C"/>
-    <path d="M58 38 v30" stroke="#C9A463" stroke-width="2" stroke-dasharray="4 4"/>
-    <circle cx="38" cy="52" r="7" fill="#fff" opacity="0.65"/>
-    <path d="M38 47 l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z" fill="#D9A93F"/>
-  </symbol>
-
-  <symbol id="it-other" viewBox="0 0 100 100">
-    <ellipse cx="50" cy="84" rx="27" ry="5.5" fill="#000" opacity="0.10"/>
-    <path d="M24 44 L50 36 L76 44 L76 74 L50 82 L24 74 Z" fill="#D9CDBE"/>
-    <path d="M50 46 L76 44 L76 74 L50 82 Z" fill="#BFB09E"/>
-    <path d="M24 44 L50 36 L76 44 L50 52 Z" fill="#EBE1D4"/>
-    <path d="M50 52 L50 82" stroke="#AFA08E" stroke-width="1.5" opacity="0.6"/>
-    <rect x="44" y="40" width="12" height="26" fill="#E0B98A" opacity="0.85" transform="skewY(-8) translate(0,6)"/>
-  </symbol>
- </defs>
-</svg>
 
   <div class="app">
 
@@ -609,7 +575,14 @@
         </div>
         <p class="stack-count" id="stack-count">0</p>
         <button class="stack-cta" data-i18n="stack_cta" onclick="goTo('skip-form')">דילגתי</button>
-        <p class="stack-hint" id="stack-hint" data-i18n="stack_hint">נגעו בערימה כדי לראות את השבוע</p>
+        <button class="stack-toggle" id="stack-toggle" onclick="toggleShelf()"
+                aria-controls="stack-shelf" aria-expanded="false">
+          <span id="stack-toggle-text">לפי ימים</span>
+          <svg class="stack-chevron" viewBox="0 0 20 20" aria-hidden="true" width="14" height="14">
+            <path d="M5 8 L10 13 L15 8" fill="none" stroke="currentColor"
+                  stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
       </section>
 
       <div class="dash-saved-hero">
@@ -1473,7 +1446,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         stack_count_one: 'דילוג אחד השבוע',
         stack_count_none: 'עוד לא דילגת השבוע',
         stack_cta: 'דילגתי',
-        stack_hint: 'נגעו בערימה כדי לראות את השבוע',
+        stack_by_days: 'לפי ימים',
+        stack_back_to_pile: 'חזרה לערימה',
         stack_empty: 'הערימה שלך מתחילה בדילוג הראשון',
         stack_aria: 'ערימה של {count} פריטים שדילגת עליהם השבוע. לחצו כדי לפרוש אותם לפי ימים.',
         stack_aria_none: 'עוד אין פריטים בערימה השבוע',
@@ -1765,7 +1739,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         stack_count_one: '1 skip this week',
         stack_count_none: 'No skips yet this week',
         stack_cta: 'I skipped it',
-        stack_hint: 'Touch the pile to see the week',
+        stack_by_days: 'By day',
+        stack_back_to_pile: 'Back to the pile',
         stack_empty: 'Your pile starts with the first skip',
         stack_aria: 'A pile of {count} things you skipped this week. Press to lay them out by day.',
         stack_aria_none: 'Nothing in the pile yet this week',
@@ -2354,12 +2329,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // piled up. It counts skips, never money, so it works from the very first
     // one and owes nothing to the open question about what counts as saved.
     // Touching it fans the pile onto a shelf of the week's seven days.
-    const STACK_ITEMS = { drink: 'it-drink', food: 'it-food', shopping: 'it-shopping',
-                          transport: 'it-transport', fun: 'it-fun', other: 'it-other' };
+    // Photographs, all shot in the same room: one soft light from the upper left,
+    // the camera 30 degrees above the horizon. Each carries its real-world size
+    // relative to the others, because a mug that lands as big as a parcel box
+    // breaks the illusion faster than any amount of texture can build it.
+    const STACK_ITEMS = {
+      drink:     { src: 'items/drink.webp',     scale: 0.78 },
+      food:      { src: 'items/food.webp',      scale: 0.88 },
+      shopping:  { src: 'items/shopping.webp',  scale: 1.00 },
+      transport: { src: 'items/transport.webp', scale: 0.62 },
+      fun:       { src: 'items/fun.webp',       scale: 0.92 },
+      other:     { src: 'items/other.webp',     scale: 1.00 }
+    };
     const STACK_MAX = 14;          // beyond this the pile stops reading as a pile
     let shelfOpen = false;
 
-    function itemSymbol(category) {
+    function itemArt(category) {
       return STACK_ITEMS[category] || STACK_ITEMS.other;
     }
 
@@ -2388,26 +2373,45 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         .sort((a, b) => a.time - b.time);
     }
 
-    // A heap, not a tower: wide at the base, narrowing as it rises. Each item
-    // keeps its own place, so the pile never reshuffles between renders.
-    const PILE_PER_LAYER = 3;
+    // Objects dumped on a floor, not bricks in a wall. Stacking photographed
+    // objects on top of each other never convinces: nothing tells the code where
+    // a mug's rim or a folded shirt's top surface actually is, so anything placed
+    // "on" them sinks through. What does convince is depth — a floor running away
+    // from the camera, items overlapping because they are nearer, each one sitting
+    // on the ground where its own shadow can meet it.
+    const PILE_ROWS = 3;
+    const DEPTH_RISE = 64;       // how far back the floor runs, in pixels
+    const DEPTH_SHRINK = 0.2;    // how much the far end of the floor shrinks
 
     function pilePosition(index, total, seed) {
       const jitter = n => {
         const x = Math.sin(seed * 9301 + n * 49297) * 43758.5453;
         return x - Math.floor(x) - 0.5;
       };
-      const layer = Math.floor(index / PILE_PER_LAYER);
-      const inLayer = index % PILE_PER_LAYER;
-      const countHere = Math.min(PILE_PER_LAYER, total - layer * PILE_PER_LAYER);
 
-      const spread = Math.max(16, 58 - layer * 13);
-      const base = countHere === 1 ? 0 : ((inLayer / (countHere - 1)) - 0.5) * 2 * spread;
+      const rows = Math.min(PILE_ROWS, Math.ceil(total / 3));
+      const perRow = Math.ceil(total / rows);
+
+      // Fill the back row first, so the newest skip lands in front of everything
+      // already there — the thing you just did is the thing you see.
+      const row = Math.floor(index / perRow);               // 0 = furthest back
+      const slot = index % perRow;
+      const inRow = Math.min(perRow, total - row * perRow);
+      const depth = rows === 1 ? 0 : (rows - 1 - row) / (rows - 1);
+
+      const spread = inRow === 1 ? 0 : 68 - depth * 6;
+      const across = inRow === 1 ? 0
+        : ((slot / (inRow - 1)) - 0.5) * 2 * spread;
+      // Half a slot of offset on every other row, so the objects behind show
+      // through the gaps instead of hiding directly behind the front ones.
+      const stagger = (row % 2 ? 1 : -1) * spread * 0.13;
 
       return {
-        dx: base + jitter(1) * 14,
-        lift: layer * 42 + jitter(2) * 6,
-        rot: jitter(3) * 30
+        dx: across + stagger + jitter(1) * 11,
+        lift: depth * DEPTH_RISE + jitter(2) * 4,
+        rot: jitter(3) * 22,
+        scale: 1 - DEPTH_SHRINK * depth,
+        z: row * 100 + slot + 1
       };
     }
 
@@ -2427,20 +2431,26 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       // One item fills the frame; a full week sits back. The pile grows
       // downward from a fixed floor either way.
-      const zoom = shown.length <= 1 ? 1.55 : shown.length <= 3 ? 1.2
-                 : shown.length <= 8 ? 1 : 0.84;
+      const zoom = shown.length <= 1 ? 1.5 : shown.length <= 3 ? 1.22
+                 : shown.length <= 8 ? 1.02 : 0.88;
       pile.style.setProperty('--zoom', zoom);
 
       pile.innerHTML = shown.map((skip, i) => {
-        const { dx, lift, rot } = pilePosition(i, shown.length, Number(skip.id) || i);
+        const { dx, lift, rot, scale, z } = pilePosition(i, shown.length, Number(skip.id) || i);
         const fresh = justAdded && i === shown.length - 1 ? ' is-dropping' : '';
         const label = (skip.description || '').trim() || categoryLabel(skip.category);
-        return `<svg class="stack-item${fresh}" viewBox="0 0 100 100" role="img"
-                     aria-label="${label}"
+        const art = itemArt(skip.category);
+        // The shadow is its own element and never inherits the item's transform.
+        // That is the whole trick: while the item is falling the shadow stays on
+        // the thing below it, wide and pale, and only tightens on contact.
+        return `<div class="stack-slot${fresh}"
                      style="--dx:${dx.toFixed(1)}px; --lift:${lift}px; --rot:${rot.toFixed(1)}deg;
-                            z-index:${i + 1}">
-                  <use href="#${itemSymbol(skip.category)}"/>
-                </svg>`;
+                            --scale:${(art.scale * scale).toFixed(3)}; z-index:${z}">
+                  <span class="stack-shadow" aria-hidden="true"></span>
+                  <img class="stack-item" src="${art.src}" alt="${label}"
+                       draggable="false" decoding="async"
+                       ${i < shown.length - 4 ? 'loading="lazy"' : ''}>
+                </div>`;
       }).join('');
 
       document.getElementById('stack-count').textContent =
@@ -2452,8 +2462,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         ? t('stack_aria', { count: current.length })
         : t('stack_aria_none'));
 
-      const hint = document.getElementById('stack-hint');
-      if (hint) hint.classList.toggle('is-hidden', shown.length === 0);
+      const toggle = document.getElementById('stack-toggle');
+      if (toggle) toggle.classList.toggle('is-hidden', shown.length === 0);
 
       if (shelfOpen) renderShelf();
     }
@@ -2477,9 +2487,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       shelf.innerHTML = byDay.map((items, day) => {
         const last = items[items.length - 1];
         const art = last
-          ? `<svg class="shelf-item" viewBox="0 0 100 100" role="img"
-                  aria-label="${(last.description || '').trim() || categoryLabel(last.category)}">
-               <use href="#${itemSymbol(last.category)}"/></svg>`
+          ? `<img class="shelf-item" src="${itemArt(last.category).src}"
+                  alt="${(last.description || '').trim() || categoryLabel(last.category)}"
+                  draggable="false" decoding="async" loading="lazy">`
           : '<span class="shelf-blank" aria-hidden="true"></span>';
         const badge = items.length > 1 ? `<span class="shelf-badge">${items.length}</span>` : '';
         return `<div class="shelf-day${day === todayIndex ? ' is-today' : ''}">
@@ -2496,6 +2506,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (shelfOpen) renderShelf();
       stage.classList.toggle('shelf-open', shelfOpen);
       stage.setAttribute('aria-expanded', String(shelfOpen));
+      const toggle = document.getElementById('stack-toggle');
+      if (toggle) {
+        toggle.setAttribute('aria-expanded', String(shelfOpen));
+        document.getElementById('stack-toggle-text').textContent =
+          t(shelfOpen ? 'stack_back_to_pile' : 'stack_by_days');
+      }
       if (shelfOpen) trackEvent('stack_shelf_opened');
     }
 

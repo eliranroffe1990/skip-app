@@ -1,10 +1,19 @@
-const CACHE_NAME = 'skipapp-v20';
+const CACHE_NAME = 'skipapp-v21';
 // Relative to the worker's own scope, so this keeps working wherever the app
 // is served from rather than only under /skip-app/.
 const urlsToCache = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  // The item photographs. They are the home screen's picture, so a skip logged
+  // on a train has to land on something: cache them up front rather than on
+  // first sight, or the pile comes up empty exactly when the app is offline.
+  './items/drink.webp',
+  './items/food.webp',
+  './items/shopping.webp',
+  './items/transport.webp',
+  './items/fun.webp',
+  './items/other.webp'
 ];
 
 // Install
