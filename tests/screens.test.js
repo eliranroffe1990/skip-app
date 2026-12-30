@@ -206,9 +206,20 @@ const server = http.createServer((req, res) => {
     await shot(page, 'demo-skip' + w); await fits(page, 'demo skip' + at);
     await page.reload(); await page.waitForTimeout(300);
     check('and survives a reload' + at, await page.evaluate(() => DEMO && weekSkips().length) === 9);
-    await page.click('#demo-bar button:has-text("איפוס")'); await page.waitForTimeout(800);
+    check('the demo bar fits in one row' + at, await page.evaluate(() => { const b = document.getElementById('demo-bar'), s = b.firstElementChild; return b.scrollWidth <= b.clientWidth && s.scrollWidth <= s.clientWidth; }));
+    await go(page, 'twin-screen');
+    await page.click('#demo-bar button:has-text("התחלה מחדש")'); await page.waitForTimeout(800);
+    check('starting over returns home' + at, await active(page) === 'dashboard');
     check('reset starts the demo over' + at, await page.evaluate(() => weekSkips().length) === 8 && await page.isVisible('#demo-bar'));
-    await page.click('#demo-bar button:has-text("יציאה")'); await page.waitForTimeout(800);
+    await page.click('#demo-bar button:has-text("יציאה מהדגמה")'); await page.waitForTimeout(300);
+    await shot(page, 'demo-over' + w);
+    check('leaving shows a neutral screen first' + at, await page.evaluate(() => {
+      const over = document.getElementById('demo-over'), box = over.getBoundingClientRect();
+      const covers = [[5, 5], [innerWidth / 2, 60], [innerWidth / 2, innerHeight - 5]].every(([x, y]) => over.contains(document.elementFromPoint(x, y)));
+      return DEMO && covers && box.height >= innerHeight - 1 && over.innerText.replace(/\s+/g, ' ').trim() === 'ההדגמה הסתיימה מעבר לאפליקציה';
+    }));
+    check('and nothing real was touched' + at, await page.evaluate(() => localStorage.skipapp_data) === real);
+    await page.click('#demo-over .cta'); await page.waitForTimeout(800);
     check('leaving returns to the real data' + at, !await page.isVisible('#demo-bar') && await page.evaluate(() => app.skips.length) === 1 && await page.evaluate(() => localStorage.skipapp_data) === real);
     await page.context().close();
 

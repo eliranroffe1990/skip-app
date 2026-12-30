@@ -238,12 +238,15 @@
     .has-tabs .dashboard { padding-bottom: 14px; }
 
     /* The demo says so on every screen, and takes its own room to do it. */
-    .demo-bar { position: absolute; inset: 0 0 auto; z-index: 21; height: 46px; padding: 0 8px 0 0; display: flex; align-items: center; background: var(--ink-green); color: var(--bg); font-size: 15px; }
-    [dir=ltr] .demo-bar { padding: 0 0 0 8px; }
+    .demo-bar { position: absolute; inset: 0 0 auto; z-index: 21; height: 46px; padding: 0 6px 0 0; display: flex; align-items: center; background: var(--ink-green); color: var(--bg); font-size: 14px; }
+    [dir=ltr] .demo-bar { padding: 0 0 0 6px; }
     .demo-bar[hidden], .app:not(.is-demo) .demo-only, .is-demo .guest-only:not(span) { display: none; }
-    .demo-bar span { flex: 1; padding-inline: 8px; font-weight: 700; white-space: nowrap; }
-    .demo-bar button { min-width: 60px; height: 46px; padding: 0 10px; border: none; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .demo-bar span { flex: 1; padding-inline: 6px; font-weight: 700; white-space: nowrap; }
+    .demo-bar button { min-width: 60px; height: 46px; padding: 0 7px; white-space: nowrap; border: none; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .demo-bar button:focus-visible { outline: 3px solid var(--bg); outline-offset: -5px; border-radius: 12px; }
+    /* Leaving the demo lands here, so an audience never sees personal data. */
+    .demo-over { position: absolute; inset: 0; z-index: 3000; display: flex; flex-direction: column; justify-content: center; gap: 32px; padding: 24px; text-align: center; background: var(--bg); color: var(--text); }
+    .demo-over[hidden] { display: none; }
     .is-demo .screen { top: 46px; height: calc(100% - 46px); }
     .is-demo .dashboard .stack-stage { min-height: 100px; }
     .is-demo.has-tabs .screen { height: calc(100% - 112px - env(safe-area-inset-bottom)); }
@@ -467,8 +470,12 @@
   <div class="app">
     <div class="demo-bar" id="demo-bar" role="region" data-i18n-aria="demo_label" aria-label="הדגמה · נתוני דוגמה" hidden>
       <span data-i18n="demo_label">הדגמה · נתוני דוגמה</span>
-      <button onclick="resetDemo()" data-i18n="demo_reset">איפוס</button>
-      <button onclick="leaveDemo()" data-i18n="demo_exit">יציאה</button>
+      <button onclick="resetDemo()" data-i18n="demo_reset">התחלה מחדש</button>
+      <button onclick="leaveDemo()" data-i18n="demo_exit">יציאה מהדגמה</button>
+    </div>
+    <div class="demo-over" id="demo-over" hidden>
+      <h2 class="scene-title" data-i18n="demo_over">ההדגמה הסתיימה</h2>
+      <button class="cta" onclick="openRealApp()" data-i18n="demo_to_app">מעבר לאפליקציה</button>
     </div>
 
     <!-- Welcome Screen -->
@@ -1173,7 +1180,15 @@
 
     function leaveDemo() {
       store.removeItem('skipapp_data');
-      location.href = location.pathname;
+      const over = document.getElementById('demo-over');
+      for (const el of over.parentElement.children) el.inert = el !== over;
+      over.hidden = false;
+      over.querySelector('button').focus();
+    }
+
+    function openRealApp() {
+      store.removeItem('skipapp_data');
+      location.replace(location.pathname);
     }
 
     function load() {
@@ -1238,8 +1253,10 @@
         chip_fix: 'תיקון',
         pad_ok_short: 'אישור',
         demo_label: 'הדגמה · נתוני דוגמה',
-        demo_reset: 'איפוס',
-        demo_exit: 'יציאה',
+        demo_reset: 'התחלה מחדש',
+        demo_exit: 'יציאה מהדגמה',
+        demo_over: 'ההדגמה הסתיימה',
+        demo_to_app: 'מעבר לאפליקציה',
         demo_say: 'זו הדגמה. שום דבר ממנה לא נשמר בחשבון.',
         twin_say: 'התאום קנה את כל מה שדילגת עליו.',
         twin_me_say: 'דילגתי',
@@ -1496,8 +1513,10 @@
         chip_fix: 'Edit',
         pad_ok_short: 'OK',
         demo_label: 'Demo · example data',
-        demo_reset: 'Reset',
-        demo_exit: 'Exit',
+        demo_reset: 'Start over',
+        demo_exit: 'Exit demo',
+        demo_over: 'The demo is over',
+        demo_to_app: 'Go to the app',
         demo_say: 'This is a demo. Nothing in it is saved to an account.',
         twin_say: 'Your twin bought everything you skipped.',
         twin_me_say: 'skipped',
