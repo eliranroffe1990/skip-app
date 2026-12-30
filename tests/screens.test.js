@@ -82,6 +82,48 @@ const server = http.createServer((req, res) => {
     const at = ` ${w}`;
     // ---- Home: first run, price once, repeat, correct, undo
     let page = await open(w, h);
+    // ---- Someone new: a short practice on the real screens, kept apart from their data
+    const press = text => page.click(`.screen.active button:has-text("${text}"):visible`);
+    const kept = () => page.evaluate(() => JSON.parse(localStorage.skipapp_data || '{}'));
+    check('a newcomer is welcomed' + at, await active(page) === 'welcome-screen' && !await page.isVisible('#tabs') && !await page.isVisible('#tour-bar'));
+    await reads(page, 'welcome' + at, 'ברוכים הבאים ל־SKIPAPP', 'ניסיון קצר', 'ישר לאפליקציה');
+    await shot(page, 'welcome' + w); await fits(page, 'welcome' + at);
+    const whole = async name => { await fits(page, name + at); check(name + ' fits without scrolling' + at, await page.evaluate(() => { const s = document.querySelector('.screen.active'); return s.scrollHeight <= s.clientHeight + 1; }));
+      check(name + ' can be left' + at, await page.isVisible('#tour-bar button') && await page.evaluate(() => document.querySelector('.screen.active').getBoundingClientRect().top >= document.getElementById('tour-bar').getBoundingClientRect().bottom - 1)); };
+    check('welcome fits without scrolling' + at, await page.evaluate(() => { const s = document.getElementById('welcome-screen'); return s.scrollHeight <= s.clientHeight + 1; }));
+    await press('ניסיון קצר'); await page.waitForTimeout(1400);
+    await reads(page, 'practice touch' + at, 'ויתרת על קפה?', 'נוגעים בכוס ומזינים כמה היה עולה.');
+    await shot(page, 'tour-touch' + w); await whole('practice touch');
+    check('only the cup can be touched' + at, await page.locator('#picks .pick:enabled').count() === 1 && await page.isEnabled('.pick.guide[data-category=drink]') && await page.locator('#tabs button:enabled').count() === 1);
+    await page.click('.pick[data-category=drink]'); await shot(page, 'tour-price' + w); await whole('practice price');
+    await page.click('#price-pad button:has-text("1")'); await page.click('#price-pad button:has-text("6")'); await page.click('#price-ok');
+    await page.waitForTimeout(6000);
+    check('practice waits for the twin' + at, await page.isVisible('#tour-tip') && await page.isVisible('#skip-chip') && !await page.isVisible('#picks') && await page.isVisible('#tabs .guide[data-tab=twin-screen]'));
+    await reads(page, 'practice twin tip' + at, 'נרשם דילוג · שתייה · ₪16', 'כאן רואים מה היה קורה אילו קנית');
+    check('the tip points at the twin' + at, await page.evaluate(() => { const tip = document.getElementById('tour-tip').getBoundingClientRect(), tab = document.querySelector('#tabs .guide').getBoundingClientRect(); return tab.top - tip.bottom >= 0 && tab.top - tip.bottom < 40 && Math.abs(tip.right - tip.width * 0.375 - (tab.left + tab.right) / 2) < 16; }));
+    await shot(page, 'tour-twin-tip' + w); await whole('practice twin tip');
+    await page.click('#skip-chip button:last-child');
+    check('undo in practice asks again' + at, await page.isVisible('.pick.guide') && !await page.isVisible('#tour-tip'));
+    await page.click('.pick[data-category=drink]'); await page.click('#price-pad button:has-text("9")'); await page.click('#price-ok');
+    await page.click('#tabs [data-tab=twin-screen]'); await page.waitForTimeout(1200);
+    check('the twin bought the practice cup' + at, await active(page) === 'twin-screen' && (await page.innerText('#twin-sum')).includes('9') && await page.innerText('.ring-count') === '1\nדילוג' && !await page.isVisible('.tab-item'), await page.innerText('.ring-count'));
+    await shot(page, 'tour-twin' + w); await whole('practice twin');
+    await press('לקבלה השבועית'); await page.waitForTimeout(2000);
+    check('practice ends at the receipt' + at, await active(page) === 'receipt-screen' && !await page.isVisible('#receipt-share'));
+    await shot(page, 'tour-receipt' + w); await whole('practice receipt');
+    check('nothing of the practice is stored' + at, !(await kept()).skips);
+    await press('מתחילים עם הנתונים שלי'); await page.waitForTimeout(300);
+    check('then the real, empty app' + at, await active(page) === 'dashboard' && await page.evaluate(() => app.skips.length === 0 && !toTwin && !tour) && !await page.isVisible('#tour-bar') && await page.locator('#picks .pick:enabled').count() === 6 && await page.locator('#tabs button:enabled').count() === 4 && !await page.isVisible('#tour-tip') && !(await kept()).skips.length);
+    await page.reload(); await page.waitForTimeout(300);
+    check('the welcome is shown once' + at, await active(page) === 'dashboard');
+    // Left halfway, by the button or by going back; and straight to the app.
+    await page.evaluate(() => { localStorage.clear(); }); await page.reload();
+    await press('ניסיון קצר'); await page.click('#tour-bar button');
+    check('practice can be left at once' + at, await active(page) === 'dashboard' && !await page.isVisible('#tour-bar'));
+    await go(page, 'settings-screen'); await press('ניסיון קצר'); await page.goBack(); await page.waitForTimeout(150);
+    check('practice again from the account, and back leaves it' + at, await active(page) === 'dashboard' && !await page.isVisible('#tour-bar') && await page.evaluate(() => !tour));
+    await page.evaluate(() => { localStorage.clear(); }); await page.reload();
+    await press('ישר לאפליקציה');
     check('opens on home' + at, await active(page) === 'dashboard');
     const noScroll = () => page.evaluate(() => { const s = document.getElementById('dashboard'); return s.scrollHeight <= s.clientHeight + 1; });
     check('first home fits without scrolling' + at, await noScroll());
@@ -190,7 +232,25 @@ const server = http.createServer((req, res) => {
     // An old invite link just opens the app.
     page = await open(w, h);
     await page.goto(url + '?join=ABC123&c=x&by=y');
-    check('old invite opens home' + at, await active(page) === 'dashboard' && !page.url().includes('join'));
+    check('old invite just opens the app' + at, await active(page) === 'welcome-screen' && !page.url().includes('join'));
+    await page.context().close();
+
+    // ---- Practice on top of real data, with a server answering in the middle of it
+    page = await open(w, h, { user, termsAccepted: true, skips, purchases, streak: 3, lastActivity: null });
+    check('someone with data is not welcomed' + at, await active(page) === 'dashboard');
+    const stored = await page.evaluate(() => localStorage.skipapp_data);
+    await page.evaluate(() => {
+      window.sent = []; window.events = [];
+      const doc = { get: () => new Promise(r => { window.answer = () => r({ exists: true, data: () => ({ skips: [{ id: 7, category: 'food', amount: 50, date: new Date().toISOString() }] }) }); }), set: async v => { sent.push(v); } };
+      db = { collection: () => ({ doc: () => doc }) }; currentUser = { uid: 'me' }; isFirebaseReady = () => true; analytics = { logEvent: name => events.push(name) };
+      window.firebase = { firestore: { FieldValue: { serverTimestamp: () => null } } };
+      pullFromCloud(); scheduleCloudSync(); goTo('settings-screen'); startTour(); events.length = 0; answer();
+    });
+    check('the real pile is not in the practice' + at, await page.locator('.pile-item').count() === 0);
+    await page.click('.pick[data-category=drink]'); await page.click('#price-pad button:has-text("5")'); await page.click('#price-ok'); await page.waitForTimeout(1500);
+    check('practice sends, stores and counts nothing' + at, await page.evaluate(() => sent.length === 0 && events.length === 0 && app.skips.length === 1) && await page.evaluate(() => localStorage.skipapp_data) === stored);
+    await page.click('#tour-bar button'); await page.evaluate(() => answer()); await page.waitForTimeout(1500);
+    check('the real data returns, and the missed sync runs' + at, await page.evaluate(() => app.skips.length === 13 && app.skips.some(s => s.id === 7) && !app.skips.some(s => s.amount === 5) && app.purchases.length === 38 && sent.length > 0 && sent.every(v => v.skips.length === 13 && v.purchases.length === 38)));
     await page.context().close();
 
     // ---- The demo: full from the first moment, and apart from the real data
@@ -228,7 +288,7 @@ const server = http.createServer((req, res) => {
     check('and the cup raises it' + at, await page.textContent('#twin-sum') === '₪588' && (await page.innerText('.twin-new')).includes('16') && await page.locator('#tabs .tab-item').count() === 0);
     check('the cup is inside the picture' + at, await drawnInside(page, 'twin-stage'));
     await shot(page, 'demo-twin-new' + w); await fits(page, 'twin with the new cup' + at);
-    await page.click('#twin-screen > .cta'); await page.waitForTimeout(300); await page.click('#invest-receipt'); await page.waitForTimeout(2000);
+    await page.click('#twin-screen > .cta.not-tour'); await page.waitForTimeout(300); await page.click('#invest-receipt'); await page.waitForTimeout(2000);
     check('investing leads to the receipt' + at, await active(page) === 'receipt-screen');
     await reads(page, 'receipt' + at, 'הקבלה שלא קיבלת', 'סה״כ שלא הוצאת השבוע', 'לא נקנה', 'שיתוף');
     check('the receipt adds up to this week alone' + at, await page.evaluate(() => { const n = x => Number(x.textContent.replace(/[^0-9]/g, '')), rows = [...document.querySelectorAll('.paper-row b')].reduce((a, b) => a + n(b), 0); return rows === n(document.querySelector('.paper-sum b')) && rows === weekSkips().reduce((a, s) => a + s.amount, 0); }));
@@ -292,7 +352,7 @@ const server = http.createServer((req, res) => {
     await reads(page, 'twin' + at, 'התאום שלי', 'התאום קנה את כל מה שדילגת עליו.', 'מה היה קורה אילו השקעת את הסכום?');
     check('the twin picture stays in its room' + at, await drawnInside(page, 'twin-stage'));
     await shot(page, 'twin' + w); await fits(page, 'twin' + at);
-    await page.click('#twin-screen > .cta');
+    await page.click('#twin-screen > .cta.not-tour');
     check('twin opens investing' + at, await active(page) === 'investment-screen');
 
     check('still under the twin' + at, await page.getAttribute('#tabs [data-tab=twin-screen]', 'aria-current') === 'page');
@@ -336,7 +396,7 @@ const server = http.createServer((req, res) => {
 
     // ---- Account
     await page.click('#tabs [data-tab=settings-screen]'); await page.waitForTimeout(400); await shot(page, 'account' + w); await fits(page, 'account' + at);
-    check('nothing was lost from the account' + at, await page.locator('.settings-row-btn:visible').count() === 4);
+    check('nothing was lost from the account' + at, await page.locator('.settings-row-btn:visible').count() === 5);
     check('purchases are added only from money' + at, await page.evaluate(() => [...document.querySelectorAll('[onclick*="purchase-form"]')].every(b => b.closest('#leak-screen')) && !!document.querySelector('#leak-screen [onclick*="purchase-form"]')));
     check('delete is offered' + at, await page.isVisible('.account-del button'));
     await reads(page, 'account' + at, 'כאן מנהלים את הפרופיל ואת גיבוי הנתונים.', 'עריכת פרופיל', 'test@example.com');
@@ -351,6 +411,13 @@ const server = http.createServer((req, res) => {
       await go(page, id); if (id === 'receipt-screen') { await page.waitForTimeout(1300); check('the dates read in order in English' + at, await page.evaluate(oneLine)); } await fits(page, id + ' en dark' + at); if (w === 390) await shot(page, 'en-' + id);
       check('no raw keys ' + id + at, !/\b[a-z]+_[a-z_]+\b/.test(await page.evaluate(() => document.querySelector('.screen.active').innerText)));
     }
+    await go(page, 'welcome-screen'); await fits(page, 'welcome en dark' + at); if (w === 390) await shot(page, 'en-welcome');
+    await page.click('#welcome-screen .cta'); await fits(page, 'practice en dark' + at); if (w === 390) await shot(page, 'en-tour-touch');
+    await page.click('.pick.guide'); await page.click('#price-pad button:has-text("9")'); await page.click('#price-ok'); await page.waitForTimeout(700);
+    await fits(page, 'practice tip en dark' + at); if (w === 390) await shot(page, 'en-tour-twin-tip');
+    check('the tip points at the twin in English' + at, await page.evaluate(() => { const tip = document.getElementById('tour-tip').getBoundingClientRect(), tab = document.querySelector('#tabs .guide').getBoundingClientRect(); return tab.top >= tip.bottom && Math.abs(tip.right - tip.width * 0.375 - (tab.left + tab.right) / 2) < 16; }));
+    await page.click('#tabs .guide'); await page.click('#twin-screen .tour-only'); await page.waitForTimeout(300); await fits(page, 'practice receipt en dark' + at); if (w === 390) await shot(page, 'en-tour-receipt');
+    await page.click('#receipt-screen .tour-only');
     await go(page, 'purchase-form'); await page.click('#buy-picks [data-category=drink]'); await fits(page, 'price en dark' + at); if (w === 390) await shot(page, 'en-buy-price');
     check('last price is offered' + at, await page.textContent('#buy-value') === '₪16');
     await page.context().close();
