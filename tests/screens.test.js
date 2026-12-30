@@ -219,7 +219,20 @@ const server = http.createServer((req, res) => {
       return DEMO && covers && box.height >= innerHeight - 1 && over.innerText.replace(/\s+/g, ' ').trim() === 'ההדגמה הסתיימה מעבר לאפליקציה';
     }));
     check('and nothing real was touched' + at, await page.evaluate(() => localStorage.skipapp_data) === real);
+    // However the audience's screen is moved on, only the button opens the real data.
+    const covered = () => page.evaluate(() => { const over = document.getElementById('demo-over'); return !over.hidden && getComputedStyle(document.documentElement).visibility === 'visible' && [[5, 5], [innerWidth / 2, innerHeight / 2], [innerWidth / 2, innerHeight - 5]].every(([x, y]) => over.contains(document.elementFromPoint(x, y))); });
+    await page.reload(); await page.waitForTimeout(500);
+    check('a reload stays on the neutral screen' + at, await covered());
+    for (let i = 1; i <= 4; i++) { await page.goBack({ timeout: 1500 }).catch(() => {}); await page.waitForTimeout(400); if (page.url() === 'about:blank') break; check('back ' + i + ' shows nothing personal' + at, await covered()); }
+    await page.goto(url); await page.waitForTimeout(500);
+    check('the plain address is covered after a demo' + at, await covered() && await page.evaluate(() => !DEMO));
+    await page.goto(url + '?demo'); await page.waitForTimeout(500);
+    check('the link starts a new demo' + at, !await covered() && await page.evaluate(() => weekSkips().length) === 8);
+    await page.goto(url); await page.waitForTimeout(500);
+    check('leaving mid-demo is covered too' + at, await covered());
+    check('and the real data is still untouched' + at, await page.evaluate(() => localStorage.skipapp_data) === real);
     await page.click('#demo-over .cta'); await page.waitForTimeout(800);
+    check('the real app stays open after a reload' + at, await page.reload().then(() => page.waitForTimeout(500)).then(covered) === false);
     check('leaving returns to the real data' + at, !await page.isVisible('#demo-bar') && await page.evaluate(() => app.skips.length) === 1 && await page.evaluate(() => localStorage.skipapp_data) === real);
     await page.context().close();
 

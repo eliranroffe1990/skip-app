@@ -1180,6 +1180,40 @@
 
     function leaveDemo() {
       store.removeItem('skipapp_data');
+      markDemo('over');
+      coverWithDemoOver();
+    }
+
+    // This tab remembers that a demo was shown in it. Until the button on the
+    // neutral screen is pressed, the real app stays covered here, however it is
+    // reached: the back button, a reload or the plain address.
+    function markDemo(state) {
+      try { state ? sessionStorage.setItem('skipapp_demo', state) : sessionStorage.removeItem('skipapp_demo'); } catch (e) {}
+    }
+
+    function demoMark() {
+      try { return sessionStorage.getItem('skipapp_demo'); } catch (e) { return null; }
+    }
+
+    function guardAfterDemo() {
+      if (!DEMO) { if (demoMark()) coverWithDemoOver(); return; }
+      // Opening the link starts a new demo. A reload or a step back does not.
+      const nav = performance.getEntriesByType('navigation')[0];
+      if (demoMark() === 'over' && nav && nav.type !== 'navigate') coverWithDemoOver();
+      else markDemo('on');
+    }
+
+    // The browser may bring the page back exactly as it was left, so it is put
+    // away hidden and shown again only once it is known to be covered or safe.
+    if (!DEMO) {
+      window.addEventListener('pagehide', () => { document.documentElement.style.visibility = 'hidden'; });
+      window.addEventListener('pageshow', () => {
+        if (demoMark()) coverWithDemoOver();
+        document.documentElement.style.visibility = '';
+      });
+    }
+
+    function coverWithDemoOver() {
       const over = document.getElementById('demo-over');
       for (const el of over.parentElement.children) el.inert = el !== over;
       over.hidden = false;
@@ -1187,7 +1221,8 @@
     }
 
     function openRealApp() {
-      store.removeItem('skipapp_data');
+      if (DEMO) store.removeItem('skipapp_data');
+      markDemo(null);
       location.replace(location.pathname);
     }
 
@@ -3991,6 +4026,7 @@
       try {
         history.pushState(null, '');
         window.addEventListener('popstate', () => {
+          if (!document.getElementById('demo-over').hidden) { history.pushState(null, ''); return; }
           const sheet = document.getElementById('share-sheet');
           if (sheet.open || asking || buying || shelfOpen && document.getElementById('dashboard').classList.contains('active')) {
             history.pushState(null, '');
@@ -4046,6 +4082,7 @@
     }
 
     window.onload = function() {
+      guardAfterDemo();
       initBackButtonHandling();
       document.querySelector('.app').classList.toggle('is-demo', DEMO);
       document.getElementById('demo-bar').hidden = !DEMO;
