@@ -274,7 +274,8 @@ const server = http.createServer((req, res) => {
 
     // ---- Account
     await page.click('#tabs [data-tab=settings-screen]'); await page.waitForTimeout(400); await shot(page, 'account' + w); await fits(page, 'account' + at);
-    check('nothing was lost from the account' + at, await page.locator('.settings-row-btn:visible').count() === 5);
+    check('nothing was lost from the account' + at, await page.locator('.settings-row-btn:visible').count() === 4);
+    check('purchases are added only from money' + at, await page.evaluate(() => [...document.querySelectorAll('[onclick*="purchase-form"]')].every(b => b.closest('#leak-screen')) && !!document.querySelector('#leak-screen [onclick*="purchase-form"]')));
     check('delete is offered' + at, await page.isVisible('.account-del button'));
     await reads(page, 'account' + at, 'כאן מנהלים את הפרופיל ואת גיבוי הנתונים.', 'עריכת פרופיל', 'test@example.com');
     await page.click('#settings-screen .extra summary'); await page.waitForTimeout(200);

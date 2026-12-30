@@ -384,7 +384,6 @@
     .action-btn:hover { transform: translateX(-5px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
     .action-icon { width: 50px; height: 50px; border-radius: 15px; display: flex; justify-content: center; align-items: center; font-size: 24px; }
     .action-icon.skip { background: linear-gradient(135deg, #B5EAD7 0%, #8FD9BE 100%); }
-    .action-icon.purchase { background: linear-gradient(135deg, #FFDAC1 0%, #FFB88C 100%); }
     .action-text { text-align: right; flex: 1; }
     .action-title { font-size: 17px; font-weight: 700; color: var(--text); }
     .action-desc { font-size: 13px; color: var(--text-light); margin-top: 3px; }
@@ -647,13 +646,6 @@
       </div>
 
       <div class="dash-actions">
-        <button class="action-btn" onclick="goTo('purchase-form')">
-          <div class="action-icon purchase">🛒</div>
-          <div class="action-text">
-            <div class="action-title" data-i18n="action_add_purchase_title">הוסף קנייה</div>
-            <div class="action-desc" data-i18n="action_add_purchase_desc">תעד קנייה שביצעת</div>
-          </div>
-        </button>
         <button class="action-btn" onclick="goTo('goal-screen')">
           <div class="action-icon" style="background: linear-gradient(135deg, #FFB7B2 0%, #FF9B9B 100%);">🎯</div>
           <div class="action-text">
@@ -901,10 +893,6 @@
         </button>
         <button class="settings-row-btn" onclick="goTo('history-screen')">
           <span data-i18n="history_title">היסטוריה</span>
-          <span class="arrow">‹</span>
-        </button>
-        <button class="settings-row-btn" onclick="goTo('purchase-form')">
-          <span data-i18n="action_add_purchase_title">הוסף קנייה</span>
           <span class="arrow">‹</span>
         </button>
         <button class="settings-row-btn" onclick="goTo('goal-screen')">
@@ -1348,8 +1336,6 @@
         register_here: 'הירשם/י כאן',
         greeting: 'שלום,',
         stat_saved: 'נחסך',
-        action_add_purchase_title: 'הוסף קנייה',
-        action_add_purchase_desc: 'תעד קנייה שביצעת',
         action_goal_title: 'יעד החיסכון שלי',
         action_goal_desc: 'הגדר/י למה את/ה חוסכ/ת',
         action_history_title: 'היסטוריה',
@@ -1608,8 +1594,6 @@
         register_here: 'Sign up here',
         greeting: 'Hello,',
         stat_saved: 'Saved',
-        action_add_purchase_title: 'Add a purchase',
-        action_add_purchase_desc: 'Log a purchase you made',
         action_goal_title: 'My savings goal',
         action_goal_desc: "Set what you're saving for",
         action_history_title: 'History',
