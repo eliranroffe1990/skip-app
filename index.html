@@ -188,12 +188,9 @@
     .dashboard { overflow-x: hidden; }
     .amounts-screen .dash-saved-hero { margin-top: 4px; }
 
-    .home-gear, .home-share { position: absolute; top: 14px; z-index: 6; }
-    .home-gear { left: 16px; }
-    .home-share { right: 16px; }
-    .home-title { position: absolute; inset: 15% 24px auto; text-align: center; }
+    .home-gear { position: absolute; top: 14px; left: 16px; z-index: 6; }
     .dashboard { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
-    .stack-stage { flex: 1; min-height: 150px; margin: 44px -8px 0; position: relative; }
+    .stack-stage { flex: 1; min-height: 150px; margin: 0 -8px; position: relative; }
     .stack-open { position: absolute; inset: 0; width: 100%; border: none; background: none; border-radius: 26px; cursor: pointer; z-index: 2; }
     .is-first .stack-open, .is-asking .stack-open, .is-faded .stack-open { display: none; }
     .stack-pile { position: absolute; inset: 0; pointer-events: none; transition: opacity 240ms ease; }
@@ -213,14 +210,39 @@
     .skip-chip { display: flex; gap: 10px; }
     .skip-chip button { height: 56px; min-width: 56px; border: none; border-radius: 28px; background: var(--card-bg); color: var(--text); cursor: pointer;
       box-shadow: 0 6px 16px rgba(38,48,46,0.14); display: grid; place-items: center; font-family: inherit; font-size: 24px; font-weight: 750; }
-    #chip-price { padding: 0 26px; direction: ltr; }
-    .stack-count { font-size: 22px; font-weight: 750; color: var(--text); }
+    .skip-chip button { grid-auto-flow: column; gap: 8px; padding: 0 20px; }
+    .skip-chip span { font-size: 17px; font-weight: 650; }
+    .week-bar { display: flex; gap: 8px; }
+    .week-bar button { min-height: 46px; padding: 0 18px; border: none; border-radius: 23px; background: var(--glass); color: var(--text); cursor: pointer;
+      display: flex; align-items: center; gap: 8px; font-family: inherit; font-size: 17px; font-weight: 700; }
+
+    /* What this screen is, in one line, and what to do on it, in another. */
+    .scene-title { flex: none; text-align: center; font-size: 26px; font-weight: 800; line-height: 1.2; color: var(--text); margin-top: 6px; }
+    .scene-title, .scene-say, .cta, .empty p { unicode-bidi: plaintext; }
+    .scene-say { flex: none; text-align: center; font-size: 17px; line-height: 1.35; color: var(--text-light); margin: 4px 8px 10px; }
+    .scene-back + .scene-title { margin-top: -44px; min-height: 40px; padding: 0 40px; }
+    .scene .cta { flex: none; }
+    .empty { display: none; }
+    .is-empty > :not(.scene-title, .empty) { display: none; }
+    .is-empty > .empty { display: block; margin: auto 12px; text-align: center; font-size: 19px; line-height: 1.5; color: var(--text); }
+    .empty .cta { margin-top: 22px; }
+
+    .tabs { position: absolute; inset: auto 0 0; z-index: 20; height: calc(66px + env(safe-area-inset-bottom)); padding: 0 6px env(safe-area-inset-bottom);
+      display: grid; grid-template-columns: repeat(4, 1fr); background: var(--card-bg); box-shadow: 0 -4px 18px rgba(38,48,46,0.09); }
+    .tabs button { min-width: 0; border: none; background: none; cursor: pointer; color: var(--text-light); font-family: inherit; font-size: 14px; font-weight: 650;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+    .tabs button[aria-current] { color: var(--ink-green); font-weight: 800; }
+    .tabs button[aria-current] svg { stroke-width: 2.6; }
+    .tabs button:focus-visible { outline: 3px solid var(--ink-green); outline-offset: -4px; border-radius: 14px; }
+    .has-tabs .screen { height: calc(100% - 66px - env(safe-area-inset-bottom)); }
+    .has-tabs .dashboard { padding-bottom: 14px; }
 
     /* Touching a picture is the skip. */
     .picks { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; height: clamp(176px, 27dvh, 226px); grid-auto-rows: minmax(0, 1fr); }
+    .is-first .stack-stage { min-height: 20px; }
     .is-first .picks { height: clamp(240px, 42dvh, 350px); }
-    .pick { min-width: 0; min-height: 0; border: none; border-radius: 28px; background: var(--glass); cursor: pointer; padding: 8px; display: grid; place-items: center;
-      box-shadow: 0 6px 16px rgba(38,48,46,0.08); touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 200ms cubic-bezier(.16,1,.3,1); }
+    .pick { min-width: 0; min-height: 0; border: none; border-radius: 28px; background: var(--glass); cursor: pointer; padding: 8px 6px 6px; display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: center; gap: 2px;
+      font-family: inherit; font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--text); box-shadow: 0 6px 16px rgba(38,48,46,0.08); touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 200ms cubic-bezier(.16,1,.3,1); }
     .pick:active { transform: scale(0.94); }
     .pick img { width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(4px 5px 4px rgba(43,58,68,0.27)); pointer-events: none; }
 
@@ -245,22 +267,12 @@
     .shelf-name { font-size: 16px; color: var(--text-light); }
     .shelf-day.is-today .shelf-name { color: var(--text); font-weight: 800; }
 
-    .pic-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 8px; margin-top: 10px; }
-    .pic-grid button { min-height: 0; min-width: 0; border: none; border-radius: 22px; background: none; cursor: pointer; display: flex;
-      flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding: 0 0 6px;
-      font-family: inherit; font-size: 18px; font-weight: 650; color: var(--text); }
-    .pic-grid img, .pic-grid svg { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
-    .pic-grid img { filter: drop-shadow(8px 9px 7px rgba(43,58,68,0.24)); transition: transform 250ms cubic-bezier(.16,1,.3,1); }
-    .pic-grid button:active img { transform: scale(0.95); }
-    #more-grid button { justify-content: center; }
-    #more-grid svg { flex: 0 1 auto; max-height: 190px; }
-    .pic-grid .wide { grid-column: 1 / -1; }
     .big-num { direction: ltr; text-align: center; font-size: 64px; font-weight: 750; line-height: 1.1; color: var(--text); font-family: inherit; }
     .scene-sub { text-align: center; font-size: 18px; color: var(--text-light); min-height: 26px; margin: 2px 0 14px; flex: none; }
     .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; direction: ltr; flex: none; outline: none; }
     .pad button { height: clamp(46px, 7dvh, 56px); border: none; border-radius: 16px; background: var(--glass); color: var(--text); cursor: pointer; touch-action: manipulation;
       font-family: inherit; font-size: 24px; font-weight: 650; display: grid; place-items: center; }
-    .pad .pad-ok { background: var(--primary-dark); }
+    .pad .pad-ok { font-size: 20px; font-weight: 750; color: #1C2B25; background: var(--primary-dark); }
     .pad .pad-ok:disabled { background: var(--disabled-bg); opacity: 0.6; cursor: default; }
     .share-hint { text-align: center; font-size: 14px; color: var(--text-light); margin-bottom: 10px; flex: none; }
 
@@ -276,7 +288,7 @@
     .viz { flex: 1 0 250px; position: relative; margin: 0 -8px; }
     #twin-stage { max-height: 360px; margin-block: auto; }
     .viz svg { position: absolute; overflow: visible; }
-    .two { display: grid; grid-template-columns: 1fr 1fr; text-align: center; font-size: 16px; line-height: 1.4; color: var(--text-light); margin: 10px 0; flex: none; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; text-align: center; font-size: 16px; line-height: 1.4; color: var(--text-light); margin: 10px 0; flex: none; direction: rtl; }
     .two b { display: block; font-size: 18px; font-weight: 750; color: var(--text); }
     .text-link { min-height: 44px; margin: 0 auto 6px; padding: 0 14px; flex: none; border: none; background: none; cursor: pointer;
       color: var(--text); font-family: inherit; font-size: 17px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
@@ -299,8 +311,6 @@
     .leak-open .big-num, .leak-open .scene-sub { position: absolute; left: 0; right: 0; margin: 0; }
     .leak-open .big-num { bottom: 30px; }
     .leak-open .scene-sub { bottom: 0; font-weight: 500; }
-    .leak-add { display: block; }
-    .scene-action { position: absolute; top: 14px; inset-inline-end: 16px; z-index: 2; }
     #twin-stage { cursor: pointer; }
     #twin-sum { font-size: 26px; }
     .invest-plot { flex: 1 0 250px; position: relative; margin: 0 -8px 8px; }
@@ -309,21 +319,15 @@
     .invest-ends button { pointer-events: auto; position: absolute; right: 0; width: 52px; height: 44px; margin-top: -22px; border: none; border-radius: 22px;
       background: var(--glass); color: var(--text); font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
     .invest-ends button[aria-pressed="true"] { background: var(--ink-green); color: var(--card-bg); }
-    .account-symbol { position: absolute; border: none; background: none; padding: 0; border-radius: 50%; cursor: pointer; color: #1D5C48; display: grid; place-items: center; }
     .cta svg { display: block; margin: auto; }
-    .tray[hidden] { display: none; }
     .scene h1 { overflow-wrap: anywhere; }
     .toast, .scene-sub, .text-link, .share-hint, .big-num, .two span, .two b { unicode-bidi: plaintext; }
     .extra :is(.invest-rate, .invest-table-toggle) { min-height: 44px; min-width: 44px; }
     .invest-stage { flex-basis: 215px; touch-action: pan-y; cursor: ew-resize; border-radius: 16px; direction: ltr; }
     .invest-stage text { font-size: 15px; font-weight: 600; fill: var(--text-light); }
     .big-num small { font-size: 32px; font-weight: 650; }
-    .tray { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; flex: none; }
-    .tray button { flex: 0 1 80px; min-width: 44px; height: 64px; border: none; border-radius: 20px; background: var(--glass); cursor: pointer; display: grid; place-items: center; padding: 6px; }
-    .tray button[aria-pressed="true"] { background: var(--card-bg); box-shadow: inset 0 0 0 3px var(--ink-green); }
-    .tray img { width: 100%; height: 48px; object-fit: contain; }
-    .tray svg { color: var(--ink-green); }
-    .account-stage { flex-basis: 170px; }
+    .seat { position: absolute; border: none; background: none; padding: 0; border-radius: 22px; font-family: inherit; color: #26302E;
+      font-size: 16px; font-weight: 700; line-height: 20px; text-align: center; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
     .account-who { text-align: center; font-size: 16px; color: var(--text-light); margin-bottom: 14px; flex: none; }
     .account-who b { display: block; font-size: 18px; color: var(--text); }
     .account-out { width: 100%; min-height: 56px; flex: none; margin-top: 12px; border: none; border-radius: 28px; background: var(--card-bg); color: var(--text); font-family: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
@@ -333,7 +337,7 @@
     .entry-back { align-self: flex-start; flex: none; margin-bottom: 8px; }
 
     @media (prefers-reduced-motion: reduce) {
-      .stack-pile, .shelf-item, .pick, .pic-grid img {
+      .stack-pile, .shelf-item, .pick {
         transition: none !important; animation: none !important; }
     }
 
@@ -360,7 +364,6 @@
     /* Form Screen */
     .form-screen { padding: 20px; }
     .form-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
-    .btn-create-circle { margin-top: 0; }
     .nav-btns { display: flex; gap: 8px; flex-shrink: 0; }
     .home-btn { font-size: 18px; }
     .back-btn { width: 44px; height: 44px; background: var(--card-bg); border: none; border-radius: 14px; font-size: 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; }
@@ -406,6 +409,7 @@
     .invest-search-text { font-size: 15px; color: var(--text); line-height: 1.6; margin-bottom: 22px; }
     .invest-search-link { padding: 14px 28px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: var(--text); border: none; border-radius: 16px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
 
+    .empty-state { text-align: center; padding: 30px 15px; color: var(--text-light); background: var(--card-bg); border-radius: 20px; line-height: 1.7; }
 
     /* Settings Screen */
     .settings-section { margin-bottom: 24px; }
@@ -419,8 +423,7 @@
     .theme-btn { flex: 1; padding: 12px; border: 2px solid var(--input-border); border-radius: 14px; background: var(--card-bg); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.2s; }
     .theme-btn.active { border-color: var(--primary-dark); background: rgba(181, 234, 215, 0.2); }
     .brightness-slider { width: 100%; accent-color: var(--primary-dark); }
-    .member-stats { font-size: 12px; color: var(--text-light); margin-top: 3px; }
-    .member-goal { font-size: 12px; color: var(--lavender-dark); margin-top: 4px; font-weight: 600; }
+    .section-subtitle { font-size: 16px; font-weight: 700; color: var(--text); margin: 18px 0 12px; }
 
     /* Toast */
     .toast { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); background: var(--text); color: white; padding: 14px 28px; border-radius: 30px; font-size: 15px; font-weight: 600; z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; max-width: 85%; text-align: center; }
@@ -541,18 +544,13 @@
 
     <!-- Dashboard -->
     <div class="screen scene dashboard active" id="dashboard">
-      <button class="ic-btn home-gear" id="home-gear" onclick="openMore()" data-i18n-aria="more_title" aria-label="עוד">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M18.95 10.14L21.65 10.30L21.65 13.70L18.95 13.86L18.24 15.60L20.03 17.62L17.62 20.03L15.60 18.24L13.86 18.95L13.70 21.65L10.30 21.65L10.14 18.95L8.40 18.24L6.38 20.03L3.97 17.62L5.76 15.60L5.05 13.86L2.35 13.70L2.35 10.30L5.05 10.14L5.76 8.40L3.97 6.38L6.38 3.97L8.40 5.76L10.14 5.05L10.30 2.35L13.70 2.35L13.86 5.05L15.60 5.76L17.62 3.97L20.03 6.38L18.24 8.40Z"/></svg>
-      </button>
-      <button class="ic-btn home-share" id="home-share" hidden onclick="openShare()" data-i18n-aria="share_week" aria-label="שיתוף השבוע">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v8h14v-8"/></svg>
-      </button>
       <button class="ic-btn home-gear" id="price-cancel" hidden onclick="cancelPrice()" data-i18n-aria="price_cancel" aria-label="ביטול"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <h1 class="home-title" id="home-title" data-i18n="first_question">על מה דילגת היום?</h1>
+      <h1 class="scene-title" id="home-title">על מה דילגת היום?</h1>
+      <p class="scene-say" id="home-say"></p>
       <div class="vh" id="home-live" aria-live="polite"></div>
 
       <div class="stack-stage" id="stack-stage">
-        <button class="stack-open" id="stack-toggle" onclick="toggleShelf()" aria-controls="stack-shelf" aria-expanded="false"></button>
+        <button class="stack-open" onclick="toggleShelf()" tabindex="-1" aria-hidden="true"></button>
         <div class="stack-pile" id="stack-pile" aria-hidden="true"></div>
         <div class="stack-shelf" id="stack-shelf"></div>
         <img class="ask-art" id="ask-art" alt="" hidden>
@@ -562,21 +560,16 @@
         <div class="big-num" id="price-value" role="status" hidden></div>
         <div class="skip-chip" id="skip-chip" hidden>
           <button id="chip-price" onclick="editSkip()"></button>
-          <button onclick="undoSkip()" data-i18n-aria="chip_undo" aria-label="ביטול הדילוג"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11h-3"/></svg></button>
+          <button onclick="undoSkip()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11h-3"/></svg><span data-i18n="price_cancel">ביטול</span></button>
         </div>
-        <div class="stack-count" id="stack-count" hidden></div>
+        <div class="week-bar" id="week-bar" hidden>
+          <button id="week-toggle" onclick="toggleShelf()" aria-controls="stack-shelf" aria-expanded="false"></button>
+          <button id="home-share" hidden onclick="openShare()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5L12 3l4.500 4.500M5 12v8h14v-8"/></svg><span data-i18n="share_send">שיתוף</span></button>
+        </div>
       </div>
 
       <div class="picks" id="picks" role="group" data-i18n-aria="first_question" aria-label="על מה דילגת היום?"></div>
       <div class="pad" id="price-pad" role="group" tabindex="-1" data-i18n-aria="cost_title" aria-label="כמה זה עלה?" hidden></div>
-    </div>
-
-    <!-- Behind the gear: large pictures, one label each. -->
-    <div class="screen scene" id="more-screen">
-      <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <button class="ic-btn scene-action" onclick="goTo('settings-screen')" data-i18n-aria="more_account" aria-label="חשבון"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1-4 4-6 8-6s7 2 8 6"/></svg></button>
-      <h1 class="vh" data-i18n="more_title">עוד</h1>
-      <div class="pic-grid" id="more-grid"></div>
     </div>
 
     <dialog class="share-sheet" id="share-sheet" data-i18n-aria="share_week" aria-label="שיתוף השבוע">
@@ -652,14 +645,15 @@
     </div>
 
     <div class="screen scene" id="twin-screen">
-      <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <h1 class="vh" data-i18n="twin_heading">אני והתאום</h1>
-      <button class="ic-btn scene-action" onclick="goTo('investment-screen')" data-i18n-aria="twin_to_invest" aria-label="ואילו השקעתי את זה?"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20c8-1 14-6 17-15M14.5 5H20v5.5"/></svg></button>
+      <h1 class="scene-title" data-i18n="twin_heading">התאום שקנה הכול</h1>
+      <p class="scene-say" data-i18n="twin_say">הוא קנה את כל מה שדילגת עליו</p>
+      <div class="empty"><p data-i18n="twin_empty">אחרי הדילוג הראשון רואים כאן כמה התאום שלך הוציא, ואת/ה לא</p><button class="cta" onclick="openTab('dashboard')" data-i18n="empty_go">לדילוג הראשון</button></div>
       <div class="viz" id="twin-stage" role="img" onclick="goTo('investment-screen')"></div>
       <div class="two">
-        <div><b data-i18n="twin_me">אני</b></div>
-        <div><b id="twin-sum"></b><span data-i18n="scenario">תרחיש</span></div>
+        <div><b data-i18n="twin_me">אני</b><span data-i18n="twin_me_say">דילגתי</span></div>
+        <div><b id="twin-sum"></b><span data-i18n="twin_sum_say">התאום הוציא · תרחיש</span></div>
       </div>
+      <button class="cta" onclick="goTo('investment-screen')" data-i18n="twin_to_invest">ואם הכסף היה מושקע?</button>
       <details class="extra" id="twin-extra">
         <summary data-i18n="extra_chart">גרף</summary>
         <div class="twin-card" id="twin-card">
@@ -674,13 +668,15 @@
     </div>
 
     <div class="screen scene" id="leak-screen">
-      <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <h1 class="vh" id="leak-heading"></h1>
+      <h1 class="scene-title" id="leak-heading"></h1>
+      <p class="scene-say" id="leak-say"></p>
+      <div class="empty"><p data-i18n="leak_empty">כאן רואים על מה הולך הכסף, אחרי הדילוג או הקנייה הראשונים</p><button class="cta" onclick="openTab('dashboard')" data-i18n="empty_go">לדילוג הראשון</button></div>
       <div class="seg" id="leak-mode" role="group" data-i18n-aria="more_leaks" aria-label="לאן הכסף הולך" hidden>
         <button onclick="setLeakMode('spent')" data-mode="spent" data-i18n="leak_legend_spent">הוצאת</button>
         <button onclick="setLeakMode('skipped')" data-mode="skipped" data-i18n="leak_legend_skipped">דילגת</button>
       </div>
       <div class="viz" id="leak-stage" role="group" data-i18n-aria="leak_stage_aria" aria-label="קטגוריות, גודל התמונה לפי הסכום"></div>
+      <button class="cta" id="leak-add" onclick="goTo('purchase-form')" data-i18n="leak_add">קניתי משהו</button>
       <details class="extra" id="leak-extra">
         <summary data-i18n="extra_details">פירוט</summary>
         <div class="leak-card" id="leak-card">
@@ -691,7 +687,6 @@
         <div id="leak-rows"></div>
         <p class="leak-insight" id="leak-insight"></p>
         </div>
-        <button class="text-link leak-add" onclick="goTo('purchase-form')" data-i18n="action_add_purchase_title">הוסף קנייה</button>
       </details>
     </div>
 
@@ -729,7 +724,8 @@
     <!-- Investment Screen -->
     <div class="screen scene" id="investment-screen">
       <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <h1 class="vh" data-i18n="invest_heading">אילו השקעתי</h1>
+      <h1 class="scene-title" data-i18n="invest_heading">אם הכסף היה מושקע</h1>
+      <p class="scene-say" data-i18n="invest_say">גוררים על הגרף לבחירת שנה, ונוגעים באחוז לבחירת תשואה שנתית</p>
       <div class="invest-plot">
       <div class="viz invest-stage" id="invest-stage" role="slider" tabindex="0" data-i18n-aria="invest_slider" aria-label="מספר השנים" aria-valuemin="0" aria-valuemax="20"></div>
       <div class="invest-ends" id="invest-assume" role="group" data-i18n-aria="invest_rate_label" aria-label="תשואה שנתית"></div>
@@ -821,19 +817,14 @@
 
     <!-- Settings Screen -->
     <div class="screen scene settings-screen" id="settings-screen">
-      <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <h1 class="vh" data-i18n="account_heading">החשבון</h1>
-      <div class="viz account-stage" id="account-stage"></div>
-      <div class="account-who member-only"><b id="account-email" dir="auto"></b></div>
+      <h1 class="scene-title" data-i18n="account_heading">החשבון שלי</h1>
+      <p class="scene-say member-only"><bdi id="account-email"></bdi></p>
+      <p class="scene-say guest-only" data-i18n="guest_say">הדילוגים שמורים רק בטלפון הזה</p>
       <div class="settings-section guest-only">
         <button class="cta" data-i18n="guest_signup" onclick="goTo('terms-screen')">שמירת הערימה בחשבון</button>
         <a href="#" class="welcome-login-link" style="display:block;text-align:center;" data-i18n="welcome_login_link" onclick="goTo('login-screen');return false;">יש לי כבר חשבון</a>
       </div>
 
-      <div class="tray" id="symbol-tray" hidden role="group" data-i18n-aria="account_symbol" aria-label="הסמל שלי"></div>
-
-      <details class="extra">
-        <summary data-i18n="extra_settings">פרטים ותצוגה</summary>
       <div class="settings-section">
         <button class="settings-row-btn" onclick="goTo('amounts-screen')">
           <span data-i18n="amounts_title">הסכומים</span>
@@ -856,6 +847,9 @@
           <span class="arrow">‹</span>
         </button>
       </div>
+
+      <details class="extra">
+        <summary data-i18n="extra_settings">פרטים ותצוגה</summary>
       <div class="settings-section member-only">
         <div class="settings-section-title" data-i18n="section_profile">👤 פרופיל</div>
         <div class="form-group">
@@ -944,6 +938,13 @@
       </div>
     </div>
 
+    <nav class="tabs" id="tabs" data-i18n-aria="tabs_aria" aria-label="מסכים">
+      <button data-tab="dashboard" onclick="openTab('dashboard')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.500l5 5L20 6.500"/></svg><span data-i18n="tab_skip">דילוג</span></button>
+      <button data-tab="twin-screen" onclick="openTab('twin-screen')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3.500"/><circle cx="16.500" cy="8" r="3.500"/><path d="M2 20c.5-4 2.500-6 6-6 2 0 3.400.6 4.300 1.800C13.300 14.600 14.700 14 16.500 14c3.500 0 5.200 2 5.500 6"/></svg><span data-i18n="tab_twin">התאום</span></button>
+      <button data-tab="leak-screen" onclick="openTab('leak-screen')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15a1.500 1.500 0 0 1 1.500 1.500v10A1.500 1.500 0 0 1 19 20H5.500A2.500 2.500 0 0 1 3 17.500V6.500A2.500 2.500 0 0 1 5.500 4H17v3M16.500 13.500h.01"/></svg><span data-i18n="tab_money">הכסף</span></button>
+      <button data-tab="settings-screen" onclick="openTab('settings-screen')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.500c1-4 4-6 8-6s7 2 8 6"/></svg><span data-i18n="tab_account">חשבון</span></button>
+    </nav>
+
     <!-- Brightness overlay -->
     <div class="brightness-overlay" id="brightness-overlay"></div>
 
@@ -978,7 +979,7 @@
         db = firebase.firestore();
         console.log("✅ Firebase initialized (Auth + Firestore + Analytics)");
       } else {
-        console.warn("⚠️ Firebase not configured - social circle features disabled, running in local demo mode");
+        console.warn("⚠️ Firebase not configured - running in local demo mode");
       }
     } catch (e) {
       console.error("Firebase init error:", e);
@@ -1169,8 +1170,29 @@
 
     const translations = {
       he: {
-        twin_heading: 'אני והתאום',
-        twin_to_invest: 'ואילו השקעתי את זה?',
+        tabs_aria: 'מסכים',
+        tab_skip: 'דילוג',
+        tab_twin: 'התאום',
+        tab_money: 'הכסף',
+        tab_account: 'חשבון',
+        home_say: 'נוגעים במה שלא קנית',
+        week_open: 'השבוע שלי · {count}',
+        chip_fix: 'תיקון',
+        pad_ok_short: 'אישור',
+        twin_say: 'הוא קנה את כל מה שדילגת עליו',
+        twin_me_say: 'דילגתי',
+        twin_sum_say: 'התאום הוציא · תרחיש',
+        twin_empty: 'אחרי הדילוג הראשון רואים כאן כמה היה עולה לקנות הכול',
+        leak_say_spent: 'תמונה גדולה = יותר כסף. נוגעים לפרטים',
+        leak_say_skipped: 'תמונה גדולה = יותר כסף שלא הוצאת',
+        leak_say_open: 'נוגעים שוב כדי לחזור',
+        leak_add: 'קניתי משהו',
+        leak_empty: 'אחרי הדילוג הראשון רואים כאן על מה הולך הכסף',
+        empty_go: 'לדילוג הראשון',
+        invest_say: 'גוררים לבחירת שנה, ונוגעים באחוז כדי לשנות תשואה שנתית',
+        guest_say: 'הדילוגים שמורים רק בטלפון הזה',
+        twin_heading: 'התאום שקנה הכול',
+        twin_to_invest: 'ואם הכסף היה מושקע?',
         twin_skips: 'דילוגים',
         twin_stage_aria: '{count} דילוגים שתיעדתי, מול ערימה של כל מה שהייתי קונה, {sum} בתרחיש',
         extra_chart: 'גרף',
@@ -1179,7 +1201,7 @@
         extra_settings: 'פרטים ותצוגה',
         leak_heading_skipped: 'על מה דילגתי',
         leak_stage_aria: 'קטגוריות, גודל התמונה לפי הסכום',
-        invest_heading: 'אילו השקעתי',
+        invest_heading: 'אם הכסף היה מושקע',
         invest_slider: 'מספר השנים',
         invest_note: 'להמחשה בלבד, לא ייעוץ השקעות',
         invest_today: 'היום',
@@ -1189,28 +1211,19 @@
         about_prefix: 'כ־',
         scenario: 'תרחיש',
         twin_me: 'אני',
-        account_heading: 'החשבון',
-        account_symbol: 'הסמל שלי',
-        symbol_sun: 'שמש',
-        symbol_star: 'כוכב',
-        symbol_heart: 'לב',
-        symbol_drop: 'טיפה',
+        account_heading: 'החשבון שלי',
         first_question: 'על מה דילגת היום?',
-        home_title: 'השבוע שלך',
+        home_title: 'השבוע שלי',
         cost_title: 'כמה זה עלה?',
         pick_aria: 'דילגתי: {item}',
         price_cancel: 'ביטול',
         pad_ok: 'אישור המחיר',
         chip_edit: '{price}, לתיקון המחיר',
-        chip_undo: 'ביטול הדילוג',
         skip_landed: 'נוסף לערימה: {item}, {price}',
         skip_undone: 'הדילוג בוטל',
         pad_delete: 'מחיקת ספרה',
-        more_title: 'עוד',
-        more_twin: 'התאום',
         more_leaks: 'לאן הכסף הולך',
-        more_account: 'חשבון',
-        guest_signup: 'שמירת הערימה בחשבון',
+        guest_signup: 'פתיחת חשבון וגיבוי',
         share_week: 'שיתוף השבוע',
         share_only_this: 'רק התמונה הזו נשלחת',
         share_send: 'שיתוף',
@@ -1323,7 +1336,6 @@
         toast_share_downloaded: 'התמונה הורדה — אפשר לשתף אותה מאיפה שתרצו',
         toast_share_error: 'לא הצלחנו ליצור את התמונה',
         stack_count: '{count} דילוגים',
-        stack_open: '{count}, השבוע לפי ימים',
         stack_count_one: 'דילוג אחד',
         stack_count_none: 'עוד לא דילגת השבוע',
         amounts_title: 'הסכומים',
@@ -1405,8 +1417,29 @@
         goal_progress_template: '₪{saved} מתוך ₪{target} ({pct}%)',
       },
       en: {
-        twin_heading: 'Me and my twin',
-        twin_to_invest: 'And if I had invested it?',
+        tabs_aria: 'Screens',
+        tab_skip: 'Skip',
+        tab_twin: 'Twin',
+        tab_money: 'Money',
+        tab_account: 'Account',
+        home_say: 'Touch what you did not buy',
+        week_open: 'My week · {count}',
+        chip_fix: 'Edit',
+        pad_ok_short: 'OK',
+        twin_say: 'Your twin bought everything you skipped',
+        twin_me_say: 'skipped',
+        twin_sum_say: 'the twin spent · scenario',
+        twin_empty: 'After your first skip, this shows what buying it all would have cost',
+        leak_say_spent: 'Bigger picture, more money. Touch one to open it',
+        leak_say_skipped: 'Bigger picture, more money not spent',
+        leak_say_open: 'Touch again to go back',
+        leak_add: 'I bought something',
+        leak_empty: 'After your first skip, this shows where the money goes',
+        empty_go: 'Log the first skip',
+        invest_say: 'Drag to pick a year, touch a percentage for the yearly return',
+        guest_say: 'Your skips are saved on this phone only',
+        twin_heading: 'The twin who bought it all',
+        twin_to_invest: 'What if it were invested?',
         twin_skips: 'skips',
         twin_stage_aria: '{count} skips I logged, next to a pile of everything I would have bought, {sum} in this scenario',
         extra_chart: 'Chart',
@@ -1415,7 +1448,7 @@
         extra_settings: 'Details and display',
         leak_heading_skipped: 'What I skipped',
         leak_stage_aria: 'Categories, picture size by amount',
-        invest_heading: 'If I had invested it',
+        invest_heading: 'If it were invested',
         invest_slider: 'Number of years',
         invest_note: 'An illustration only, not investment advice',
         invest_today: 'Today',
@@ -1425,28 +1458,19 @@
         about_prefix: '~',
         scenario: 'scenario',
         twin_me: 'Me',
-        account_heading: 'Account',
-        account_symbol: 'My symbol',
-        symbol_sun: 'Sun',
-        symbol_star: 'Star',
-        symbol_heart: 'Heart',
-        symbol_drop: 'Drop',
+        account_heading: 'My account',
         first_question: 'What did you skip today?',
-        home_title: 'Your week',
+        home_title: 'My week',
         cost_title: 'What did it cost?',
         pick_aria: 'I skipped: {item}',
         price_cancel: 'Cancel',
         pad_ok: 'Confirm price',
         chip_edit: '{price}, correct the price',
-        chip_undo: 'Undo this skip',
         skip_landed: 'Added to the pile: {item}, {price}',
         skip_undone: 'Skip undone',
         pad_delete: 'Delete digit',
-        more_title: 'More',
-        more_twin: 'The twin',
         more_leaks: 'Where money goes',
-        more_account: 'Account',
-        guest_signup: 'Save my pile to an account',
+        guest_signup: 'Create an account and back up',
         share_week: 'Share this week',
         share_only_this: 'Only this picture is sent',
         share_send: 'Share',
@@ -1559,7 +1583,6 @@
         toast_share_downloaded: 'Image saved — share it from wherever you like',
         toast_share_error: 'We could not create the image',
         stack_count: '{count} skips',
-        stack_open: '{count}, this week by day',
         stack_count_one: '1 skip',
         stack_count_none: 'No skips yet this week',
         amounts_title: 'Amounts',
@@ -1720,6 +1743,31 @@
       goTo('dashboard', true);
     }
 
+    // The bar below stays put on every screen it leads to, and marks which of
+    // the four the current screen belongs to. Sign-up and pricing hide it.
+    const TAB_OF = {
+      'dashboard': 'dashboard', 'twin-screen': 'twin-screen', 'investment-screen': 'twin-screen',
+      'leak-screen': 'leak-screen', 'purchase-form': 'leak-screen',
+      'settings-screen': 'settings-screen', 'amounts-screen': 'settings-screen', 'history-screen': 'settings-screen',
+      'goal-screen': 'settings-screen', 'activity-log-screen': 'settings-screen', 'settings-terms-screen': 'settings-screen'
+    };
+
+    function renderTabs(screenId) {
+      const tab = asking ? '' : TAB_OF[screenId];
+      document.querySelector('.app').classList.toggle('has-tabs', !!tab);
+      document.getElementById('tabs').hidden = !tab;
+      document.querySelectorAll('#tabs button').forEach(b => {
+        if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      });
+    }
+
+    // Tabs are side by side, so "back" from any of them is home.
+    function openTab(screenId) {
+      shelfOpen = false;
+      navHistory = screenId === 'dashboard' ? [] : ['dashboard'];
+      goTo(screenId, true);
+    }
+
     function goTo(screenId, isBack) {
       const current = document.querySelector('.screen.active');
 
@@ -1732,11 +1780,11 @@
       stopAsking();
       closeChip();
       leakOpen = '';
-      symbolsOpen = false;
 
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       const target = document.getElementById(screenId);
       target.classList.add('active');
+      renderTabs(screenId);
       target.scrollTop = 0;
 
       // Track screen view
@@ -2220,12 +2268,10 @@
     }
 
     function renderShelfState(count) {
-      const button = document.getElementById('stack-toggle');
       if (shelfOpen) renderShelf();
       document.getElementById('stack-stage').classList.toggle('shelf-open', shelfOpen);
       document.getElementById('stack-shelf').setAttribute('aria-hidden', String(!shelfOpen));
-      button.setAttribute('aria-expanded', String(shelfOpen));
-      button.setAttribute('aria-label', shelfOpen ? t('stack_back_to_pile') : t('stack_open', { count: countText(count) }));
+      document.getElementById('week-toggle').setAttribute('aria-expanded', String(shelfOpen));
       document.getElementById('home-share').hidden = !shelfOpen;
     }
 
@@ -2260,11 +2306,11 @@
     // The pictures and the keys only change with the language.
     function buildPictures() {
       document.getElementById('picks').innerHTML = CATEGORIES.map(c =>
-        `<button class="pick" data-category="${c}" onclick="pickItem('${c}')" aria-label="${escapeHtml(t('pick_aria', { item: categoryLabel(c) }))}"><img src="${STACK_ITEMS[c].src}" alt="" draggable="false"></button>`).join('');
+        `<button class="pick" data-category="${c}" onclick="pickItem('${c}')" aria-label="${escapeHtml(t('pick_aria', { item: categoryLabel(c) }))}"><img src="${STACK_ITEMS[c].src}" alt="" draggable="false"><span>${escapeHtml(categoryLabel(c))}</span></button>`).join('');
       const icon = (path, width) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
       document.getElementById('price-pad').innerHTML = ['1','2','3','4','5','6','7','8','9','del','0','ok'].map(k =>
         k === 'del' ? `<button onclick="pressPad('del')" aria-label="${t('pad_delete')}">${icon('M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5', 2)}</button>`
-        : k === 'ok' ? `<button class="pad-ok" id="price-ok" onclick="confirmPrice()" aria-label="${t('pad_ok')}">${icon('M5 12.500l5 5L19.500 7', 3)}</button>`
+        : k === 'ok' ? `<button class="pad-ok" id="price-ok" onclick="confirmPrice()" aria-label="${t('pad_ok')}">${t('pad_ok_short')}</button>`
         : `<button onclick="pressPad('${k}')">${k}</button>`).join('');
     }
 
@@ -2416,12 +2462,14 @@
       document.getElementById('skip-chip').hidden = !skip;
       if (skip) {
         const button = document.getElementById('chip-price');
-        button.textContent = priceText(skip.amount);
+        button.innerHTML = `<bdi>${priceText(skip.amount)}</bdi><span>${t('chip_fix')}</span>`;
         button.setAttribute('aria-label', t('chip_edit', { price: priceText(skip.amount) }));
       }
-      const count = document.getElementById('stack-count');
-      count.hidden = !!skip || !!asking || !shelfOpen;
-      count.textContent = countText(weekSkips().length);
+      const count = weekSkips().length;
+      document.getElementById('week-bar').hidden = !!skip || !!asking || !count;
+      document.getElementById('week-toggle').textContent = shelfOpen ? t('stack_back_to_pile') : t('week_open', { count: countText(count) });
+      document.getElementById('home-title').textContent = t(asking ? 'cost_title' : shelfOpen ? 'home_title' : 'first_question');
+      document.getElementById('home-say').textContent = asking ? categoryLabel(asking) : shelfOpen ? countText(count) : t('home_say');
     }
 
     function countText(count) {
@@ -2433,10 +2481,7 @@
       const home = document.getElementById('dashboard');
       home.classList.toggle('is-first', first);
       home.classList.toggle('is-asking', !!asking);
-      const title = document.getElementById('home-title');
-      title.textContent = asking ? t('cost_title') : t(first ? 'first_question' : 'home_title');
-      title.className = first ? 'home-title' : 'vh';
-      document.getElementById('home-gear').hidden = !!asking;
+      renderTabs('dashboard');
       document.getElementById('price-cancel').hidden = !asking;
       document.getElementById('picks').hidden = !!asking;
       document.getElementById('price-pad').hidden = !asking;
@@ -2447,35 +2492,7 @@
       renderStack(landed, still);
     }
 
-    // ========== BEHIND THE GEAR ==========
-    // A picture and a word each. A view without enough data yet is not listed.
-    const picture = (category, x, y, size) =>
-      `<image href="${STACK_ITEMS[category].src}" x="${x}" y="${y}" width="${size}" height="${size}"/>`;
-    const MORE_ART = {
-      twin: () => picture('food', 0, 28, 46) + picture('shopping', 32, 40, 50) + picture('drink', 14, 58, 42)
-        + '<circle cx="122" cy="66" r="25" fill="none" stroke="#8FD9BF" stroke-width="15"/><circle cx="122" cy="66" r="25" fill="none" stroke="#226B54" stroke-width="5" stroke-dasharray="16 3.630"/>',
-      leaks: () => picture('drink', 6, 14, 86) + picture('food', 92, 48, 54) + picture('shopping', 100, 6, 38)
-    };
-
-    // Before anything is logged there is no picture to list, so the gear opens
-    // the account directly rather than an empty screen.
-    function openMore() {
-      goTo((app.skips || []).length || (app.purchases || []).length ? 'more-screen' : 'settings-screen');
-    }
-
-    function renderMore() {
-      const skips = (app.skips || []).length;
-      const records = skips + (app.purchases || []).length;
-      const tiles = [
-        ['twin', 'twin-screen', skips > 0],
-        [(app.purchases || []).length ? 'leaks' : 'skipped', 'leak-screen', records > 0]
-      ].filter(tile => tile[2]);
-      document.getElementById('more-grid').innerHTML = tiles.map(([key, screen]) =>
-        `<button class="wide" onclick="goTo('${screen}')">
-           <svg viewBox="0 0 160 110" aria-hidden="true">${MORE_ART[key === 'skipped' ? 'leaks' : key]()}</svg>${t(key === 'skipped' ? 'leak_heading_skipped' : 'more_' + key)}</button>`).join('');
-    }
-
-    // ========== THE SCREENS BEHIND THE GEAR ==========
+    // ========== THE OTHER SCREENS ==========
     // Each picture is laid out in the room it has. When that room changes (the
     // window, or a section opened below it) it is redrawn, without its entrance.
     let sceneStill = false;
@@ -2493,11 +2510,9 @@
 
     function renderScene(id, still) {
       sceneStill = !!still;
-      if (id === 'more-screen') renderMore();
       if (id === 'twin-screen') renderTwin();
       if (id === 'leak-screen') { renderLeaks(); renderLeakMap(); }
       if (id === 'investment-screen') { renderInvestStage(); openInvestment(); }
-      if (id === 'settings-screen') renderAccount();
       sceneStill = false;
       document.querySelectorAll('#' + id + ' .viz').forEach(el => stageSizes.set(el, stageSize(el)));
     }
@@ -2549,6 +2564,7 @@
       const host = document.getElementById('twin-stage');
       const n = (app.skips || []).length;
       document.getElementById('twin-extra').hidden = !twinSeries();
+      document.getElementById('twin-screen').classList.toggle('is-empty', !n);
       const W = host.clientWidth, H = host.clientHeight;
       if (!n || !W) return;
       const sum = money(app.skips.reduce((total, s) => total + (Number(s.amount) || 0), 0));
@@ -2653,6 +2669,9 @@
       toggle.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === leakMode)));
       document.getElementById('leak-heading').textContent = t(leakMode === 'spent' ? 'more_leaks' : 'leak_heading_skipped');
 
+      document.getElementById('leak-screen').classList.toggle('is-empty', !rows.length);
+      document.getElementById('leak-say').textContent = t(leakOpen ? 'leak_say_open' : leakMode === 'spent' ? 'leak_say_spent' : 'leak_say_skipped');
+
       const amount = r => leakMode === 'spent' ? r.buys : r.skips;
       const times = r => amount(r) === 1 ? t('leak_times_one') : t('leak_times', { count: amount(r) });
       const list = rows.filter(r => r[leakMode] > 0).sort((a, b) => b[leakMode] - a[leakMode]);
@@ -2751,60 +2770,9 @@
       };
     }
 
-    // ---------- The account ----------
-    const SYMBOLS = {
-      sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
-      star: '<path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/>',
-      heart: '<path d="M12 20C5 15 3 11.5 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 3-2 6.5-9 11.5z"/>',
-      drop: '<path d="M12 3c4 5 6.5 8 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 11 8 8 12 3z"/>'
-    };
-
-    const symbolSvg = (key, w, h) =>
-      `<svg aria-hidden="true" width="${w}" height="${h || w}" viewBox="0 0 24 24" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:static">${SYMBOLS[key] || SYMBOLS.sun}</svg>`;
-    const mySymbol = () => (app.user && SYMBOLS[app.user.symbol]) ? app.user.symbol : 'sun';
-
-    const tableSvg = (cx, cy, rx, ry) => `<ellipse cx="${cx + 8}" cy="${cy + 24}" rx="${rx}" ry="${ry}" fill="#2B3A44" opacity=".16"/>
-      <ellipse cx="${cx}" cy="${cy + 12}" rx="${rx}" ry="${ry}" fill="#B8966E"/>
-      <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#EFDCC2" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>`;
-    const coasterSvg = (cx, cy, rx, ry) => `<ellipse cx="${cx + 3}" cy="${cy + 7}" rx="${rx}" ry="${ry}" fill="#3A2C1C" opacity=".2"/>
-      <ellipse cx="${cx}" cy="${cy + 4}" rx="${rx}" ry="${ry}" fill="#5FAE92"/>
-      <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#C4EDDD" stroke="#fff" stroke-width="1.5"/>`;
-
-    let symbolsOpen = false;
-
-    function toggleSymbols() {
-      symbolsOpen = !symbolsOpen;
-      renderAccount();
-      document.querySelector('.account-symbol').focus({ preventScroll: true });
-    }
-
-    function renderAccount() {
-      const host = document.getElementById('account-stage');
-      const W = host.clientWidth, H = host.clientHeight;
-      document.getElementById('symbol-tray').innerHTML = Object.keys(SYMBOLS).map(key =>
-        `<button onclick="setSymbol('${key}')" aria-pressed="${key === mySymbol()}" aria-label="${t('symbol_' + key)}">${symbolSvg(key, 36)}</button>`).join('');
-      document.getElementById('symbol-tray').hidden = !(app.user && symbolsOpen);
-      if (!W || !H) return;
-      const cx = W / 2, cy = H * 0.45, ry = Math.min(H * 0.38, W * 0.28), rx = ry * 1.6, w = ry * 0.72;
-      host.innerHTML = `<svg width="${W}" height="${H}" style="left:0;top:0">${tableSvg(cx, cy, rx, ry)}${coasterSvg(cx, cy, rx * 0.6, ry * 0.6)}</svg>
-        <${app.user ? `button onclick="toggleSymbols()" aria-expanded="${symbolsOpen}" aria-label="${t('account_symbol')}: ${t('symbol_' + mySymbol())}"` : 'div aria-hidden="true"'}
-          class="account-symbol" style="left:${cx - rx * 0.6}px;top:${cy - ry * 0.6}px;width:${rx * 1.2}px;height:${ry * 1.2}px">${symbolSvg(mySymbol(), w, w * 0.8)}</${app.user ? 'button' : 'div'}>`;
-    }
-
-    function setSymbol(key) {
-      if (!app.user) return;
-      app.user.symbol = key;
-      save();
-      renderAccount();
-      document.querySelector('#symbol-tray [aria-pressed="true"]').focus();
-      if (!isFirebaseReady() || !currentUser) return;
-      db.collection('users').doc(currentUser.uid).update({ symbol: key }).catch(e => console.error(e));
-    }
-
     // ========== SHARING THE WEEK ==========
     // A picture of the pile and a count. Never a sum and never a name, and the
     // preview is the exact file that is sent.
-    const APP_URL = 'https://eliranroffe1990.github.io/skip-app/';
     const SHARE_SIZE = 1080;
     let shareBlob = null;
 
@@ -3558,6 +3526,8 @@
       trackEvent('investment_search_click', { audience });
     }
 
+    const APP_URL = 'https://eliranroffe1990.github.io/skip-app/';
+
     // ========== SAVINGS GOAL ==========
     function updateGoalScreen() {
       const card = document.getElementById('goal-progress-card');
@@ -3683,7 +3653,6 @@
         showToast(t('toast_name_moderation'));
         return;
       }
-
 
       app.user.name = name;
       app.user.age = age;
@@ -3821,7 +3790,6 @@
         const uid = user.uid;
         const userRef = db.collection('users').doc(uid);
 
-        // The app no longer has circles, but an older account may still sit in one.
         // The local copy of circleId can be stale or missing, which would leave
         // a ghost member behind in the circle. Fall back to the server copy.
         let circleId = (app.user && app.user.circleId) || null;
@@ -3950,7 +3918,8 @@
       } else {
         applyLanguage('he');
       }
-      // Straight home, no account needed.
+      // Old invite links to the circle, which is gone, simply open the app.
+      if (location.search) try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
       goTo('dashboard');
 
       window.addEventListener('resize', () => {
@@ -3984,8 +3953,7 @@
           // after a reinstall or a cleared browser.
           if (user && app.user && app.user.name) {
             pullFromCloud().catch(e => console.warn('Initial sync failed:', e));
-            // Once: takes back the figures earlier versions shared with
-            // the circle, which the app no longer has.
+            // Once: takes back the figures earlier versions shared with the circle.
             if (app.user.circleId && !app.circlePrivate) {
               const gone = firebase.firestore.FieldValue.delete();
               db.collection('circles').doc(app.user.circleId).collection('members').doc(user.uid)

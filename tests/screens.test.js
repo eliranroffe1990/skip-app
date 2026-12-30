@@ -1,6 +1,5 @@
 // Drives the whole app in a browser. Run: node tests/screens.test.js
 // SHOTS=<folder> also saves a picture of every screen.
-// WIDTH=390 or WIDTH=360 runs one phone size, so the two can run side by side.
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const root = path.join(__dirname, '..'), shots = process.env.SHOTS;
@@ -23,6 +22,7 @@ const server = http.createServer((req, res) => {
     await context.route(u => !u.href.startsWith(url), r => r.abort());
     if (data) await context.addInitScript(d => { if (!localStorage.skipapp_data) localStorage.skipapp_data = JSON.stringify(d); }, data);
     const page = await context.newPage();
+    page.setDefaultTimeout(5000);
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(url);
     return page;
@@ -35,10 +35,15 @@ const server = http.createServer((req, res) => {
     const bad = await page.evaluate(() => {
       const s = document.querySelector('.screen.active'), out = [];
       if (s.scrollWidth > s.clientWidth + 1) out.push('scrolls sideways');
-      s.querySelectorAll('button, summary').forEach(b => {
+      const tabs = document.getElementById('tabs');
+      if (!tabs.hidden && s.getBoundingClientRect().bottom > tabs.getBoundingClientRect().top + 1) out.push('the bar covers the screen');
+      const title = s.querySelector('.scene-title');
+      if (title && !title.textContent.trim()) out.push('no title');
+      [...s.querySelectorAll('button, summary'), ...tabs.querySelectorAll('button')].forEach(b => {
         const r = b.getBoundingClientRect(), who = b.id || b.className || b.textContent.trim().slice(0, 20);
         if (!r.width || getComputedStyle(b).visibility === 'hidden') return;
         if (r.left < -1 || r.right > innerWidth + 1) out.push('off screen: ' + who);
+        if (!b.textContent.trim() && !b.getAttribute('aria-label') && !b.matches('[aria-hidden]')) out.push('no name: ' + who);
         if (r.width < 43.5 || r.height < 43.5) out.push(`small ${r.width | 0}x${r.height | 0}: ` + who);
       });
       return out;
@@ -53,51 +58,78 @@ const server = http.createServer((req, res) => {
   const purchases = [...buy('drink', 26, 16), ...buy('food', 5, 60), ...buy('shopping', 1, 120), ...buy('transport', 2, 20), ...buy('fun', 3, 45), ...buy('other', 1, 5)];
   const user = { uid: 'me', name: 'Test', email: 'test@example.com', language: 'he', symbol: 'sun' };
 
-  for (const [w, h] of [[390, 844], [360, 640]].filter(([w]) => !process.env.WIDTH || w === +process.env.WIDTH)) {
+  // Every text the page asks for exists in both languages.
+  const source = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const asked = new Set([...source.matchAll(/data-i18n(?:-[a-z]+)?="(\w+)"|\bt\('(\w+)'[,)]/g)].map(m => m[1] || m[2]));
+  for (const key of asked) check('text in both languages: ' + key, (source.match(new RegExp('^ {8}' + key + ':', 'gm')) || []).length === 2);
+
+  // Both sizes at once: each has its own browser context.
+  await Promise.all([[390, 844], [360, 640]].map(async ([w, h]) => {
     const at = ` ${w}`;
     // ---- Home: first run, price once, repeat, correct, undo
     let page = await open(w, h);
     check('opens on home' + at, await active(page) === 'dashboard');
+    const noScroll = () => page.evaluate(() => { const s = document.getElementById('dashboard'); return s.scrollHeight <= s.clientHeight + 1; });
+    check('first home fits without scrolling' + at, await noScroll());
+    check('says what to do' + at, await page.isVisible('#home-title') && await page.isVisible('#home-say'));
+    check('a word under every picture' + at, (await page.locator('.pick').allInnerTexts()).every(x => x.trim()));
+    check('four named tabs' + at, (await page.locator('#tabs button').allInnerTexts()).filter(x => x.trim()).length === 4);
+    check('no week yet' + at, !await page.isVisible('#week-bar'));
     await shot(page, 'first' + w); await fits(page, 'first' + at);
-    await page.click('#home-gear');
-    check('with nothing logged the gear opens the account' + at, await active(page) === 'settings-screen');
-    await page.click('#settings-screen .scene-back');
-    check('and back is home' + at, await active(page) === 'dashboard');
+    for (const tab of ['twin-screen', 'leak-screen']) {
+      await page.click(`#tabs [data-tab=${tab}]`);
+      check('empty ' + tab + ' explains itself' + at, await page.isVisible(`#${tab} .empty p`) && !await page.isVisible(`#${tab} .viz`));
+      await shot(page, 'empty-' + tab + w); await fits(page, 'empty ' + tab + at);
+      await page.click(`#${tab} .empty button`);
+      check('and leads home' + at, await active(page) === 'dashboard');
+    }
     await page.click('.pick[data-category=drink]');
+    check('pricing hides the tabs' + at, !await page.isVisible('#tabs'));
+    await shot(page, 'price' + w); await fits(page, 'price' + at);
     await page.click('#price-pad button:has-text("1")'); await page.click('#price-pad button:has-text("6")');
     await page.click('#price-ok');
     const amounts = () => page.evaluate(() => app.skips.map(s => s.amount).join());
     check('first skip stored' + at, await amounts() === '16');
     await page.click('.pick[data-category=drink]');
     check('second skip is one tap' + at, await amounts() === '16,16');
+    await page.waitForTimeout(700); await shot(page, 'chip' + w); await fits(page, 'chip' + at);
     await page.click('#chip-price'); await page.click('#price-pad button:has-text("9")'); await page.click('#price-ok');
     check('price corrected' + at, await amounts() === '16,9');
     await page.click('.pick[data-category=drink]'); await page.click('#skip-chip button:last-child');
     check('skip undone' + at, await amounts() === '16,9');
     await page.reload();
     check('survives reload' + at, await amounts() === '16,9');
-    await page.click('#home-gear'); await page.waitForTimeout(200);
-    check('gear opens the pictures once there are some' + at, await active(page) === 'more-screen' && await page.locator('#more-grid button').count() === 2);
     await go(page, 'leak-screen');
     check('skips shown when nothing was bought' + at, await page.locator('.leak').count() === 1);
     await go(page, 'settings-screen');
-    check('guest has no symbol to change' + at, await page.locator('#account-stage button').count() === 0);
+    check('guest sees where skips are kept' + at, await page.isVisible('#settings-screen .scene-say.guest-only'));
     await fits(page, 'guest account' + at); await shot(page, 'guest' + w);
     await page.context().close();
 
-    // ---- The screens behind the gear
-    page = await open(w, h, { user, termsAccepted: true, skips, purchases, streak: 1, lastActivity: null, circlePrivate: true });
-    await page.waitForTimeout(500); await shot(page, 'home' + w); await fits(page, 'home' + at);
-    await page.click('#home-gear'); await page.waitForTimeout(200);
-    await shot(page, 'more' + w); await fits(page, 'more' + at);
-    check('two pictures, no circle' + at, await page.locator('#more-grid button').count() === 2 && !await page.locator('#circle-screen, #invite-screen').count());
+    // An old invite link just opens the app.
+    page = await open(w, h);
+    await page.goto(url + '?join=ABC123&c=x&by=y');
+    check('old invite opens home' + at, await active(page) === 'dashboard' && !page.url().includes('join'));
+    await page.context().close();
 
-    await page.click('#more-grid button:nth-child(1)'); await page.waitForTimeout(2500);
+    // ---- The other screens, by the bar
+    // The account still belongs to a circle, as existing ones may.
+        page = await open(w, h, { user: { ...user, circleId: 'old' }, circleItem: { item: 'drink', week: 'x' }, termsAccepted: true, skips, purchases, streak: 1, lastActivity: null, circlePrivate: true });
+    await page.waitForTimeout(500); check('home fits without scrolling' + at, await page.evaluate(() => { const s = document.getElementById('dashboard'); return s.scrollHeight <= s.clientHeight + 1; })); await shot(page, 'home' + w); await fits(page, 'home' + at);
+    await page.click('#week-toggle'); await page.waitForTimeout(500);
+    check('week opens by day' + at, await page.locator('.shelf-day').count() === 7 && await page.isVisible('.shelf-item') && await page.isVisible('#home-share'));
+    await shot(page, 'week' + w); await fits(page, 'week' + at);
+    await page.click('#week-toggle');
+    check('week closes' + at, !await page.isVisible('#home-share'));
+
+    await page.click('#tabs [data-tab=twin-screen]'); await page.waitForTimeout(2500);
+    check('bar marks the twin' + at, await page.getAttribute('#tabs [data-tab=twin-screen]', 'aria-current') === 'page');
     check('twin sum' + at, (await page.textContent('#twin-sum')).includes('568'), await page.textContent('#twin-sum'));
     await shot(page, 'twin' + w); await fits(page, 'twin' + at);
-    await page.click('#twin-stage');
+    await page.click('#twin-screen > .cta');
     check('twin opens investing' + at, await active(page) === 'investment-screen');
 
+    check('still under the twin' + at, await page.getAttribute('#tabs [data-tab=twin-screen]', 'aria-current') === 'page');
     await page.waitForTimeout(200); await shot(page, 'invest' + w); await fits(page, 'invest' + at);
     const rates = page.locator('#invest-assume button');
     check('three returns' + at, await rates.count() === 3);
@@ -112,7 +144,9 @@ const server = http.createServer((req, res) => {
     check('dragging reaches year 20' + at, await page.getAttribute('#invest-stage', 'aria-valuenow') === '20');
     await shot(page, 'invest-loss' + w);
 
-    await go(page, 'leak-screen'); await shot(page, 'leaks' + w); await fits(page, 'leaks' + at);
+    await page.goBack(); await page.waitForTimeout(100);
+    check('phone back returns to the twin' + at, await active(page) === 'twin-screen');
+    await page.click('#tabs [data-tab=leak-screen]'); await page.waitForTimeout(700); await shot(page, 'leaks' + w); await fits(page, 'leaks' + at);
     const tiles = await page.$$eval('.leak', b => b.map(x => { const r = x.getBoundingClientRect(), s = x.parentElement.getBoundingClientRect(); return { key: x.dataset.key, img: x.firstChild.getBoundingClientRect().width, l: r.left, r: r.right, t: r.top, b: r.bottom, inside: r.top >= s.top - 1 && r.bottom <= s.bottom + 1 }; }));
     check('six categories' + at, tiles.length === 6);
     check('no overlap' + at, tiles.every((a, i) => tiles.every((b, j) => i >= j || a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t + 1 || b.b <= a.t + 1)));
@@ -128,32 +162,27 @@ const server = http.createServer((req, res) => {
     await page.click('#leak-mode [data-mode=skipped]'); await page.waitForTimeout(400);
     check('switches to skips' + at, (await page.textContent('#leak-heading')) === 'על מה דילגתי');
 
+    await page.click('#leak-add');
+    check('a purchase is added from money' + at, await active(page) === 'purchase-form');
+    check('nothing of the circle is left' + at, await page.evaluate(() => !document.querySelector('[id*=circle], [id*=invite]') && !/מעגל/.test(document.body.innerText)));
+
     // ---- Account
-    await go(page, 'settings-screen'); await shot(page, 'account' + w); await fits(page, 'account' + at);
-    check('symbols start hidden' + at, !await page.isVisible('#symbol-tray'));
-    await page.click('.account-symbol'); await page.click('#symbol-tray button:nth-child(3)');
-    check('symbol changed' + at, await page.evaluate(() => app.user.symbol) === 'heart');
-    await shot(page, 'account-open' + w);
+    await page.click('#tabs [data-tab=settings-screen]'); await page.waitForTimeout(400); await shot(page, 'account' + w); await fits(page, 'account' + at);
+    check('nothing was lost from the account' + at, await page.locator('.settings-row-btn:visible').count() === 5);
     check('delete is offered' + at, await page.isVisible('.account-del button'));
     await page.click('#settings-screen .extra summary'); await page.waitForTimeout(200);
-    check('nothing was lost from the account' + at, await page.locator('.settings-row-btn:visible').count() === 5);
     await fits(page, 'account details' + at);
     for (const id of ['amounts-screen', 'history-screen', 'goal-screen', 'purchase-form']) { await go(page, id); check(id + at, await active(page) === id); }
 
     // ---- English and dark
     await page.evaluate(() => { applyLanguage('en'); applyTheme('dark'); });
-    for (const id of ['more-screen', 'twin-screen', 'leak-screen', 'investment-screen', 'settings-screen']) {
+    for (const id of ['dashboard', 'twin-screen', 'leak-screen', 'investment-screen', 'settings-screen']) {
       await go(page, id); await fits(page, id + ' en dark' + at); if (w === 390) await shot(page, 'en-' + id);
       check('no raw keys ' + id + at, !/\b[a-z]+_[a-z_]+\b/.test(await page.evaluate(() => document.querySelector('.screen.active').innerText)));
     }
     await page.context().close();
 
-    // ---- The circle is gone: old links and old accounts still work
-    page = await open(w, h);
-    await page.goto(url + '?join=ABC123&c=Friends&by=Dana'); await page.waitForTimeout(300);
-    check('an old invite link opens home' + at, await active(page) === 'dashboard');
-    await page.context().close();
-
+    // ---- The circle is gone: old accounts still work
     page = await open(w, h, { user: { ...user, circleId: 'c1', nickname: 'Dani' }, termsAccepted: true, skips, purchases, streak: 1, lastActivity: null, circleItem: { item: 'drink', week: '2026-12-27' },
       activityLog: [{ key: 'activity_circle_joined', params: { name: 'Friends' }, date: new Date(now).toISOString() }] });
     check('an account from a circle opens home' + at, await active(page) === 'dashboard');
@@ -171,7 +200,7 @@ const server = http.createServer((req, res) => {
       askConfirmation = async () => true;
     });
     await go(page, 'settings-screen');
-    await page.evaluate(async () => { setSymbol('star'); await saveAccountSettings(); });
+    await page.evaluate(async () => { document.getElementById('settings-age').value = 36; await saveAccountSettings(); });
     const saved = await page.evaluate(() => calls.splice(0));
     check('nothing is written to a circle' + at, saved.length > 0 && !saved.some(c => c.path.includes('circles')), JSON.stringify(saved));
     check('the stored nickname is left alone' + at, !saved.some(c => c.keys.includes('nickname')) && await page.evaluate(() => app.user.nickname) === 'Dani');
@@ -179,7 +208,7 @@ const server = http.createServer((req, res) => {
     const deleted = (await page.evaluate(() => calls)).map(c => c.m + ' ' + c.path);
     check('deleting the account still leaves the circle' + at, ['delete /circles/c1/feed/post', 'delete /circles/c1/members/me', 'update /circles/c1', 'delete /users/me', 'delete auth'].every(x => deleted.includes(x)), deleted.join());
     await page.context().close();
-  }
+  }));
   check('no page errors', !errors.length, errors.join(' | '));
   console.log(`${passed} passed, ${failed} failed`);
   await browser.close(); server.close(); process.exit(failed ? 1 : 0);
