@@ -42,7 +42,9 @@
       --subtle-bg: #f8f9fa;
       --disabled-bg: #dddddd;
       --body-gradient: linear-gradient(135deg, #E8F8F0 0%, #EDEBFA 50%, #FFF6E9 100%);
-      --welcome-gradient: linear-gradient(180deg, #B5EAD7 0%, #DDEFF0 50%, var(--bg) 100%);
+      --scene: linear-gradient(170deg, #C3ECDC 0%, #DFEEF0 34%, #ECEAF6 62%, #FDFCFB 100%);
+      --glass: rgba(255,255,255,0.72);
+      --ink-green: #226B54;
     }
 
     :root[data-theme="dark"] {
@@ -60,7 +62,9 @@
       --subtle-bg: #2C2C35;
       --disabled-bg: #44444c;
       --body-gradient: linear-gradient(135deg, #17231D 0%, #1C1B26 50%, #241E17 100%);
-      --welcome-gradient: linear-gradient(180deg, #16352A 0%, #1B1F2A 50%, var(--bg) 100%);
+      --scene: linear-gradient(170deg, #1B3A2F 0%, #1D2A2E 34%, #211F2E 62%, var(--bg) 100%);
+      --glass: rgba(255,255,255,0.12);
+      --ink-green: #8FD9BE;
     }
 
     .app { width: 100%; height: 100vh; height: 100dvh; max-width: 500px; margin: 0 auto; background: var(--bg); position: relative; overflow: hidden; }
@@ -68,18 +72,29 @@
 
     .screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; flex-direction: column; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: 20px; }
     .screen.active { display: flex; }
-    .screen.has-nav { height: calc(100% - 80px); }
+    [hidden] { display: none !important; }
+    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .brightness-overlay { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
 
-    /* Welcome Screen */
-    .welcome-screen { justify-content: center; align-items: center; background: var(--welcome-gradient); padding: 40px 30px; text-align: center; }
-    .welcome-logo { width: 120px; height: 120px; background: linear-gradient(135deg, var(--primary) 0%, var(--lavender) 100%); border-radius: 30px; display: flex; justify-content: center; align-items: center; margin-bottom: 30px; box-shadow: 0 10px 30px rgba(181, 234, 215, 0.5); }
-    .welcome-logo svg { width: 68px; height: 68px; }
-    .welcome-title { font-size: 42px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
-    .welcome-subtitle { font-size: 18px; color: var(--text-light); margin-bottom: 40px; line-height: 1.6; }
-    .welcome-btn { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: var(--text); border: none; padding: 18px 50px; border-radius: 30px; font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 25px rgba(143, 217, 190, 0.5); transition: all 0.3s; font-family: inherit; }
-    .welcome-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(143, 217, 190, 0.6); }
-    .welcome-login-link { margin-top: 18px; color: var(--text); font-weight: 600; text-decoration: underline; }
+    /* The scenes: home, logging a skip, the year, the first run and what sits
+       behind the gear. One picture, one number at most, one main action. */
+    .scene { background: var(--scene); padding: 20px 24px calc(28px + env(safe-area-inset-bottom)); }
+    .scene h1 { font-size: 30px; font-weight: 750; line-height: 1.2; color: var(--text); flex: none; }
+    .cta { width: 100%; min-height: 62px; flex: none; border: none; border-radius: 31px;
+      background: var(--primary-dark); color: var(--text); font-family: inherit; font-size: 22px;
+      font-weight: 750; cursor: pointer; box-shadow: 0 10px 22px rgba(63,143,115,0.25); }
+    .cta:disabled { background: var(--disabled-bg); box-shadow: none; cursor: default; opacity: 0.7; }
+    .ic-btn { width: 52px; height: 52px; flex: none; border: none; border-radius: 50%; background: var(--glass);
+      color: var(--text); cursor: pointer; display: grid; place-items: center; font-family: inherit; }
+    .scene button:focus-visible, .carousel:focus-visible, .stack-stage:focus-visible, .share-sheet button:focus-visible {
+      outline: 3px solid var(--ink-green); outline-offset: 3px; }
+    .scene-back { margin: -6px -8px 4px; background: none; width: 44px; height: 44px; }
+    .art { position: absolute; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+    .art-shadow { position: absolute; border-radius: 50%; background: rgba(38,48,46,0.28); filter: blur(7px); }
+
+    .welcome-screen h1 { text-align: center; margin: 0 0 26px; }
+    .welcome-art { flex: 1; min-height: 180px; position: relative; }
+    .welcome-login-link { margin: 8px auto 0; min-height: 44px; padding: 10px 16px; color: var(--text); font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 
     /* Terms Screen */
     .terms-screen { padding: 30px 20px; }
@@ -110,12 +125,6 @@
     .auth-switch-link a { color: var(--lavender-dark); font-weight: 700; text-decoration: none; }
 
     /* Dashboard */
-    .dashboard { padding: 0; }
-    .dash-header { position: relative; background: linear-gradient(135deg, var(--primary) 0%, var(--lavender) 100%); padding: 30px 20px 40px; border-radius: 0 0 30px 30px; }
-    .settings-gear-btn { position: absolute; top: 20px; left: 20px; z-index: 5; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.35); border: none; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .settings-gear-btn:hover { background: rgba(255,255,255,0.55); }
-    .dash-greeting { color: var(--text); opacity: 0.75; font-size: 16px; }
-    .dash-name { color: var(--text); font-size: 28px; font-weight: 700; margin-top: 5px; }
     .dash-saved-hero { text-align: center; margin: -25px 20px 0; background: var(--card-bg); border-radius: 24px; padding: 28px 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
     .dash-saved-label { font-size: 15px; font-weight: 700; color: var(--text-light); margin-bottom: 8px; }
     .dash-saved-value { font-size: 44px; font-weight: 800; background: linear-gradient(135deg, var(--primary-dark) 0%, var(--lavender-dark) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
@@ -168,12 +177,6 @@
     :root[data-theme="dark"] .leak-bar-skipped { background: #2FB183; }
     .leak-count { font-size: 11px; color: var(--text-light); white-space: nowrap; }
     .leak-insight { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--input-border); font-size: 13px; line-height: 1.6; color: var(--text); }
-    .start-guide { margin: 16px 20px 0; background: var(--card-bg); border-radius: 20px; padding: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
-    .start-guide-title { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 14px; }
-    .start-guide-cta { margin: 0 0 16px; }
-    .start-guide-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
-    .start-line { font-size: 13.5px; line-height: 1.55; color: var(--text-light); padding-inline-start: 20px; position: relative; }
-    .start-line::before { content: '○'; position: absolute; inset-inline-start: 0; color: var(--primary-dark); font-size: 13px; }
     .twin-card { margin: 16px 20px 0; background: var(--card-bg); border-radius: 20px; padding: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
     .twin-title { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
     .twin-sub { font-size: 13px; color: var(--text-light); margin-bottom: 14px; }
@@ -181,31 +184,20 @@
     .twin-gap { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--input-border); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
     .twin-gap-label { font-size: 13px; color: var(--text-light); }
     .twin-gap-value { font-size: 22px; font-weight: 800; color: var(--primary-dark); }
-    /* A word, not a currency glyph: the home screen is about choices, and a ₪ in
-       the corner pulls the eye straight back to money. */
-    .amounts-btn { position: absolute; top: 20px; left: 68px; z-index: 5; height: 40px;
-      padding: 0 16px; border-radius: 20px; background: rgba(255,255,255,0.35); border: none;
-      font-size: 14px; font-weight: 700; color: var(--text); cursor: pointer; font-family: inherit;
-      display: flex; align-items: center; justify-content: center; }
-    .amounts-btn:hover { background: rgba(255,255,255,0.55); }
     .amounts-screen { padding-bottom: 24px; }
+    .amounts-screen .history-header { padding: 20px 20px 0; }
+    .history-screen .leak-card, .history-screen .twin-card { margin-inline: 0; }
+    .dashboard { overflow-x: hidden; }
     .amounts-screen .dash-saved-hero { margin-top: 4px; }
 
-    .dashboard { display: flex; flex-direction: column; }
-    /* The picture owns the upper half; the number and the action sit under it.
-       The extra bottom padding keeps the group above centre rather than adrift
-       in the middle of the screen. */
-    .stack-section { padding: 6px 20px 30px; text-align: center;
-      flex: 1; display: flex; flex-direction: column; justify-content: center;
-      align-items: center; }
-    .stack-stage { flex: 0 0 auto; width: 100%; }
-    .stack-cta { min-width: 240px; }
-    .stack-stage { position: relative; height: 242px; display: flex; align-items: flex-end;
-      justify-content: center; cursor: pointer; border-radius: 26px; outline: none;
-      background: radial-gradient(ellipse 70% 55% at 50% 88%, rgba(181,234,215,0.42), transparent 70%); }
-    .stack-stage:focus-visible { box-shadow: 0 0 0 3px var(--primary-dark); }
+    .home-gear, .home-share { position: absolute; top: 14px; z-index: 6; }
+    .home-gear { left: 16px; }
+    .home-share { right: 16px; }
+    .home-title { margin-top: 52px; }
+    .dashboard .stack-stage { flex: 1; }
+    .stack-stage { position: relative; width: 100%; min-height: 200px; cursor: pointer; border-radius: 26px; }
     .stack-pile { position: relative; width: 100%; height: 100%;
-      transform: scale(var(--zoom, 1)); transform-origin: 50% 86%;
+      transform: translateY(calc(var(--floor, 0px) * -1)) scale(var(--zoom, 1)); transform-origin: 50% 100%;
       transition: transform 420ms cubic-bezier(.22,.8,.3,1), opacity 240ms ease; }
     /* The slot holds a place in the pile. The item moves inside it; the shadow
        stays put on the surface below, which is what sells the fall. */
@@ -219,26 +211,7 @@
       border-radius: 50%; background: rgba(38,48,46,0.22);
       transform: translateX(-50%); filter: blur(4px); }
 
-    @keyframes stack-fall {
-      0%   { opacity: 0; transform: translateY(-168px) rotate(calc(var(--rot) - 26deg)); }
-      62%  { opacity: 1; transform: translateY(0) rotate(var(--rot)); }
-      74%  { transform: translateY(-13px) rotate(calc(var(--rot) + 2deg)); }
-      100% { opacity: 1; transform: translateY(0) rotate(var(--rot)); }
-    }
-    /* Wide and faint while the item is in the air, tight and dark the moment it
-       touches down — the shadow is what tells the eye how high the item was. */
-    @keyframes stack-shadow-fall {
-      0%   { opacity: 0.1; transform: translateX(-50%) scale(1.75, 0.7); }
-      62%  { opacity: 1;   transform: translateX(-50%) scale(1); }
-      74%  { opacity: 0.6; transform: translateX(-50%) scale(1.3, 0.85); }
-      100% { opacity: 1;   transform: translateX(-50%) scale(1); }
-    }
-    .stack-slot.is-dropping .stack-item { animation: stack-fall 620ms cubic-bezier(.3,1.05,.4,1) both; }
-    .stack-slot.is-dropping .stack-shadow { animation: stack-shadow-fall 620ms cubic-bezier(.3,1.05,.4,1) both; }
     .stack-stage.is-faded .stack-pile { opacity: 0.3; filter: grayscale(0.7); }
-    .stack-empty { display: none; margin: 0 0 54px; font-size: 14px; color: var(--text-light); }
-    .stack-stage.is-empty .stack-empty { display: block; }
-    .stack-stage.is-empty { cursor: default; }
 
     /* The shelf replaces the pile in place, so the eye stays where it was. */
     .stack-shelf { position: absolute; inset: 0 6px; display: none;
@@ -246,51 +219,96 @@
     .stack-stage.shelf-open .stack-pile { opacity: 0; pointer-events: none; }
     .stack-stage.shelf-open .stack-shelf { display: flex; }
     .shelf-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .shelf-slot { position: relative; width: 100%; height: 64px; display: flex;
+    .shelf-slot { position: relative; width: 100%; height: 88px; display: flex;
       align-items: flex-end; justify-content: center; }
-    .shelf-item { width: 46px; height: 46px; object-fit: contain;
+    .shelf-item { width: 100%; height: 58px; object-fit: contain;
       animation: shelf-in 340ms cubic-bezier(.22,.8,.3,1) both;
       filter: drop-shadow(0 2px 2px rgba(38,48,46,0.16)); }
     @keyframes shelf-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
     .shelf-blank { width: 18px; height: 3px; border-radius: 2px; background: var(--input-border); }
     .shelf-badge { position: absolute; top: 0; inset-inline-end: 4px; min-width: 18px; height: 18px;
-      border-radius: 9px; background: var(--primary-dark); color: #fff; font-size: 11px;
+      border-radius: 9px; background: #226B54; color: #fff; font-size: 12px;
       font-weight: 800; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
-    .shelf-name { font-size: 11px; color: var(--text-light); }
+    .shelf-name { font-size: 16px; color: var(--text-light); }
     .shelf-day.is-today .shelf-name { color: var(--text); font-weight: 800; }
 
-    .stack-count { margin: 6px 0 14px; font-size: 19px; font-weight: 800; color: var(--text); }
-    .stack-cta { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: var(--text); border: none; padding: 15px 52px; border-radius: 26px; font-family: inherit;
-      font-size: 18px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 20px rgba(143,217,190,0.45); }
-    /* Without this the pile looks like a picture, not a control: nothing on the
-       v20 screen said it opened. */
-    .stack-toggle { margin: 14px auto 0; display: flex; width: fit-content;
-      align-items: center; gap: 6px;
-      background: none; border: none; padding: 8px 12px; cursor: pointer;
-      font-family: inherit; font-size: 13px; font-weight: 700; color: var(--text-light); }
-    .stack-toggle:focus-visible { outline: 2px solid var(--primary-dark); border-radius: 10px; }
+    /* The count is also the control: without the arrow the pile looks like a
+       picture, and nothing says it opens. */
+    .stack-count { margin: 0 auto 14px; min-height: 44px; padding: 0 14px; flex: none; display: flex;
+      align-items: center; gap: 10px; border: none; background: none; cursor: pointer;
+      font-family: inherit; font-size: 22px; font-weight: 750; color: var(--text); }
+    .stack-toggle { display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 600; color: var(--text-light); }
     .stack-chevron { transition: transform 240ms cubic-bezier(.22,.8,.3,1); }
-    .stack-toggle[aria-expanded="true"] .stack-chevron { transform: rotate(180deg); }
-    .stack-toggle.is-hidden { visibility: hidden; }
+    .stack-count[aria-expanded="true"] .stack-chevron { transform: rotate(180deg); }
+
+    /* First day: one large item to choose, instead of an empty pile. */
+    .carousel { flex: 1; min-height: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+      margin: 0 -24px; padding: 0 18%; scrollbar-width: none; }
+    .carousel::-webkit-scrollbar { display: none; }
+    .slide { flex: 0 0 100%; scroll-snap-align: center; display: grid; place-items: center; align-content: center;
+      gap: 18px; font-size: 22px; font-weight: 700; color: var(--text); opacity: 0.4; transform: scale(0.8);
+      transition: transform 300ms cubic-bezier(.16,1,.3,1), opacity 300ms; }
+    .slide.on { opacity: 1; transform: none; }
+    .slide img { width: min(230px, 32vh); height: min(230px, 32vh); object-fit: contain; filter: drop-shadow(10px 12px 9px rgba(43,58,68,0.26)); }
+    .car-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex: none; }
+    .car-nav button { min-width: 44px; height: 44px; border: none; background: none; color: var(--text); cursor: pointer;
+      font-family: inherit; font-size: 16px; font-weight: 600; display: grid; place-items: center; }
+    .car-nav .car-other { padding: 0 12px; text-decoration: underline; text-underline-offset: 4px; }
+
+    .home-note { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 7; height: 60px;
+      padding: 0 20px 0 14px; border: none; border-radius: 30px; background: var(--card-bg); color: var(--text);
+      box-shadow: 0 10px 24px rgba(38,48,46,0.18); display: flex; align-items: center; gap: 12px; cursor: pointer;
+      font-family: inherit; font-size: 18px; font-weight: 750; white-space: nowrap;
+      animation: note-in 420ms cubic-bezier(.16,1,.3,1); }
+    .home-note img { width: 44px; height: 44px; object-fit: contain; }
+    @keyframes note-in { from { opacity: 0; transform: translate(-50%, -70px); } }
+
+    /* Logging a skip */
+    .pic-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 8px; margin-top: 10px; }
+    .pic-grid button { min-height: 0; min-width: 0; border: none; border-radius: 22px; background: none; cursor: pointer; display: flex;
+      flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding: 0 0 6px;
+      font-family: inherit; font-size: 18px; font-weight: 650; color: var(--text); }
+    .pic-grid img, .pic-grid svg { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+    .pic-grid img { filter: drop-shadow(8px 9px 7px rgba(43,58,68,0.24)); transition: transform 250ms cubic-bezier(.16,1,.3,1); }
+    .pic-grid button:active img { transform: scale(0.95); }
+    #more-grid button { justify-content: center; }
+    #more-grid svg { flex: 0 1 auto; max-height: 190px; }
+    .pic-grid .wide { grid-column: 1 / -1; }
+    .cost-art { flex: 1; min-height: 70px; display: grid; place-items: center; }
+    .cost-art img { width: 100%; height: 100%; max-height: 240px; min-height: 0; object-fit: contain; filter: drop-shadow(10px 12px 9px rgba(43,58,68,0.26)); }
+    .price { display: flex; align-items: center; justify-content: space-between; flex: none; }
+    .price .ic-btn { width: 56px; height: 56px; background: var(--card-bg); box-shadow: 0 4px 12px rgba(38,48,46,0.11); }
+    .big-num { direction: ltr; text-align: center; font-size: 64px; font-weight: 750; line-height: 1.1; color: var(--text); font-family: inherit; }
+    .price .big-num { min-width: 150px; min-height: 70px; border: none; background: none; border-radius: 16px; cursor: pointer; }
+    .price .big-num.is-empty { opacity: 0.4; }
+    .scene-sub { text-align: center; font-size: 18px; color: var(--text-light); min-height: 26px; margin: 2px 0 14px; flex: none; }
+    .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; direction: ltr; margin-bottom: 14px; flex: none; }
+    .pad button { height: 46px; border: none; border-radius: 16px; background: var(--glass); color: var(--text); cursor: pointer;
+      font-family: inherit; font-size: 24px; font-weight: 650; display: grid; place-items: center; }
+    .share-hint { text-align: center; font-size: 14px; color: var(--text-light); margin-bottom: 10px; flex: none; }
+
+    .year-screen { padding-top: 56px; padding-bottom: 64px; cursor: pointer; }
+    .year-art { flex: 1; min-height: 0; position: relative; }
+    .year-skip { position: absolute; inset: 0; z-index: 3; border: none; background: none; cursor: pointer; }
+
+    .share-sheet { margin: auto; width: min(340px, calc(100% - 40px)); border: none; border-radius: 28px; padding: 20px;
+      background: var(--card-bg); color: var(--text); box-shadow: 0 24px 60px rgba(38,48,46,0.33); }
+    .share-sheet::backdrop { background: rgba(38,48,46,0.55); }
+    .share-sheet img { display: block; width: 100%; aspect-ratio: 1; border-radius: 20px; background: var(--subtle-bg); }
+    .share-sheet p { text-align: center; font-size: 14px; color: var(--text-light); margin: 12px 0; }
+    .share-sheet .share-close { width: 100%; min-height: 48px; margin-top: 8px; border: none; background: none; color: var(--text);
+      font-family: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
+
+    .settings-screen.is-guest .member-only, .settings-screen:not(.is-guest) .guest-only { display: none; }
+    .entry-back { align-self: flex-start; flex: none; margin-bottom: 8px; }
 
     @media (prefers-reduced-motion: reduce) {
-      .stack-item, .stack-slot, .stack-shadow, .stack-pile, .shelf-item {
+      .stack-item, .stack-slot, .stack-shadow, .stack-pile, .shelf-item, .slide, .home-note, .pic-grid img {
         transition: none !important; animation: none !important; }
     }
 
-    .dash-share { margin-top: 16px; background: var(--subtle-bg); border: none; border-radius: 16px; padding: 11px 22px; font-family: inherit; font-size: 14px; font-weight: 700; color: var(--text); cursor: pointer; }
-    .dash-share:hover { background: var(--primary); }
     .dash-units { margin-top: 8px; font-size: 15px; font-weight: 700; color: var(--text); }
     .dash-projection { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--text-light); }
-    .projection-card { margin-top: 18px; background: var(--card-bg); border-radius: 20px; padding: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
-    .projection-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .projection-amount { font-size: 26px; font-weight: 800; color: var(--primary-dark); }
-    .projection-head-text { font-size: 14px; color: var(--text-light); }
-    .projection-rows { display: flex; flex-direction: column; gap: 10px; }
-    .projection-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-    .projection-label { font-size: 14px; color: var(--text); }
-    .projection-value { font-size: 20px; font-weight: 800; color: var(--text); white-space: nowrap; }
     .projection-note { margin: 14px 0 0; font-size: 11px; line-height: 1.5; color: var(--text-light); }
     .goal-card { margin: 16px 20px 6px; background: linear-gradient(135deg, var(--secondary) 0%, var(--accent) 100%); border-radius: 20px; padding: 16px 18px; }
     .goal-card-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
@@ -429,14 +447,6 @@
     .report-btn:hover { opacity: 1; }
     .report-btn:disabled { opacity: 0.25; cursor: default; }
 
-    /* Bottom Nav */
-    .bottom-nav { position: absolute; bottom: 0; left: 0; width: 100%; background: var(--card-bg); padding: 12px 20px 20px; display: flex; justify-content: space-around; box-shadow: 0 -4px 20px rgba(0,0,0,0.08); border-radius: 25px 25px 0 0; z-index: 100; }
-    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 8px 15px; border-radius: 15px; transition: all 0.3s; background: none; border: none; font-family: inherit; }
-    .nav-item.active { background: rgba(181, 234, 215, 0.3); }
-    .nav-icon { font-size: 24px; }
-    .nav-label { font-size: 11px; font-weight: 600; color: var(--text-light); }
-    .nav-item.active .nav-label { color: var(--text); }
-
     /* Toast */
     .toast { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); background: var(--text); color: white; padding: 14px 28px; border-radius: 30px; font-size: 15px; font-weight: 600; z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; max-width: 85%; text-align: center; }
     .toast.show { opacity: 1; }
@@ -455,32 +465,20 @@
   <div class="app">
 
     <!-- Welcome Screen -->
-    <div class="screen welcome-screen active" id="welcome-screen">
-      <div class="welcome-logo">
-        <!-- A coin being jumped over: the thing you skipped, and the skip.
-             The old mark was a play triangle left over from a template. -->
-        <svg viewBox="0 0 64 64" fill="none" role="img" aria-label="SKIPAPP">
-          <circle cx="32" cy="48" r="8.5" fill="#fff" opacity="0.95"/>
-          <text x="32" y="52.5" text-anchor="middle" font-size="11" font-weight="700"
-                fill="#8FD9BE" font-family="system-ui, sans-serif">&#8362;</text>
-          <path d="M9 52 C 12 14, 52 14, 55 52" stroke="#fff" stroke-width="5"
-                stroke-linecap="round" fill="none"/>
-          <path d="M55 52 l -8 -1.5 M55 52 l -2.5 -7.5" stroke="#fff" stroke-width="5"
-                stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <h1 class="welcome-title">SKIPAPP</h1>
+    <div class="screen scene welcome-screen active" id="welcome-screen">
+      <div class="welcome-art" id="welcome-art" aria-hidden="true"></div>
       <div class="invite-banner" id="invite-banner" style="display:none;">
         <span class="invite-banner-icon">👋</span>
         <span id="invite-banner-text"></span>
       </div>
-      <p class="welcome-subtitle" data-i18n-html="welcome_subtitle_html">מעגל החיסכון החכם 💚<br>דלגו על הוצאות קטנות ביחד עם המעגל שלכם, ותגשימו יעדים משותפים!</p>
-      <button class="welcome-btn" data-i18n="welcome_btn" onclick="goTo('terms-screen')">בואו נתחיל! 🚀</button>
+      <h1 data-i18n="welcome_line">כל קנייה שדילגת עליה נוחתת כאן</h1>
+      <button class="cta" data-i18n="welcome_btn" onclick="beginApp()">מתחילים</button>
       <a href="#" class="welcome-login-link" data-i18n="welcome_login_link" onclick="goTo('login-screen');return false;">יש לי כבר חשבון</a>
     </div>
 
     <!-- Terms Screen -->
     <div class="screen terms-screen" id="terms-screen">
+      <button type="button" class="ic-btn scene-back entry-back" onclick="leaveEntry()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <div class="terms-header">
         <h2 class="terms-title" data-i18n="terms_title">📜 תנאי שימוש</h2>
       </div>
@@ -512,6 +510,7 @@
 
     <!-- Register Screen -->
     <div class="screen register-screen" id="register-screen">
+      <button type="button" class="ic-btn scene-back entry-back" onclick="leaveEntry()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <div class="register-header">
         <h2 class="register-title" data-i18n="register_title">📝 הרשמה</h2>
         <p class="register-subtitle" data-i18n="register_subtitle">ספר/י לנו קצת על עצמך</p>
@@ -558,6 +557,7 @@
 
     <!-- Login Screen -->
     <div class="screen register-screen" id="login-screen">
+      <button type="button" class="ic-btn scene-back entry-back" onclick="leaveEntry()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <div class="register-header">
         <h2 class="register-title" data-i18n="login_title">🔑 כניסה</h2>
         <p class="register-subtitle" data-i18n="login_subtitle">התחבר/י לחשבון הקיים שלך</p>
@@ -577,79 +577,79 @@
     </div>
 
     <!-- Dashboard -->
-    <div class="screen dashboard" id="dashboard">
-      <div class="dash-header">
-        <button class="settings-gear-btn" onclick="goTo('settings-screen')" data-i18n-title="settings_title" title="הגדרות חשבון">⚙️</button>
-        <button class="amounts-btn" onclick="goTo('amounts-screen')" data-i18n="amounts_title">הסכומים</button>
-        <p class="dash-greeting" data-i18n="greeting">שלום,</p>
-        <h2 class="dash-name" id="user-name">משתמש</h2>
-      </div>
-      <section class="stack-section">
-        <div class="stack-stage" id="stack-stage" role="button" tabindex="0"
-             aria-expanded="false" onclick="toggleShelf()"
-             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleShelf();}">
-          <div class="stack-pile" id="stack-pile"></div>
-          <div class="stack-shelf" id="stack-shelf" aria-hidden="true"></div>
-          <p class="stack-empty" data-i18n="stack_empty">הערימה שלך מתחילה בדילוג הראשון</p>
-        </div>
-        <p class="stack-count" id="stack-count">0</p>
-        <button class="stack-cta" data-i18n="stack_cta" onclick="goTo('skip-form')">דילגתי</button>
-        <button class="stack-toggle" id="stack-toggle" onclick="toggleShelf()"
-                aria-controls="stack-shelf" aria-expanded="false">
-          <span id="stack-toggle-text">לפי ימים</span>
-          <svg class="stack-chevron" viewBox="0 0 20 20" aria-hidden="true" width="14" height="14">
-            <path d="M5 8 L10 13 L15 8" fill="none" stroke="currentColor"
-                  stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-      </section>
+    <div class="screen scene dashboard" id="dashboard">
+      <button class="ic-btn home-gear" onclick="goTo('more-screen')" data-i18n-aria="more_title" aria-label="עוד">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M18.95 10.14L21.65 10.30L21.65 13.70L18.95 13.86L18.24 15.60L20.03 17.62L17.62 20.03L15.60 18.24L13.86 18.95L13.70 21.65L10.30 21.65L10.14 18.95L8.40 18.24L6.38 20.03L3.97 17.62L5.76 15.60L5.05 13.86L2.35 13.70L2.35 10.30L5.05 10.14L5.76 8.40L3.97 6.38L6.38 3.97L8.40 5.76L10.14 5.05L10.30 2.35L13.70 2.35L13.86 5.05L15.60 5.76L17.62 3.97L20.03 6.38L18.24 8.40Z"/></svg>
+      </button>
+      <button class="ic-btn home-share" id="home-share" hidden onclick="openShare()" data-i18n-aria="share_week" aria-label="שיתוף השבוע">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v8h14v-8"/></svg>
+      </button>
+      <div aria-live="polite"><button class="home-note" id="home-note" hidden></button></div>
+      <h1 class="vh" id="home-title"></h1>
 
+      <div class="carousel" id="carousel" tabindex="0" role="group" hidden data-i18n-aria="carousel_aria" aria-label="בחירת פריט"></div>
+      <div class="car-nav" id="car-nav" hidden>
+        <button id="car-prev" onclick="stepCarousel(-1)" data-i18n-aria="item_prev" aria-label="הפריט הקודם"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="car-other" onclick="goTo('skip-form')" data-i18n="something_else">משהו אחר</button>
+        <button id="car-next" onclick="stepCarousel(1)" data-i18n-aria="item_next" aria-label="הפריט הבא"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      </div>
+
+      <div class="stack-stage" id="stack-stage" onclick="toggleShelf()">
+        <div class="stack-pile" id="stack-pile"></div>
+        <div class="stack-shelf" id="stack-shelf"></div>
+      </div>
+      <button class="stack-count" id="stack-toggle" onclick="toggleShelf()" aria-controls="stack-shelf" aria-expanded="false">
+        <span id="stack-count"></span>
+        <span class="stack-toggle" id="stack-toggle-hint"><span id="stack-toggle-text">לפי ימים</span>
+          <svg class="stack-chevron" viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </button>
+      <button class="cta" data-i18n="stack_cta" onclick="startSkip()">דילגתי</button>
     </div>
 
-    <!-- Skip Form -->
-    <div class="screen form-screen" id="skip-form">
-      <div class="form-header">
-        <div class="nav-btns"><button class="back-btn back-arrow" onclick="goBack()" aria-label="חזרה">→</button><button class="back-btn home-btn" onclick="goHome()" aria-label="בית">🏠</button></div>
-        <h2 class="form-title" data-i18n="skip_form_title">הוסף דילוג</h2>
-      </div>
-      <p style="color: var(--text-light); margin-bottom: 20px; font-size: 14px;" data-i18n="skip_form_question">על מה דילגת היום?</p>
-      <div class="category-grid" id="skip-categories">
-        <div class="category-btn" onclick="selectCategory(this, 'food')"><div class="category-icon">🍕</div><div class="category-name" data-i18n="cat_food">אוכל</div></div>
-        <div class="category-btn" onclick="selectCategory(this, 'drink')"><div class="category-icon">☕</div><div class="category-name" data-i18n="cat_drink">שתייה</div></div>
-        <div class="category-btn" onclick="selectCategory(this, 'fun')"><div class="category-icon">🎬</div><div class="category-name" data-i18n="cat_fun">בילויים</div></div>
-        <div class="category-btn" onclick="selectCategory(this, 'shopping')"><div class="category-icon">🛍️</div><div class="category-name" data-i18n="cat_shopping">קניות</div></div>
-        <div class="category-btn" onclick="selectCategory(this, 'transport')"><div class="category-icon">🚗</div><div class="category-name" data-i18n="cat_transport">תחבורה</div></div>
-        <div class="category-btn" onclick="selectCategory(this, 'other')"><div class="category-icon">📦</div><div class="category-name" data-i18n="cat_other">אחר</div></div>
-      </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="label_desc">תיאור קצר</label>
-        <input type="text" class="form-input" id="skip-desc" data-i18n-placeholder="placeholder_skip_desc" placeholder="לדוגמה: קפה בבוקר">
-      </div>
-      <div class="amount-input-wrap">
-        <span class="currency-symbol">₪</span>
-        <input type="number" class="amount-input" id="skip-amount" placeholder="0" min="1">
-      </div>
-      <p style="color: var(--text-light); margin-bottom: 12px; font-size: 12px;" data-i18n="skip_share_note">אם את/ה במעגל, הדילוג הזה ישותף עם חברי המעגל שלך 💚</p>
-      <button class="btn-save" data-i18n="btn_save_skip" onclick="saveSkip()">שמור דילוג ✓</button>
-
-      <div class="projection-card" id="skip-projection" style="display:none;">
-        <div class="projection-head">
-          <span class="projection-amount" id="skip-projection-amount">₪0</span>
-          <span class="projection-head-text" data-i18n="projection_head">זה נראה קטן. הנה מה שהוא שווה:</span>
-        </div>
-        <div class="projection-rows">
-          <div class="projection-row">
-            <span class="projection-label" data-i18n="projection_year_label">פעם בשבוע, במשך שנה</span>
-            <span class="projection-value" id="skip-projection-year">₪0</span>
-          </div>
-          <div class="projection-row">
-            <span class="projection-label" data-i18n="projection_decade_label">מושקע, אחרי 10 שנים</span>
-            <span class="projection-value" id="skip-projection-decade">₪0</span>
-          </div>
-        </div>
-        <p class="projection-note" data-i18n="projection_note">הקרנה להמחשה בלבד, לפי תשואה שנתית של 5%. לא ייעוץ השקעות.</p>
-      </div>
+    <!-- Logging a skip: a picture, a price, done. -->
+    <div class="screen scene" id="skip-form">
+      <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <h1 data-i18n="skip_form_question">על מה דילגת?</h1>
+      <div class="pic-grid" id="skip-categories"></div>
     </div>
+
+    <div class="screen scene" id="cost-screen">
+      <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <h1 data-i18n="cost_title">כמה זה עלה?</h1>
+      <div class="cost-art"><img id="cost-art" alt=""></div>
+      <div class="price">
+        <button class="ic-btn" onclick="nudgePrice(1)" data-i18n-aria="price_up" aria-label="להוסיף שקל"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="big-num" id="cost-value" onclick="togglePad()" aria-live="polite" aria-controls="cost-pad"></button>
+        <button class="ic-btn" onclick="nudgePrice(-1)" data-i18n-aria="price_down" aria-label="להוריד שקל"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      </div>
+      <div class="scene-sub" id="cost-sub"></div>
+      <div class="pad" id="cost-pad" hidden></div>
+      <p class="share-hint" id="cost-share-hint" hidden data-i18n="skip_share_note">משותף עם המעגל</p>
+      <button class="cta" id="cost-save" data-i18n="stack_cta" onclick="saveSkip()">דילגתי</button>
+    </div>
+
+    <!-- The year: the item that was just skipped, fifty-two times over. -->
+    <div class="screen scene year-screen" id="year-screen">
+      <button class="year-skip" onclick="endYear()" data-i18n-aria="aria_home" aria-label="חזרה למסך הבית"></button>
+      <div class="year-art" id="year-art" aria-hidden="true"></div>
+      <div class="big-num" id="year-sum" role="status"></div>
+      <div class="scene-sub" style="margin-bottom:0" data-i18n="year_sub">כל שבוע, שנה שלמה · תרחיש</div>
+    </div>
+
+    <!-- Behind the gear: large pictures, one label each. -->
+    <div class="screen scene" id="more-screen">
+      <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <h1 class="vh" data-i18n="more_title">עוד</h1>
+      <div class="pic-grid" id="more-grid"></div>
+    </div>
+
+    <dialog class="share-sheet" id="share-sheet" data-i18n-aria="share_week" aria-label="שיתוף השבוע">
+      <img id="share-preview" alt="">
+      <p data-i18n="share_only_this">רק התמונה הזו נשלחת</p>
+      <button class="cta" onclick="sendShare()" data-i18n="share_send">שיתוף</button>
+      <button class="share-close" onclick="document.getElementById('share-sheet').close()" data-i18n="share_close">סגירה</button>
+    </dialog>
 
     <!-- Purchase Form -->
     <div class="screen form-screen" id="purchase-form">
@@ -677,11 +677,9 @@
       <button class="btn-save" style="background: linear-gradient(135deg, var(--accent) 0%, #FF9B9B 100%);" data-i18n="btn_save_purchase" onclick="savePurchase()">שמור קנייה 🛒</button>
     </div>
 
-    <!-- History Screen -->
-
     <!-- Everything the home screen used to carry. The rule in the note is one
-         picture, one number, one action; the money, the twin, the goal and the
-         rest of the app live one tap away instead of underneath the picture. -->
+         picture, one number, one action; the total, the goal and logging a
+         purchase are reached from the account screen behind the gear. -->
     <div class="screen amounts-screen" id="amounts-screen">
       <div class="history-header">
         <div class="nav-btns"><button class="back-btn back-arrow" onclick="goBack()" aria-label="חזרה">→</button><button class="back-btn home-btn" onclick="goHome()" aria-label="בית">🏠</button></div>
@@ -692,25 +690,6 @@
         <div class="dash-saved-value" id="stat-saved">₪0</div>
         <div class="dash-units" id="dash-units" style="display:none;"></div>
         <div class="dash-projection" id="dash-projection" style="display:none;"></div>
-        <button type="button" class="dash-share" id="dash-share" style="display:none;" onclick="shareAchievement()">
-          <span data-i18n="btn_share_card">📤 שתפו את ההישג</span>
-        </button>
-      </div>
-
-      <div class="start-guide" id="start-guide" style="display:none;">
-        <div class="start-guide-title" id="start-guide-title">בוא נתחיל</div>
-        <button class="btn-save start-guide-cta" id="start-guide-cta" onclick="goTo('skip-form')">תעד דילוג ראשון</button>
-        <ul class="start-guide-list" id="start-guide-list"></ul>
-      </div>
-
-      <div class="twin-card" id="twin-card" style="display:none;">
-        <div class="twin-title" data-i18n="twin_title">אתה, והתאום שקנה הכל</div>
-        <div class="twin-sub" data-i18n="twin_sub">אותו אדם בדיוק — רק שהוא לא דילג על כלום</div>
-        <div id="twin-chart"></div>
-        <div class="twin-gap">
-          <span class="twin-gap-label" data-i18n="twin_gap_label">הפער שההחלטות שלך יצרו</span>
-          <span class="twin-gap-value" id="twin-gap-value">₪0</span>
-        </div>
       </div>
 
       <div class="goal-card" id="goal-card" style="display:none;">
@@ -737,16 +716,27 @@
       </div>
     </div>
 
-    <div class="screen history-screen" id="history-screen">
+    <div class="screen history-screen" id="twin-screen">
       <div class="history-header">
         <div class="nav-btns"><button class="back-btn back-arrow" onclick="goBack()" aria-label="חזרה">→</button><button class="back-btn home-btn" onclick="goHome()" aria-label="בית">🏠</button></div>
-        <h2 class="history-title" data-i18n="history_title">היסטוריה</h2>
+        <h2 class="history-title" data-i18n="more_twin">התאום</h2>
       </div>
-      <button class="settings-row-btn" onclick="goTo('activity-log-screen')">
-        <span data-i18n="activity_log_link">📋 יומן פעילות</span>
-        <span class="arrow">‹</span>
-      </button>
+      <div class="twin-card" id="twin-card" style="display:none;">
+        <div class="twin-title" data-i18n="twin_title">אתה, והתאום שקנה הכל</div>
+        <div class="twin-sub" data-i18n="twin_sub">אותו אדם בדיוק — רק שהוא לא דילג על כלום</div>
+        <div id="twin-chart"></div>
+        <div class="twin-gap">
+          <span class="twin-gap-label" data-i18n="twin_gap_label">הפער שההחלטות שלך יצרו</span>
+          <span class="twin-gap-value" id="twin-gap-value">₪0</span>
+        </div>
+      </div>
+    </div>
 
+    <div class="screen history-screen" id="leak-screen">
+      <div class="history-header">
+        <div class="nav-btns"><button class="back-btn back-arrow" onclick="goBack()" aria-label="חזרה">→</button><button class="back-btn home-btn" onclick="goHome()" aria-label="בית">🏠</button></div>
+        <h2 class="history-title" data-i18n="more_leaks">לאן הכסף הולך</h2>
+      </div>
       <div class="leak-card" id="leak-card" style="display:none;">
         <div class="leak-title" data-i18n="leak_title">מפת הדליפות</div>
         <div class="leak-sub" data-i18n="leak_sub">לאן הכסף באמת הולך — ואיפה כבר עצרת אותו</div>
@@ -757,6 +747,24 @@
         <div id="leak-rows"></div>
         <p class="leak-insight" id="leak-insight"></p>
       </div>
+        <button class="action-btn" onclick="goTo('purchase-form')">
+          <div class="action-icon purchase">🛒</div>
+          <div class="action-text">
+            <div class="action-title" data-i18n="action_add_purchase_title">הוסף קנייה</div>
+            <div class="action-desc" data-i18n="action_add_purchase_desc">תעד קנייה שביצעת</div>
+          </div>
+        </button>
+    </div>
+
+    <div class="screen history-screen" id="history-screen">
+      <div class="history-header">
+        <div class="nav-btns"><button class="back-btn back-arrow" onclick="goBack()" aria-label="חזרה">→</button><button class="back-btn home-btn" onclick="goHome()" aria-label="בית">🏠</button></div>
+        <h2 class="history-title" data-i18n="history_title">היסטוריה</h2>
+      </div>
+      <button class="settings-row-btn" onclick="goTo('activity-log-screen')">
+        <span data-i18n="activity_log_link">📋 יומן פעילות</span>
+        <span class="arrow">‹</span>
+      </button>
 
       <div class="history-list" id="history-list">
         <div class="history-empty">
@@ -934,7 +942,31 @@
         <h2 class="form-title" data-i18n="settings_title">הגדרות חשבון</h2>
       </div>
 
+      <div class="settings-section guest-only">
+        <button class="cta" data-i18n="guest_signup" onclick="goTo('terms-screen')">שמירת הערימה בחשבון</button>
+        <a href="#" class="welcome-login-link" style="display:block;text-align:center;" data-i18n="welcome_login_link" onclick="goTo('login-screen');return false;">יש לי כבר חשבון</a>
+      </div>
+
       <div class="settings-section">
+        <button class="settings-row-btn" onclick="goTo('amounts-screen')">
+          <span data-i18n="amounts_title">הסכומים</span>
+          <span class="arrow">‹</span>
+        </button>
+        <button class="settings-row-btn" onclick="goTo('history-screen')">
+          <span data-i18n="history_title">היסטוריה</span>
+          <span class="arrow">‹</span>
+        </button>
+        <button class="settings-row-btn" onclick="goTo('purchase-form')">
+          <span data-i18n="action_add_purchase_title">הוסף קנייה</span>
+          <span class="arrow">‹</span>
+        </button>
+        <button class="settings-row-btn" onclick="goTo('goal-screen')">
+          <span data-i18n="action_goal_title">יעד החיסכון שלי</span>
+          <span class="arrow">‹</span>
+        </button>
+      </div>
+
+      <div class="settings-section member-only">
         <div class="settings-section-title" data-i18n="section_profile">👤 פרופיל</div>
         <div class="form-group">
           <label class="form-label" data-i18n="label_name">שם מלא</label>
@@ -963,25 +995,25 @@
         <div class="settings-section-title" data-i18n="section_preferences">🎨 העדפות</div>
         <div class="form-group">
           <label class="form-label" data-i18n="label_language">שפה</label>
-          <select class="form-select" id="settings-language" onchange="applyLanguage(this.value)">
+          <select class="form-select" id="settings-language" onchange="chooseLanguage(this.value)">
             <option value="he" data-i18n="lang_he">עברית</option>
             <option value="en" data-i18n="lang_en">English</option>
           </select>
         </div>
-        <div class="brightness-row">
+        <div class="brightness-row member-only">
           <label data-i18n="theme_label">מצב תצוגה:</label>
           <div class="theme-toggle">
             <button type="button" class="theme-btn active" id="theme-btn-light" data-i18n="theme_light" onclick="setThemeChoice('light')">☀️ בהיר</button>
             <button type="button" class="theme-btn" id="theme-btn-dark" data-i18n="theme_dark" onclick="setThemeChoice('dark')">🌙 כהה</button>
           </div>
         </div>
-        <div class="brightness-row">
+        <div class="brightness-row member-only">
           <label><span data-i18n="brightness_label">בהירות מסך:</span> <span id="brightness-value">100%</span></label>
           <input type="range" class="brightness-slider" id="settings-brightness" min="60" max="130" step="5" value="100" oninput="previewBrightness(this.value)">
         </div>
       </div>
 
-      <button class="btn-save" data-i18n="btn_save_settings" onclick="saveAccountSettings()">שמור שינויים ✓</button>
+      <button class="btn-save member-only" data-i18n="btn_save_settings" onclick="saveAccountSettings()">שמור שינויים ✓</button>
 
       <div class="settings-section" style="margin-top:10px;">
         <div class="settings-section-title" data-i18n="section_info_share">ℹ️ מידע ושיתוף</div>
@@ -995,7 +1027,7 @@
         </button>
       </div>
 
-      <div class="settings-section">
+      <div class="settings-section member-only">
         <div class="settings-section-title" data-i18n="section_account">🔐 חשבון</div>
         <button class="settings-row-btn danger" onclick="resetApp()">
           <span data-i18n="btn_logout">🚪 התנתק והירשם מחדש</span>
@@ -1048,26 +1080,6 @@
 
     <!-- Brightness overlay -->
     <div class="brightness-overlay" id="brightness-overlay"></div>
-
-    <!-- Bottom Navigation -->
-    <nav class="bottom-nav" id="bottom-nav" style="display: none;">
-      <button class="nav-item active" onclick="goTo('dashboard')">
-        <span class="nav-icon">🏠</span>
-        <span class="nav-label" data-i18n="nav_home">בית</span>
-      </button>
-      <button class="nav-item" onclick="goTo('circle-screen')">
-        <span class="nav-icon">👥</span>
-        <span class="nav-label" data-i18n="nav_circle">מעגל</span>
-      </button>
-      <button class="nav-item" onclick="goTo('history-screen')">
-        <span class="nav-icon">📊</span>
-        <span class="nav-label" data-i18n="nav_history">היסטוריה</span>
-      </button>
-      <button class="nav-item" onclick="goTo('investment-screen')">
-        <span class="nav-icon">💡</span>
-        <span class="nav-label" data-i18n="nav_invest">השקעות</span>
-      </button>
-    </nav>
 
     <!-- Toast -->
     <div class="toast" id="toast"></div>
@@ -1291,9 +1303,40 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     const translations = {
       he: {
+        welcome_line: 'כל קנייה שדילגת עליה נוחתת כאן',
+        welcome_btn: 'מתחילים',
+        skip_form_question: 'על מה דילגת?',
+        first_question: 'על מה דילגת היום?',
+        home_title: 'השבוע שלך',
+        something_else: 'משהו אחר',
+        carousel_aria: 'בחירת פריט',
+        item_prev: 'הפריט הקודם',
+        item_next: 'הפריט הבא',
+        cost_title: 'כמה זה עלה?',
+        cost_last_time: 'כמו בפעם הקודמת',
+        price_up: 'להוסיף שקל',
+        price_down: 'להוריד שקל',
+        price_empty: 'להקליד מחיר',
+        pad_delete: 'מחיקת ספרה',
+        skip_share_note: 'משותף עם המעגל',
+        year_sub: 'כל שבוע, שנה שלמה · תרחיש',
+        more_title: 'עוד',
+        more_twin: 'התאום',
+        more_leaks: 'לאן הכסף הולך',
+        more_invest: 'השקעה',
+        more_circle: 'המעגל',
+        more_account: 'חשבון',
+        note_twin: 'התאום שלך כאן',
+        note_times: '{count} פעמים',
+        note_backup: 'לשמור את הערימה?',
+        guest_signup: 'שמירת הערימה בחשבון',
+        share_week: 'שיתוף השבוע',
+        share_only_this: 'רק התמונה הזו נשלחת',
+        share_send: 'שיתוף',
+        share_close: 'סגירה',
+        share_line: 'השבוע דילגתי על {count} קניות',
+        share_line_one: 'השבוע דילגתי על קנייה אחת',
         app_title: 'SKIPAPP - מעגל החיסכון החכם',
-        welcome_subtitle_html: 'מעגל החיסכון החכם 💚<br>דלגו על הוצאות קטנות ביחד עם המעגל שלכם, ותגשימו יעדים משותפים!',
-        welcome_btn: 'בואו נתחיל! 🚀',
         welcome_login_link: 'יש לי כבר חשבון',
         terms_title: '📜 תנאי שימוש',
         terms_content_html: `
@@ -1341,8 +1384,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         register_here: 'הירשם/י כאן',
         greeting: 'שלום,',
         stat_saved: 'נחסך',
-        action_add_skip_title: 'הוסף דילוג',
-        action_add_skip_desc: 'תעד קנייה שדילגת עליה',
         action_add_purchase_title: 'הוסף קנייה',
         action_add_purchase_desc: 'תעד קנייה שביצעת',
         action_circle_title: 'המעגל שלי',
@@ -1353,11 +1394,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         action_history_desc: 'צפה בכל הפעילות שלך',
         action_invest_title: 'אפיקי השקעה',
         action_invest_desc: 'למד איך להשקיע את החיסכון',
-        skip_form_title: 'הוסף דילוג',
-        skip_form_question: 'על מה דילגת היום?',
         label_desc: 'תיאור קצר',
         placeholder_skip_desc: 'לדוגמה: קפה בבוקר',
-        skip_share_note: 'אם את/ה במעגל, הדילוג הזה ישותף עם חברי המעגל שלך 💚',
         btn_save_skip: 'שמור דילוג ✓',
         purchase_form_title: 'הוסף קנייה',
         purchase_form_question: 'מה קנית היום?',
@@ -1392,10 +1430,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         btn_qr: '📱 קוד QR',
         qr_caption: 'סרקו עם המצלמה והצטרפו מיד',
         toast_qr_error: 'לא הצלחנו ליצור קוד QR',
-        projection_head: 'זה נראה קטן. הנה מה שהוא שווה:',
-        projection_year_label: 'פעם בשבוע, במשך שנה',
-        projection_decade_label: 'מושקע, אחרי 10 שנים',
-        projection_note: 'הקרנה להמחשה בלבד, לפי תשואה שנתית של 5%. לא ייעוץ השקעות.',
         dash_units: 'זה {count} × {name}',
         dash_projection: 'בקצב הנוכחי שלך: {amount} בשנה',
         invest_lead: 'כך נראה חיסכון קבוע לאורך זמן',
@@ -1428,20 +1462,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         leak_insight_large: 'הדליפה הגדולה שלך היא {cat}: {total} ב-{count} קניות, בממוצע {avg} כל אחת. כאן דווקא הסכום הבודד הוא מה שמכביד.',
         leak_insight_drip_beats_lump: '{drip} עלתה לך {dripTotal} ב-{count} קניות קטנות של {dripAvg} בממוצע — יותר מ{lump}, ששם הוצאת {lumpTotal} בפעם-פעמיים. זה בדיוק מה שקשה לראות בלי לתעד.',
         leak_insight_frequent: 'הדליפה הגדולה שלך היא {cat}: {total} ב-{count} קניות, בממוצע {avg} כל אחת. לא הסכום מכאיב, אלא התדירות.',
-        start_title_new: 'שלוש תצוגות ממתינות לנתונים שלך',
-        start_title_progress: 'עוד קצת ונפתחות לך תצוגות נוספות',
-        start_cta_first: '✏️ תעד דילוג ראשון',
-        start_cta_more: '✏️ תעד עוד דילוג',
-        start_line_units: 'כמה קפה, או כל דבר אחר, שווה הסכום שחסכת? אחרי שלושה תיעודים של אותו פריט נחשב לפי המחיר שלך.',
-        start_line_leak: 'איפה הכסף מצטבר? אחרי ארבעה תיעודים יוצג הפירוט לפי קטגוריות, במסך ההיסטוריה.',
-        start_line_twin: 'מה היה קורה אילו קנית הכול? אחרי חמישה דילוגים על פני שבוע לפחות תופיע כאן ההשוואה.',
-        btn_share_card: '📤 שתפו את ההישג',
-        share_line_units: 'ויתרתי על {count} × {name}',
-        share_line_count: 'דילגתי על {count} קניות',
-        share_line_generic: 'התחלתי לעקוב אחרי מה שאני לא קונה',
-        share_period: 'ב-{days} הימים האחרונים',
         share_message: 'עוקב אחרי מה שאני לא קונה. מצטרף/ת?',
-        toast_share_need_data: 'תעדו עוד כמה דילוגים ויהיה מה לשתף',
         toast_share_downloaded: 'התמונה הורדה — אפשר לשתף אותה מאיפה שתרצו',
         toast_share_error: 'לא הצלחנו ליצור את התמונה',
         stack_count: '{count} דילוגים השבוע',
@@ -1451,9 +1472,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         amounts_title: 'הסכומים',
         stack_by_days: 'לפי ימים',
         stack_back_to_pile: 'חזרה לערימה',
-        stack_empty: 'הערימה שלך מתחילה בדילוג הראשון',
-        stack_aria: 'ערימה של {count} פריטים שדילגת עליהם השבוע. לחצו כדי לפרוש אותם לפי ימים.',
-        stack_aria_none: 'עוד אין פריטים בערימה השבוע',
         weekday_initials: 'א,ב,ג,ד,ה,ו,ש',
         circle_join_title: '🤝 הצטרף למעגל קיים',
         placeholder_invite_code: 'קוד הזמנה',
@@ -1526,10 +1544,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         toast_reauth_wrong_password: 'סיסמה שגויה, נסה/י שוב',
         toast_deleting_account: 'מוחק חשבון…',
         settings_terms_title: 'הוראות שימוש',
-        nav_home: 'בית',
-        nav_circle: 'מעגל',
-        nav_history: 'היסטוריה',
-        nav_invest: 'השקעות',
         toast_accept_terms: 'יש לאשר את תנאי השימוש',
         toast_welcome: 'ברוך הבא, {name}! 🎉',
         toast_fill_all: 'נא למלא את כל השדות',
@@ -1547,7 +1561,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         toast_choose_category: 'נא לבחור קטגוריה',
         toast_enter_amount: 'נא להזין סכום',
         toast_desc_moderation: 'התיאור לא עומד בכללי הקהילה, נא לנסח מחדש',
-        toast_skip_saved: 'דילוג נשמר! ✓',
         toast_purchase_saved: 'קנייה נרשמה 🛒',
         toast_circle_name_required: 'נא להזין שם למעגל',
         toast_circle_name_moderation: 'שם לא הולם, נא לבחור שם אחר',
@@ -1585,9 +1598,40 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         feed_amount_template: 'חסכ/ה ₪{amount}'
       },
       en: {
+        welcome_line: 'Everything you skip lands here',
+        welcome_btn: 'Start',
+        skip_form_question: 'What did you skip?',
+        first_question: 'What did you skip today?',
+        home_title: 'Your week',
+        something_else: 'Something else',
+        carousel_aria: 'Choose an item',
+        item_prev: 'Previous item',
+        item_next: 'Next item',
+        cost_title: 'What did it cost?',
+        cost_last_time: 'Same as last time',
+        price_up: 'Add one shekel',
+        price_down: 'Take off one shekel',
+        price_empty: 'Enter a price',
+        pad_delete: 'Delete digit',
+        skip_share_note: 'Shared with your circle',
+        year_sub: 'Every week, for a year · scenario',
+        more_title: 'More',
+        more_twin: 'The twin',
+        more_leaks: 'Where money goes',
+        more_invest: 'Investing',
+        more_circle: 'The circle',
+        more_account: 'Account',
+        note_twin: 'Your twin is here',
+        note_times: '{count} times',
+        note_backup: 'Keep your pile safe?',
+        guest_signup: 'Save my pile to an account',
+        share_week: 'Share this week',
+        share_only_this: 'Only this picture is sent',
+        share_send: 'Share',
+        share_close: 'Close',
+        share_line: 'I skipped {count} purchases this week',
+        share_line_one: 'I skipped one purchase this week',
         app_title: 'SKIPAPP - Smart Savings Circle',
-        welcome_subtitle_html: 'The smart savings circle 💚<br>Skip small expenses together with your circle, and reach shared goals!',
-        welcome_btn: "Let's start! 🚀",
         welcome_login_link: 'I already have an account',
         terms_title: '📜 Terms of Use',
         terms_content_html: `
@@ -1635,8 +1679,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         register_here: 'Sign up here',
         greeting: 'Hello,',
         stat_saved: 'Saved',
-        action_add_skip_title: 'Add a skip',
-        action_add_skip_desc: 'Log a purchase you skipped',
         action_add_purchase_title: 'Add a purchase',
         action_add_purchase_desc: 'Log a purchase you made',
         action_circle_title: 'My circle',
@@ -1647,11 +1689,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         action_history_desc: 'View all your activity',
         action_invest_title: 'Investment options',
         action_invest_desc: 'Learn how to invest your savings',
-        skip_form_title: 'Add a skip',
-        skip_form_question: 'What did you skip today?',
         label_desc: 'Short description',
         placeholder_skip_desc: 'e.g. Morning coffee',
-        skip_share_note: "If you're in a circle, this skip will be shared with your circle members 💚",
         btn_save_skip: 'Save skip ✓',
         purchase_form_title: 'Add a purchase',
         purchase_form_question: 'What did you buy today?',
@@ -1686,10 +1725,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         btn_qr: '📱 QR code',
         qr_caption: 'Scan with the camera and join right away',
         toast_qr_error: 'We could not create a QR code',
-        projection_head: 'It looks small. Here is what it is worth:',
-        projection_year_label: 'Once a week, for a year',
-        projection_decade_label: 'Invested, after 10 years',
-        projection_note: 'An illustration only, assuming a 5% annual return. Not investment advice.',
         dash_units: "That's {count} × {name}",
         dash_projection: 'At your current rate: {amount} a year',
         invest_lead: 'This is how steady saving grows over time',
@@ -1722,20 +1757,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         leak_insight_large: 'Your biggest leak is {cat}: {total} across {count} purchases, averaging {avg} each. Here it is the size of each one that weighs.',
         leak_insight_drip_beats_lump: '{drip} cost you {dripTotal} across {count} small purchases averaging {dripAvg} — more than {lump}, where you spent {lumpTotal} in one or two. That is exactly what is hard to see without recording it.',
         leak_insight_frequent: 'Your biggest leak is {cat}: {total} across {count} purchases, averaging {avg} each. It is not the size that hurts, it is how often.',
-        start_title_new: 'Three views are waiting for your data',
-        start_title_progress: 'A little more and the next view opens',
-        start_cta_first: '✏️ Log your first skip',
-        start_cta_more: '✏️ Log another skip',
-        start_line_units: 'How many coffees, or anything else, is your total worth? After three records of the same item we work it out at your price.',
-        start_line_leak: 'Where does the money gather? After four records you get the breakdown by category, on the history screen.',
-        start_line_twin: 'What if you had bought it all? After five skips over at least a week, the comparison appears here.',
-        btn_share_card: '📤 Share this',
-        share_line_units: 'I passed on {count} × {name}',
-        share_line_count: 'I skipped {count} purchases',
-        share_line_generic: 'I started tracking what I do not buy',
-        share_period: 'over the last {days} days',
         share_message: 'Tracking what I don\'t buy. Want to join?',
-        toast_share_need_data: 'Log a few more skips and there will be something to share',
         toast_share_downloaded: 'Image saved — share it from wherever you like',
         toast_share_error: 'We could not create the image',
         stack_count: '{count} skips this week',
@@ -1745,9 +1767,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         amounts_title: 'Amounts',
         stack_by_days: 'By day',
         stack_back_to_pile: 'Back to the pile',
-        stack_empty: 'Your pile starts with the first skip',
-        stack_aria: 'A pile of {count} things you skipped this week. Press to lay them out by day.',
-        stack_aria_none: 'Nothing in the pile yet this week',
         weekday_initials: 'S,M,T,W,T,F,S',
         circle_join_title: '🤝 Join an existing circle',
         placeholder_invite_code: 'Invite code',
@@ -1820,10 +1839,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         toast_reauth_wrong_password: 'Incorrect password, please try again',
         toast_deleting_account: 'Deleting account…',
         settings_terms_title: 'Terms of use',
-        nav_home: 'Home',
-        nav_circle: 'Circle',
-        nav_history: 'History',
-        nav_invest: 'Invest',
         toast_accept_terms: 'Please agree to the terms of use',
         toast_welcome: 'Welcome, {name}! 🎉',
         toast_fill_all: 'Please fill in all fields',
@@ -1841,7 +1856,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         toast_choose_category: 'Please choose a category',
         toast_enter_amount: 'Please enter an amount',
         toast_desc_moderation: 'The description does not meet community guidelines, please rephrase',
-        toast_skip_saved: 'Skip saved! ✓',
         toast_purchase_saved: 'Purchase logged 🛒',
         toast_circle_name_required: 'Please enter a circle name',
         toast_circle_name_moderation: 'Inappropriate name, please choose another',
@@ -1909,10 +1923,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
         el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
       });
+      document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+        el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
+      });
       document.querySelectorAll('[data-i18n-title]').forEach(el => {
         el.setAttribute('title', t(el.getAttribute('data-i18n-title')));
       });
 
+      document.getElementById('reg-language').value = currentLang;
+      buildPictures();
       renderInviteBanner();
 
       // The back arrow points the way "back" reads in each direction.
@@ -1932,6 +1951,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         renderFeed(lastFeedPosts);
       }
       if (document.getElementById('goal-screen').classList.contains('active')) updateGoalScreen();
+    }
+
+    // Before there is an account the choice has nowhere else to live.
+    function chooseLanguage(lang) {
+      applyLanguage(lang);
+      if (!app.user) { app.language = currentLang; save(); }
     }
 
     // ========== INVITE LINKS ==========
@@ -2051,7 +2076,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (navHistory.length > 50) navHistory.shift();
       }
 
-      if (screenId === 'skip-form') hideSkipProjection();
+      clearTimeout(noteTimer);
+      clearTimeout(yearTimer);
+      document.getElementById('home-note').hidden = true;
       if (screenId === 'investment-screen') setTimeout(openInvestment, 0);
 
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -2062,25 +2089,34 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // Track screen view
       trackEvent('screen_view', { screen_name: screenId });
 
-      // Show/hide bottom nav
-      const showNav = ['dashboard', 'circle-screen', 'history-screen', 'investment-screen'].includes(screenId);
-      document.getElementById('bottom-nav').style.display = showNav ? 'flex' : 'none';
-      target.classList.toggle('has-nav', showNav);
-
-      // Update active nav item
-      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
-      const navMap = { 'dashboard': 0, 'circle-screen': 1, 'history-screen': 2, 'investment-screen': 3 };
-      if (navMap[screenId] !== undefined) {
-        document.querySelectorAll('.nav-item')[navMap[screenId]].classList.add('active');
-      }
-
       // Update data displays
       if (screenId === 'dashboard') updateDashboard();
       if (screenId === 'history-screen') updateHistory();
+      if (screenId === 'welcome-screen') renderWelcome();
+      if (screenId === 'more-screen') renderMore();
+      if (screenId === 'twin-screen') renderTwinChart();
+      if (screenId === 'leak-screen') renderLeakMap();
       if (screenId === 'circle-screen') updateCircleScreen();
       if (screenId === 'goal-screen') updateGoalScreen();
       if (screenId === 'settings-screen') updateSettingsScreen();
       if (screenId === 'activity-log-screen') updateActivityLogScreen();
+    }
+
+    // The first run goes straight to the home screen: an account is only needed
+    // to back the pile up or to join a circle, and both ask for it themselves.
+    // Someone holding an invite wants the circle, so they sign up first.
+    function beginApp() {
+      if (pendingInvite) { goTo('terms-screen'); return; }
+      app.started = true;
+      save();
+      trackEvent('started_without_account');
+      goTo('dashboard');
+    }
+
+    function leaveEntry() {
+      // Turning back is declining: the next launch goes home, not to the invite.
+      if (app.started || app.user) { clearPendingInvite(); goBack(); return; }
+      goTo('welcome-screen', true);
     }
 
     // ========== TERMS ==========
@@ -2300,22 +2336,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       };
     }
 
-    function renderSkipProjection(amount) {
-      const box = document.getElementById('skip-projection');
-      if (!box) return;
-
-      const p = projectSkip(amount);
-      document.getElementById('skip-projection-amount').textContent = money(p.amount);
-      document.getElementById('skip-projection-year').textContent = money(p.perYear);
-      document.getElementById('skip-projection-decade').textContent = money(p.inTenYears);
-      box.style.display = 'block';
-    }
-
-    function hideSkipProjection() {
-      const box = document.getElementById('skip-projection');
-      if (box) box.style.display = 'none';
-    }
-
     // The dashboard line underneath the headline number.
     function renderDashboardProjection() {
       const line = document.getElementById('dash-projection');
@@ -2341,7 +2361,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       drink:     { src: 'items/drink.webp',     scale: 0.78 },
       food:      { src: 'items/food.webp',      scale: 0.88 },
       shopping:  { src: 'items/shopping.webp',  scale: 1.00 },
-      transport: { src: 'items/transport.webp', scale: 0.62 },
+      transport: { src: 'items/transport.webp', scale: 0.62, flat: true },
       fun:       { src: 'items/fun.webp',       scale: 0.92 },
       other:     { src: 'items/other.webp',     scale: 1.00 }
     };
@@ -2419,57 +2439,62 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       };
     }
 
-    function renderStack(justAdded) {
-      const stage = document.getElementById('stack-stage');
-      if (!stage) return;
+    // A flat item, like the car key, disappears behind anything that stands up,
+    // so it never gets a place behind one: flat items take the front.
+    function pileOrder(skips) {
+      const flat = s => !!itemArt(s.category).flat;
+      return skips.filter(s => !flat(s)).concat(skips.filter(flat));
+    }
 
+    function pileZoom(count) {
+      return count <= 1 ? 1.9 : count <= 3 ? 1.15 : count <= 8 ? 1 : 0.92;
+    }
+
+    // What the pile shows. A quiet week keeps the last pile, greyed, so the
+    // screen is never blank on a Sunday morning.
+    function pileContents() {
       const current = weekSkips();
-      const faded = current.length === 0;
-      const shown = (faded ? lastWeekSkips() : current).slice(-STACK_MAX);
+      if (current.length) return { shown: current.slice(-STACK_MAX), faded: false, count: current.length };
+      const earlier = lastWeekSkips();
+      return { shown: (earlier.length ? earlier : (app.skips || []).slice(-8)).slice(-STACK_MAX), faded: true, count: 0 };
+    }
+
+    function renderStack() {
+      const stage = document.getElementById('stack-stage');
       const pile = document.getElementById('stack-pile');
+      const { shown, faded, count } = pileContents();
+      stage.classList.toggle('is-faded', faded);
 
-      // An empty first week still gets a pile: last week's, greyed, so the
-      // screen is never blank on a Sunday morning.
-      stage.classList.toggle('is-faded', faded && shown.length > 0);
-      stage.classList.toggle('is-empty', shown.length === 0);
+      // The pile is laid out for a 350 by 250 stage and scaled to the real one.
+      const w = stage.clientWidth || 342, h = stage.clientHeight || 300;
+      const zoom = pileZoom(shown.length) * Math.max(0.7, Math.min(1.35, w / 350, h / 250));
+      const tall = (shown.length <= 4 ? 150 : 230) * zoom;
+      pile.style.setProperty('--zoom', zoom.toFixed(3));
+      pile.style.setProperty('--floor', Math.max(0, (h - tall) * 0.3).toFixed(0) + 'px');
 
-      // One item fills the frame; a full week sits back. The pile grows
-      // downward from a fixed floor either way.
-      const zoom = shown.length <= 1 ? 1.35 : shown.length <= 3 ? 1.12
-                 : shown.length <= 8 ? 0.98 : 0.84;
-      pile.style.setProperty('--zoom', zoom);
-
-      pile.innerHTML = shown.map((skip, i) => {
+      pile.innerHTML = pileOrder(shown).map((skip, i) => {
         const { dx, lift, rot, scale, z } = pilePosition(i, shown.length, Number(skip.id) || i);
-        const fresh = justAdded && i === shown.length - 1 ? ' is-dropping' : '';
         const label = (skip.description || '').trim() || categoryLabel(skip.category);
         const art = itemArt(skip.category);
-        // The shadow is its own element and never inherits the item's transform.
-        // That is the whole trick: while the item is falling the shadow stays on
-        // the thing below it, wide and pale, and only tightens on contact.
-        return `<div class="stack-slot${fresh}"
-                     style="--dx:${dx.toFixed(1)}px; --lift:${lift}px; --rot:${rot.toFixed(1)}deg;
+        // The shadow is its own element and never inherits the item's tilt: it
+        // stays on the floor, which is what makes the item sit on it.
+        return `<div class="stack-slot"
+                     style="--dx:${dx.toFixed(1)}px; --lift:${lift.toFixed(1)}px; --rot:${rot.toFixed(1)}deg;
                             --scale:${(art.scale * scale).toFixed(3)}; z-index:${z}">
                   <span class="stack-shadow" aria-hidden="true"></span>
-                  <img class="stack-item" src="${art.src}" alt="${label}"
-                       draggable="false" decoding="async"
-                       ${i < shown.length - 4 ? 'loading="lazy"' : ''}>
+                  <img class="stack-item" src="${art.src}" alt="${escapeHtml(label)}" draggable="false" decoding="async">
                 </div>`;
       }).join('');
 
       document.getElementById('stack-count').textContent =
-        current.length === 0 ? t('stack_count_none')
-        : current.length === 1 ? t('stack_count_one')
-        : t('stack_count', { count: current.length });
+        count === 0 ? t('stack_count_none')
+        : count === 1 ? t('stack_count_one')
+        : t('stack_count', { count });
 
-      stage.setAttribute('aria-label', current.length
-        ? t('stack_aria', { count: current.length })
-        : t('stack_aria_none'));
-
-      const toggle = document.getElementById('stack-toggle');
-      if (toggle) toggle.classList.toggle('is-hidden', shown.length === 0);
-
-      if (shelfOpen) renderShelf();
+      // With nothing this week there are no days to lay out.
+      document.getElementById('stack-toggle-hint').hidden = count === 0;
+      if (count === 0) shelfOpen = false;
+      renderShelfState();
     }
 
     // The shelf answers a question the pile cannot: was this one busy day, or
@@ -2492,7 +2517,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const last = items[items.length - 1];
         const art = last
           ? `<img class="shelf-item" src="${itemArt(last.category).src}"
-                  alt="${(last.description || '').trim() || categoryLabel(last.category)}"
+                  alt="${escapeHtml((last.description || '').trim() || categoryLabel(last.category))}"
                   draggable="false" decoding="async" loading="lazy">`
           : '<span class="shelf-blank" aria-hidden="true"></span>';
         const badge = items.length > 1 ? `<span class="shelf-badge">${items.length}</span>` : '';
@@ -2503,158 +2528,313 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }).join('');
     }
 
-    function toggleShelf() {
+    function renderShelfState() {
       const stage = document.getElementById('stack-stage');
-      if (!stage || stage.classList.contains('is-empty')) return;
-      shelfOpen = !shelfOpen;
       if (shelfOpen) renderShelf();
       stage.classList.toggle('shelf-open', shelfOpen);
-      stage.setAttribute('aria-expanded', String(shelfOpen));
-      const toggle = document.getElementById('stack-toggle');
-      if (toggle) {
-        toggle.setAttribute('aria-expanded', String(shelfOpen));
-        document.getElementById('stack-toggle-text').textContent =
-          t(shelfOpen ? 'stack_back_to_pile' : 'stack_by_days');
-      }
-      if (shelfOpen) trackEvent('stack_shelf_opened');
+      document.getElementById('stack-pile').setAttribute('aria-hidden', String(shelfOpen));
+      document.getElementById('stack-shelf').setAttribute('aria-hidden', String(!shelfOpen));
+      document.getElementById('stack-toggle').setAttribute('aria-expanded', String(shelfOpen));
+      document.getElementById('stack-toggle-text').textContent = t(shelfOpen ? 'stack_back_to_pile' : 'stack_by_days');
+      document.getElementById('home-share').hidden = !shelfOpen;
     }
 
-    // ========== SHARE CARD ==========
-    // Sharing is the only organic reach this app has, and a screenshot of the
-    // dashboard would expose what the person actually spends. So the card
-    // carries a choice, never a sum: no shekel figure appears on it anywhere.
-    const SHARE_W = 1080, SHARE_H = 1080;
+    function toggleShelf() {
+      if (!weekSkips().length) return;
+      shelfOpen = !shelfOpen;
+      renderShelfState();
+      if (shelfOpen) {
+        clearTimeout(noteTimer);
+        document.getElementById('home-note').hidden = true;
+        trackEvent('stack_shelf_opened');
+      }
+    }
 
-    // What this person can honestly say, in descending order of interest.
-    function shareHeadline() {
+    // ========== HOME ==========
+    const CATEGORIES = ['drink', 'food', 'shopping', 'transport', 'fun', 'other'];
+    const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let carouselCategory = 'drink';
+
+    // The carousel and the picture grid only change with the language.
+    function buildPictures() {
+      const carousel = document.getElementById('carousel');
+      carousel.innerHTML = CATEGORIES.map(c =>
+        `<div class="slide" data-category="${c}"><img src="${STACK_ITEMS[c].src}" alt="" draggable="false">${categoryLabel(c)}</div>`).join('');
+      carousel.onscroll = markSlide;
+      carousel.onkeydown = e => {
+        const step = { ArrowLeft: 1, ArrowRight: -1 }[e.key];
+        if (step) { e.preventDefault(); stepCarousel(step); }
+      };
+      document.getElementById('skip-categories').innerHTML = CATEGORIES.map(c =>
+        `<button onclick="openCost('${c}')"><img src="${STACK_ITEMS[c].src}" alt="" draggable="false">${categoryLabel(c)}</button>`).join('');
+      document.getElementById('cost-pad').innerHTML = ['1','2','3','4','5','6','7','8','9','.','0','del'].map(k => k === 'del'
+        ? `<button onclick="pressPad('del')" aria-label="${t('pad_delete')}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/></svg></button>`
+        : `<button onclick="pressPad('${k}')">${k}</button>`).join('');
+    }
+
+    function markSlide() {
+      const carousel = document.getElementById('carousel');
+      if (!carousel.clientWidth) return;
+      const box = carousel.getBoundingClientRect();
+      const slides = Array.from(carousel.children);
+      const off = s => {
+        const r = s.getBoundingClientRect();
+        return Math.abs(r.left + r.width / 2 - box.left - box.width / 2);
+      };
+      const nearest = slides.reduce((a, b) => off(b) < off(a) ? b : a);
+      slides.forEach(s => {
+        s.classList.toggle('on', s === nearest);
+        s.setAttribute('aria-hidden', String(s !== nearest));
+      });
+      carouselCategory = nearest.dataset.category;
+      const i = slides.indexOf(nearest);
+      document.getElementById('car-prev').style.visibility = i ? '' : 'hidden';
+      document.getElementById('car-next').style.visibility = i < slides.length - 1 ? '' : 'hidden';
+    }
+
+    function stepCarousel(step) {
+      const slide = document.getElementById('carousel').children[CATEGORIES.indexOf(carouselCategory) + step];
+      if (slide) slide.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+    }
+
+    function renderHome() {
+      const first = !(app.skips || []).length;
+      const title = document.getElementById('home-title');
+      title.textContent = t(first ? 'first_question' : 'home_title');
+      title.className = first ? 'home-title' : 'vh';
+      document.getElementById('carousel').hidden = !first;
+      document.getElementById('car-nav').hidden = !first;
+      document.getElementById('stack-stage').hidden = first;
+      document.getElementById('stack-toggle').hidden = first;
+      if (first) {
+        document.getElementById('home-share').hidden = true;
+        const slide = document.getElementById('carousel').children[CATEGORIES.indexOf(carouselCategory)];
+        if (slide) slide.scrollIntoView({ inline: 'center', block: 'nearest' });
+        markSlide();
+      } else {
+        renderStack();
+      }
+      scheduleNote();
+    }
+
+    // On the first day the item in the middle of the screen is the choice.
+    function startSkip() {
+      if ((app.skips || []).length) goTo('skip-form'); else openCost(carouselCategory);
+    }
+
+    // ========== NOTES ==========
+    // Like a hint on a map: one picture and up to four words, at most one a day,
+    // and only when there is something new. A tap opens it; ignoring it is fine.
+    const NOTE_MILESTONES = [4, 10, 25, 50, 100, 200, 500];
+    let noteTimer = null;
+
+    function pendingNote() {
+      const seen = (app.notes && app.notes.seen) || {};
       const skips = app.skips || [];
       if (!skips.length) return null;
+      const latest = skips[skips.length - 1].category;
 
-      const days = (() => {
-        const times = skips.map(s => new Date(s.date).getTime()).filter(n => !isNaN(n));
-        if (!times.length) return null;
-        return Math.max(1, Math.round((Date.now() - Math.min(...times)) / 86400000));
-      })();
+      if (!seen.twin && twinSeries()) return { key: 'twin', category: latest, text: t('note_twin'), to: 'twin-screen' };
 
-      const unit = unitEquivalent();
-      if (unit) {
-        return { line: t('share_line_units', { count: unit.count, name: unit.name }), days };
+      if (skips.length + (app.purchases || []).length >= LEAK_MIN_RECORDS) {
+        const counts = {};
+        skips.forEach(s => { counts[s.category] = (counts[s.category] || 0) + 1; });
+        const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+        const reached = NOTE_MILESTONES.filter(m => m <= counts[top]).pop();
+        const key = `times:${top}:${reached}`;
+        if (reached && !seen[key]) {
+          return { key, category: top, text: t('note_times', { count: counts[top] }), to: 'leak-screen' };
+        }
       }
-      if (skips.length >= 2) {
-        return { line: t('share_line_count', { count: skips.length }), days };
+
+      // Without an account the pile lives only on this phone.
+      if (!seen.backup && !app.user && isFirebaseReady() && skips.length >= 3) {
+        return { key: 'backup', category: latest, text: t('note_backup'), to: 'settings-screen' };
       }
       return null;
     }
 
-    function drawShareCard(ctx) {
-      const palette = ['#B5EAD7', '#C7CEEA', '#FFE5B4'];
-      const bg = ctx.createLinearGradient(0, 0, SHARE_W, SHARE_H);
-      bg.addColorStop(0, palette[0]);
-      bg.addColorStop(0.55, palette[1]);
-      bg.addColorStop(1, palette[2]);
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, SHARE_W, SHARE_H);
+    function scheduleNote() {
+      clearTimeout(noteTimer);
+      const today = new Date().toDateString();
+      const button = document.getElementById('home-note');
+      if (!button.hidden || (app.notes && app.notes.day === today) || !pendingNote()) return;
 
-      // Inner panel, so the text never sits straight on the gradient.
-      const m = 70, r = 56;
-      const x = m, y = m, w = SHARE_W - m * 2, h = SHARE_H - m * 2;
-      ctx.fillStyle = 'rgba(255,255,255,0.93)';
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-      ctx.fill();
-
-      const head = shareHeadline();
-      const mid = SHARE_W / 2;
-      ctx.textAlign = 'center';
-      ctx.direction = currentLang === 'he' ? 'rtl' : 'ltr';
-
-      // The mark: a coin with an arc jumping it, as on the welcome screen.
-      ctx.strokeStyle = '#8FD9BE';
-      ctx.lineWidth = 22;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(mid - 150, 400);
-      ctx.bezierCurveTo(mid - 130, 170, mid + 130, 170, mid + 150, 400);
-      ctx.stroke();
-      ctx.fillStyle = '#8FD9BE';
-      ctx.beginPath();
-      ctx.arc(mid, 372, 52, 0, Math.PI * 2);
-      ctx.fill();
-      // The coin carries the shekel glyph, as the app's own mark does.
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '700 54px system-ui, -apple-system, "Segoe UI", sans-serif';
-      ctx.fillText('\u20AA', mid, 392);
-
-      ctx.fillStyle = '#333333';
-      ctx.font = '700 76px system-ui, -apple-system, "Segoe UI", sans-serif';
-      const headLines = wrapCanvasText(ctx, head ? head.line : t('share_line_generic'),
-                                       mid, 580, w - 140, 96);
-
-      if (head && head.days) {
-        ctx.fillStyle = '#666670';
-        ctx.font = '500 40px system-ui, -apple-system, "Segoe UI", sans-serif';
-        ctx.fillText(t('share_period', { days: head.days }),
-                     mid, 580 + (headLines * 96) / 2 + 70);
-      }
-
-      ctx.fillStyle = '#333333';
-      ctx.font = '800 46px system-ui, -apple-system, "Segoe UI", sans-serif';
-      ctx.direction = 'ltr';
-      ctx.fillText('SKIPAPP', mid, 905);
-      ctx.fillStyle = '#666670';
-      ctx.font = '400 30px system-ui, -apple-system, "Segoe UI", sans-serif';
-      ctx.fillText('eliranroffe1990.github.io/skip-app', mid, 955);
+      noteTimer = setTimeout(() => {
+        const note = pendingNote();
+        if (!note || shelfOpen || !document.getElementById('dashboard').classList.contains('active')) return;
+        app.notes = { day: today, seen: { ...((app.notes && app.notes.seen) || {}), [note.key]: true } };
+        save();
+        button.innerHTML = `<img src="${itemArt(note.category).src}" alt="">${escapeHtml(note.text)}`;
+        button.onclick = () => goTo(note.to);
+        button.hidden = false;
+        trackEvent('home_note_shown', { note: note.key.split(':')[0] });
+        noteTimer = setTimeout(() => {
+          if (document.activeElement !== button) button.hidden = true;
+        }, 7000);
+      }, 900);
     }
 
-    function wrapCanvasText(ctx, text, centreX, startY, maxWidth, lineHeight) {
-      const words = String(text).split(' ');
-      const lines = [];
-      let line = '';
-      words.forEach(word => {
-        const attempt = line ? line + ' ' + word : word;
-        if (ctx.measureText(attempt).width > maxWidth && line) { lines.push(line); line = word; }
-        else { line = attempt; }
-      });
-      if (line) lines.push(line);
-      // Keep the block centred on startY however many lines it needs.
-      const top = startY - ((lines.length - 1) * lineHeight) / 2;
-      lines.forEach((l, i) => ctx.fillText(l, centreX, top + i * lineHeight));
-      return lines.length;
+    // ========== FIRST RUN ==========
+    function renderWelcome() {
+      const host = document.getElementById('welcome-art');
+      const W = host.clientWidth, H = host.clientHeight;
+      if (!W || !H) return;
+      const u = Math.min(W * 0.56, H * 0.5), floor = H * 0.72, cx = W / 2;
+      // Back to front: [category, size, centre x, floor y]
+      const items = [
+        ['food', 0.9, -0.5, -0.24], ['shopping', 1, 0.44, -0.12], ['drink', 0.78, -0.12, 0.16]
+      ];
+      host.innerHTML = items.map(([c, size, x, y]) => {
+        const w = u * size, left = cx + x * u, base = floor + y * u;
+        return `<span class="art-shadow" style="left:${left - w * 0.36}px;top:${base - w * 0.09}px;width:${w * 0.8}px;height:${w * 0.13}px"></span>
+                <img class="art" alt="" src="${STACK_ITEMS[c].src}" style="width:${w}px;height:${w}px;left:${left - w / 2}px;top:${base - w * 0.94}px">`;
+      }).join('');
+      if (reducedMotion()) return;
+      host.querySelectorAll('.art').forEach((el, i) => dropIn(el, el.previousElementSibling, i * 160));
     }
 
-    function shareCanvas() {
+    // An item falling: the shadow stays on the floor, wide and pale while the
+    // item is in the air, tight and dark the moment it lands.
+    function dropIn(item, shadow, delay) {
+      const timing = { duration: 620, delay: delay || 0, fill: 'backwards', easing: 'cubic-bezier(.3,1.05,.4,1)' };
+      item.animate([
+        { opacity: 0, transform: 'translateY(-170px) rotate(-14deg)' },
+        { opacity: 1, transform: 'none', offset: 0.62 },
+        { transform: 'translateY(-12px)', offset: 0.76 },
+        { opacity: 1, transform: 'none' }], timing);
+      shadow.animate([
+        { opacity: 0.1, transform: 'scale(1.7, 0.7)' },
+        { opacity: 1, transform: 'none', offset: 0.62 },
+        { opacity: 0.6, transform: 'scale(1.25, 0.85)', offset: 0.76 },
+        { opacity: 1, transform: 'none' }], timing);
+    }
+
+    // ========== BEHIND THE GEAR ==========
+    // A picture and a word each. A view without enough data yet is not listed.
+    const picture = (category, x, y, size) =>
+      `<image href="${STACK_ITEMS[category].src}" x="${x}" y="${y}" width="${size}" height="${size}"/>`;
+    const TABLE = `<ellipse cx="83" cy="68" rx="70" ry="38" fill="#2B3A44" opacity=".16"/><ellipse cx="80" cy="62" rx="70" ry="38" fill="#B8966E"/><ellipse cx="80" cy="56" rx="70" ry="38" fill="#EFDCC2" stroke="#fff" stroke-opacity=".6"/>`;
+    const coaster = (x, y, r) =>
+      `<ellipse cx="${x}" cy="${y + 3}" rx="${r}" ry="${r * 0.56}" fill="#5FAE92"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.56}" fill="#C4EDDD" stroke="#fff" stroke-width="1.5"/>`;
+    const bubble = (category, x, y, r) =>
+      `<circle cx="${x}" cy="${y}" r="${r}" fill="#C9EFE1" stroke="#8FD6BC" stroke-width="1.5"/>${picture(category, x - r * 0.68, y - r * 0.68, r * 1.36)}<ellipse cx="${x - r * 0.42}" cy="${y - r * 0.62}" rx="${r * 0.2}" ry="${r * 0.1}" fill="#fff" opacity=".9" transform="rotate(-34 ${x - r * 0.42} ${y - r * 0.62})"/>`;
+
+    const MORE_ART = {
+      twin: () => picture('food', 0, 28, 46) + picture('shopping', 32, 40, 50) + picture('drink', 14, 58, 42)
+        + '<circle cx="122" cy="66" r="25" fill="none" stroke="#8FD9BF" stroke-width="15"/><circle cx="122" cy="66" r="25" fill="none" stroke="#226B54" stroke-width="5" stroke-dasharray="16 3.630"/>',
+      leaks: () => bubble('drink', 56, 52, 45) + bubble('food', 124, 76, 29) + bubble('shopping', 118, 24, 20),
+      invest: () => '<path d="M34 88C80 80 118 58 146 16V96H34Z" fill="#6CC5A6" opacity=".38"/><path d="M34 88C80 80 118 58 146 16" fill="none" stroke="var(--ink-green)" stroke-width="5" stroke-dasharray="9 8" stroke-linecap="round"/><circle cx="146" cy="16" r="8" fill="#fff" stroke="#226B54" stroke-width="4"/>' + picture('drink', 8, 56, 48),
+      circle: () => TABLE + coaster(45, 52, 19) + coaster(115, 52, 19) + coaster(80, 34, 19) + coaster(80, 76, 19)
+        + picture('food', 32, 26, 28) + picture('drink', 102, 27, 28) + picture('fun', 67, 5, 30) + picture('other', 66, 50, 29),
+      account: () => TABLE + coaster(80, 54, 40) + '<g fill="none" stroke="#1D5C48" stroke-width="4" stroke-linecap="round"><ellipse cx="80" cy="47" rx="9" ry="7"/><path d="M62 67c3-14 33-14 36 0"/></g>'
+    };
+
+    function renderMore() {
+      const skips = (app.skips || []).length;
+      const records = skips + (app.purchases || []).length;
+      const tiles = [
+        ['twin', 'twin-screen', !!twinSeries()],
+        ['leaks', 'leak-screen', records >= LEAK_MIN_RECORDS],
+        ['invest', 'investment-screen', skips > 0],
+        ['circle', 'circle-screen', true],
+        ['account', 'settings-screen', true]
+      ].filter(tile => tile[2]);
+      document.getElementById('more-grid').innerHTML = tiles.map(([key, screen], i) =>
+        `<button class="${tiles.length % 2 && i === tiles.length - 1 ? 'wide' : ''}" onclick="goTo('${screen}')">
+           <svg viewBox="0 0 160 110" aria-hidden="true">${MORE_ART[key]()}</svg>${t('more_' + key)}</button>`).join('');
+    }
+
+    // ========== SHARING THE WEEK ==========
+    // A picture of the pile and a count. Never a sum and never a name, and the
+    // preview is the exact file that is sent.
+    const SHARE_SIZE = 1080;
+    let shareBlob = null;
+
+    const loadImage = src => new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+
+    async function drawShareCard() {
+      const skips = weekSkips();
+      const shown = pileOrder(skips.slice(-STACK_MAX));
+      const images = {};
+      await Promise.all([...new Set(shown.map(s => itemArt(s.category).src))]
+        .map(async src => { images[src] = await loadImage(src); }));
+
       const canvas = document.createElement('canvas');
-      canvas.width = SHARE_W;
-      canvas.height = SHARE_H;
-      drawShareCard(canvas.getContext('2d'));
-      return canvas;
+      canvas.width = canvas.height = SHARE_SIZE;
+      const ctx = canvas.getContext('2d');
+      const bg = ctx.createLinearGradient(0, 0, SHARE_SIZE * 0.2, SHARE_SIZE);
+      [[0, '#C3ECDC'], [0.34, '#DFEEF0'], [0.62, '#ECEAF6'], [1, '#FDFCFB']].forEach(c => bg.addColorStop(c[0], c[1]));
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, SHARE_SIZE, SHARE_SIZE);
+
+      const zoom = 2.5 * pileZoom(shown.length), mid = SHARE_SIZE / 2, floor = 720;
+      shown.forEach((skip, i) => {
+        const p = pilePosition(i, shown.length, Number(skip.id) || i);
+        const art = itemArt(skip.category);
+        const size = 128 * art.scale * p.scale * zoom;
+        const x = mid + p.dx * zoom, base = floor - p.lift * zoom;
+        ctx.save();
+        ctx.translate(x, base - size * 0.04);
+        ctx.scale(1, 0.13);
+        const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 0.5);
+        shade.addColorStop(0, 'rgba(38,48,46,0.4)');
+        shade.addColorStop(1, 'rgba(38,48,46,0)');
+        ctx.fillStyle = shade;
+        ctx.fillRect(-size, -size, size * 2, size * 2);
+        ctx.restore();
+        ctx.save();
+        ctx.translate(x, base - size / 2);
+        ctx.rotate(p.rot * Math.PI / 180);
+        ctx.drawImage(images[art.src], -size / 2, -size / 2, size, size);
+        ctx.restore();
+      });
+
+      const font = 'Assistant, system-ui, -apple-system, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#26302E';
+      ctx.direction = currentLang === 'he' ? 'rtl' : 'ltr';
+      ctx.font = `700 60px ${font}`;
+      const line = skips.length === 1 ? t('share_line_one') : t('share_line', { count: skips.length });
+      ctx.fillText(line, mid, 850, SHARE_SIZE - 120);
+      ctx.direction = 'ltr';
+      ctx.font = `800 40px ${font}`;
+      ctx.fillText('SKIPAPP', mid, 950);
+      ctx.fillStyle = '#46544F';
+      ctx.font = `400 28px ${font}`;
+      ctx.fillText(APP_URL.replace(/^https:\/\/|\/$/g, ''), mid, 1000);
+      return { canvas, line };
     }
 
-    async function shareAchievement() {
-      if (!shareHeadline()) { showToast(t('toast_share_need_data')); return; }
-
-      let blob;
+    async function openShare() {
       try {
-        const canvas = shareCanvas();
-        blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-        if (!blob) throw new Error('no blob');
+        const { canvas, line } = await drawShareCard();
+        shareBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        if (!shareBlob) throw new Error('no blob');
+        const preview = document.getElementById('share-preview');
+        if (preview.src) URL.revokeObjectURL(preview.src);
+        preview.src = URL.createObjectURL(shareBlob);
+        preview.alt = line;
+        document.getElementById('share-sheet').showModal();
+        trackEvent('share_card_created');
       } catch (e) {
         console.error(e);
         showToast(t('toast_share_error'));
-        return;
       }
+    }
 
-      const file = new File([blob], 'skipapp.png', { type: 'image/png' });
-      trackEvent('share_card_created');
-
+    async function sendShare() {
+      const sheet = document.getElementById('share-sheet');
+      const file = new File([shareBlob], 'skipapp.png', { type: 'image/png' });
       try {
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({ files: [file], text: t('share_message') });
+          sheet.close();
           return;
         }
       } catch (e) {
@@ -2664,60 +2844,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
 
       // No share sheet (most desktops): hand over the file instead.
-      try {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'skipapp.png';
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
-        showToast(t('toast_share_downloaded'));
-      } catch (e) {
-        console.error(e);
-        showToast(t('toast_share_error'));
-      }
-    }
-
-    // ========== THE FIRST DAY ==========
-    // The twin, the leak map and the unit line all stay hidden until there is
-    // enough history to mean something, which is right — but it leaves a new
-    // user's first screen nearly empty, on the day that decides whether they
-    // come back. This names what is coming and what unlocks it, so the blank
-    // space reads as a path rather than an absence.
-    function startGuideState() {
-      const skips = (app.skips || []);
-      const purchases = (app.purchases || []);
-      const records = skips.length + purchases.length;
-
-      // Each entry mirrors the threshold its own feature enforces.
-      const items = [
-        { key: 'units', done: unitEquivalent() !== null },
-        { key: 'leak',  done: records >= LEAK_MIN_RECORDS },
-        { key: 'twin',  done: twinSeries() !== null }
-      ];
-      return { items, hasAny: skips.length > 0, allDone: items.every(i => i.done) };
-    }
-
-    function renderStartGuide() {
-      const card = document.getElementById('start-guide');
-      if (!card) return;
-
-      const state = startGuideState();
-      if (state.allDone) { card.style.display = 'none'; return; }
-
-      document.getElementById('start-guide-title').textContent =
-        t(state.hasAny ? 'start_title_progress' : 'start_title_new');
-      document.getElementById('start-guide-cta').textContent =
-        t(state.hasAny ? 'start_cta_more' : 'start_cta_first');
-
-      // A line disappears once its feature is live, so the list only ever
-      // shows what is still ahead.
-      document.getElementById('start-guide-list').innerHTML = state.items
-        .filter(i => !i.done)
-        .map(i => `<li class="start-line">${t('start_line_' + i.key)}</li>`)
-        .join('');
-
-      card.style.display = 'block';
+      const url = URL.createObjectURL(shareBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'skipapp.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      sheet.close();
+      showToast(t('toast_share_downloaded'));
     }
 
     // ========== UNITS ==========
@@ -2811,7 +2945,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       // One scale across every row, so bar lengths are comparable.
       const widest = Math.max(...rows.map(r => Math.max(r.spent, r.skipped))) || 1;
-      const pct = v => Math.max(v > 0 ? 2 : 0, (v / widest) * 100);
+      const pct = v => Math.max(v > 0 ? 2 : 0, (v / widest) * 62);   // the rest of the row holds the label
 
       document.getElementById('leak-rows').innerHTML = rows.map(r => {
         // Hebrew and English both read badly as "1 times".
@@ -3189,63 +3323,150 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       renderInvestment();
     }
 
-    function saveSkip() {
-      const desc = document.getElementById('skip-desc').value.trim();
-      const amount = parseFloat(document.getElementById('skip-amount').value);
+    // ========== LOGGING A SKIP ==========
+    // Three taps and no typing: "I skipped it", the item, "I skipped it". The
+    // price starts where it was last time; the first time it starts empty,
+    // because the app never invents a price.
+    let costPrice = '';          // as typed, so "12." survives until the next digit
+    let costFresh = false;       // the next digit replaces the price shown
+    let yearTimer = null;
 
-      if (!selectedCategory) {
-        showToast(t('toast_choose_category'));
-        return;
+    function lastPrice(category) {
+      const skips = app.skips || [];
+      for (let i = skips.length - 1; i >= 0; i--) {
+        if (skips[i].category === category && Number(skips[i].amount) > 0) return Number(skips[i].amount);
       }
-      if (!amount || amount <= 0) {
-        showToast(t('toast_enter_amount'));
-        return;
-      }
-      if (desc && !moderateText(desc)) {
-        showToast(t('toast_desc_moderation'));
-        return;
-      }
+      return null;
+    }
+
+    function openCost(category) {
+      selectedCategory = category;
+      const previous = lastPrice(category);
+      costPrice = previous === null ? '' : String(previous);
+      costFresh = previous !== null;
+      const art = document.getElementById('cost-art');
+      art.src = itemArt(category).src;
+      art.alt = categoryLabel(category);
+      document.getElementById('cost-pad').hidden = previous !== null;
+      document.getElementById('cost-sub').textContent = previous === null ? '' : t('cost_last_time');
+      // Circle members see this skip, so that is said before it is saved.
+      document.getElementById('cost-share-hint').hidden = !(app.user && app.user.circleId);
+      renderCost();
+      goTo('cost-screen');
+    }
+
+    function renderCost() {
+      const value = document.getElementById('cost-value');
+      value.textContent = '₪' + costPrice;
+      value.classList.toggle('is-empty', !costPrice);
+      if (costPrice) value.removeAttribute('aria-label'); else value.setAttribute('aria-label', t('price_empty'));
+      value.setAttribute('aria-expanded', String(!document.getElementById('cost-pad').hidden));
+      document.getElementById('cost-save').disabled = !(parseFloat(costPrice) > 0);
+    }
+
+    function changePrice(next) {
+      costPrice = next;
+      costFresh = false;
+      document.getElementById('cost-sub').textContent = '';
+      renderCost();
+    }
+
+    function nudgePrice(step) {
+      const next = Math.min(99999, Math.max(1, (parseFloat(costPrice) || 0) + step));
+      changePrice(String(Math.round(next * 100) / 100));
+    }
+
+    function togglePad() {
+      const pad = document.getElementById('cost-pad');
+      pad.hidden = !pad.hidden && !!costPrice;
+      costFresh = !pad.hidden;
+      renderCost();
+    }
+
+    function pressPad(key) {
+      if (key === 'del') { changePrice(costFresh ? '' : costPrice.slice(0, -1)); return; }
+      const next = (costFresh ? '' : costPrice) + key;
+      const clean = next === '.' ? '0.' : next.replace(/^0+(?=\d)/, '');
+      if (/^\d{1,5}(\.\d{0,2})?$/.test(clean)) changePrice(clean);
+    }
+
+    function saveSkip() {
+      const amount = parseFloat(costPrice);
+      // The category is cleared on save, so a double tap logs one skip.
+      if (!selectedCategory || !(amount > 0)) return;
+      const category = selectedCategory;
+      selectedCategory = '';
 
       const skip = {
         id: Date.now(),
         type: 'skip',
-        category: selectedCategory,
-        description: desc || categoryLabel(selectedCategory),
-        amount: amount,
+        category,
+        description: categoryLabel(category),
+        amount,
         date: new Date().toISOString(),
         hebrewDate: getHebrewDate()
       };
 
+      // Stored before anything moves, so closing the app midway loses nothing.
       app.skips.push(skip);
       updateStreak();
       save();
+      shelfOpen = false;
 
-      trackEvent('skip_added', {
-        category: selectedCategory,
-        amount: amount
-      });
+      trackEvent('skip_added', { category, amount });
 
-      showToast(t('toast_skip_saved'));
-
-      // Show what this amount is worth repeated, at the moment the decision
-      // is still fresh. This is the whole point of the app.
-      renderSkipProjection(amount);
-
-      // The pile is the home screen's picture: the new item falls onto it.
-      renderStack(true);
-
-      if (isFirebaseReady() && currentUser && app.user.circleId) {
+      if (isFirebaseReady() && currentUser && app.user && app.user.circleId) {
         syncMemberStats();
         postSkipToFeed(skip);
       }
 
-      // Clear form
-      document.getElementById('skip-desc').value = '';
-      document.getElementById('skip-amount').value = '';
-      selectedCategory = '';
-      document.querySelectorAll('#skip-categories .category-btn').forEach(btn => btn.classList.remove('active'));
+      playYear(category, amount);
+    }
 
-      goTo('dashboard');
+    // The item lands, becomes a year of itself, and home comes back by itself.
+    function playYear(category, amount) {
+      goTo('year-screen', true);
+      navHistory = [];
+      document.getElementById('year-sum').textContent = money(projectSkip(amount).perYear);
+      const host = document.getElementById('year-art');
+      const W = host.clientWidth, H = host.clientHeight, src = itemArt(category).src;
+
+      // Fifty-two of them on the same receding floor as the home pile.
+      const rows = [6, 8, 9, 9, 10, 10];
+      const size = Math.min(W * 0.36, H * 0.3);
+      const bottom = H - 16, top = Math.max(size * 0.75, bottom - size * 2.1);
+      let html = '';
+      rows.forEach((count, r) => {
+        const near = r / (rows.length - 1);
+        const w = size * (0.66 + 0.34 * near) * (itemArt(category).flat ? 0.8 : 1);
+        const base = top + (bottom - top) * near;
+        for (let i = 0; i < count; i++) {
+          const wobble = Math.sin((r * 11 + i) * 12.9898);
+          const span = (W - w) * (0.62 + 0.38 * near);
+          const x = W / 2 + span * (i / (count - 1) - 0.5) + wobble * w * 0.1;
+          html += `<img class="art" alt="" src="${src}" style="width:${w.toFixed(1)}px;height:${w.toFixed(1)}px;left:${(x - w / 2).toFixed(1)}px;top:${(base - w).toFixed(1)}px;rotate:${(wobble * 9).toFixed(1)}deg">`;
+        }
+      });
+      host.innerHTML = html;
+
+      if (!reducedMotion()) {
+        const big = Math.min(W * 0.62, H * 0.7), hero = document.createElement('div');
+        hero.innerHTML = `<span class="art-shadow" style="left:${W / 2 - big * 0.36}px;top:${H - 20 - big * 0.09}px;width:${big * 0.76}px;height:${big * 0.12}px"></span>
+          <img class="art" alt="" src="${src}" style="width:${big}px;height:${big}px;left:${(W - big) / 2}px;top:${H - 20 - big * 0.96}px">`;
+        const year = Array.from(host.children);
+        host.appendChild(hero);
+        dropIn(hero.children[1], hero.children[0], 0);
+        hero.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: 620, fill: 'both' });
+        year.forEach((el, i) => el.animate(
+          [{ opacity: 0, transform: 'translateY(-60px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 300, delay: 620 + (i / year.length) * 480, fill: 'backwards', easing: 'cubic-bezier(.3,0,.5,1)' }));
+      }
+      yearTimer = setTimeout(endYear, 2600);
+    }
+
+    function endYear() {
+      clearTimeout(yearTimer);
+      goHome();
     }
 
     function savePurchase() {
@@ -3335,19 +3556,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     // ========== UPDATE UI ==========
     function updateDashboard() {
-      if (app.user) {
-        document.getElementById('user-name').textContent = app.user.name;
-      }
       const totalSaved = app.skips.reduce((sum, s) => sum + s.amount, 0);
 
       document.getElementById('stat-saved').textContent = '₪' + totalSaved;
-      renderStack();
+      renderHome();
       renderUnitLine();
       renderDashboardProjection();
       renderTwinChart();
-      const shareBtn = document.getElementById('dash-share');
-      if (shareBtn) shareBtn.style.display = shareHeadline() ? 'inline-block' : 'none';
-      renderStartGuide();
 
       const goalCard = document.getElementById('goal-card');
       if (app.user && app.user.goal && app.user.goal.targetAmount) {
@@ -3363,7 +3578,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     function updateHistory() {
-      renderLeakMap();
       const list = document.getElementById('history-list');
       const allItems = [...app.skips, ...app.purchases].sort((a, b) => new Date(b.date) - new Date(a.date));
 
@@ -3487,7 +3701,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const typed = document.getElementById('new-circle-name').value.trim();
       const name = typed || t('circle_default_name', { name: displayName() });
       if (typed && !moderateText(typed)) { showToast(t('toast_circle_name_moderation')); return; }
-      if (!currentUser) { showToast(t('toast_need_login_create')); return; }
+      if (!currentUser) { showToast(t('toast_need_login_create')); if (!app.user) goTo('terms-screen'); return; }
 
       try {
         const inviteCode = generateInviteCode();
@@ -3521,7 +3735,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // Shared by the typed code and by an invite link's automatic join.
     async function joinCircleByCode(code, source) {
       if (!code) return false;
-      if (!currentUser) { showToast(t('toast_need_login_join')); return false; }
+      if (!currentUser) { showToast(t('toast_need_login_join')); if (!app.user) goTo('terms-screen'); return false; }
 
       try {
         const q = await db.collection('circles').where('inviteCode', '==', code).limit(1).get();
@@ -4035,6 +4249,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     function updateSettingsScreen() {
+      document.getElementById('settings-screen').classList.toggle('is-guest', !app.user);
+      document.getElementById('settings-language').value = currentLang;
       if (!app.user) return;
       document.getElementById('settings-name').value = app.user.name || '';
       document.getElementById('settings-age').value = app.user.age || '';
@@ -4079,7 +4295,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       applyLanguage(language);
       applyTheme(theme);
       applyBrightness(brightness);
-      document.getElementById('user-name').textContent = name;
 
       setUserProperties({ age_group: getAgeGroup(age), gender: app.user.gender, language });
 
@@ -4263,6 +4478,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       try {
         history.pushState(null, '');
         window.addEventListener('popstate', () => {
+          const sheet = document.getElementById('share-sheet');
+          if (sheet.open || document.getElementById('year-screen').classList.contains('active')) {
+            history.pushState(null, '');
+            if (sheet.open) sheet.close(); else endYear();
+            return;
+          }
           if (navHistory.length) {
             history.pushState(null, '');
             goBack();
@@ -4315,7 +4536,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       loadPendingInvite();
       initBackButtonHandling();
       if (load()) {
-        applyLanguage((app.user && app.user.language) || 'he');
+        applyLanguage((app.user && app.user.language) || app.language || 'he');
         if (app.user) {
           // Set user properties on load
           setUserProperties({
@@ -4326,12 +4547,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           if (app.user.brightness) applyBrightness(app.user.brightness);
           applyTheme(app.user.theme || 'light');
           goTo('dashboard');
+        } else if (app.started) {
+          // An invite opened by someone without an account starts at the welcome.
+          if (!pendingInvite) goTo('dashboard');
         } else if (app.termsAccepted) {
           goTo('register-screen');
         }
       } else {
         applyLanguage('he');
       }
+      if (document.getElementById('welcome-screen').classList.contains('active')) renderWelcome();
+
+      window.addEventListener('resize', () => {
+        if (document.getElementById('dashboard').classList.contains('active')) renderHome();
+        if (document.getElementById('welcome-screen').classList.contains('active')) renderWelcome();
+      });
 
       if (isFirebaseReady()) {
         auth.onAuthStateChanged(user => {
