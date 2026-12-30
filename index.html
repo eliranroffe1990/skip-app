@@ -254,7 +254,6 @@
     .pic-grid button:active img { transform: scale(0.95); }
     #more-grid button { justify-content: center; }
     #more-grid svg { flex: 0 1 auto; max-height: 190px; }
-    .more-account { margin: 10px auto 0; }
     .pic-grid .wide { grid-column: 1 / -1; }
     .big-num { direction: ltr; text-align: center; font-size: 64px; font-weight: 750; line-height: 1.1; color: var(--text); font-family: inherit; }
     .scene-sub { text-align: center; font-size: 18px; color: var(--text-light); min-height: 26px; margin: 2px 0 14px; flex: none; }
@@ -294,12 +293,26 @@
     .extra .twin-card, .extra .leak-card, .extra .invest-calc { margin: 0 0 14px; }
     .ring-count { position: absolute; text-align: center; font-size: 17px; font-weight: 650; line-height: 1.2; color: var(--text); }
     .ring-count b { display: block; font-size: 48px; font-weight: 750; line-height: 1; }
-    .bubble { position: absolute; border: none; border-radius: 50%; padding: 0; display: grid; place-items: center; cursor: pointer;
-      background: radial-gradient(circle at 32% 24%, #FFFFFFF2 0, #FFFFFF8C 30%, #C9EFE180 68%, #8FD6BCA6 100%);
-      box-shadow: inset 0 0 0 1.5px #FFFFFFD9, inset -8px -10px 22px #5DB99A4D, 6px 12px 20px #2B3A4426; }
-    .bubble::after { content: ''; position: absolute; left: 17%; top: 10%; width: 26%; height: 13%; border-radius: 50%; background: #fff; opacity: 0.85; filter: blur(3px); transform: rotate(-34deg); }
-    .bubble[aria-pressed="true"] { box-shadow: inset 0 0 0 4px #226B54, inset -8px -10px 22px #5DB99A4D, 6px 12px 20px #2B3A4426; }
-    .bubble img { width: 68%; height: 68%; object-fit: contain; filter: drop-shadow(5px 6px 5px #2B3A4444); }
+    .leak { position: absolute; border: none; background: none; padding: 0; cursor: pointer; font-family: inherit; color: var(--text); font-size: 20px; font-weight: 750; text-align: center; }
+    .leak > img { display: block; margin: 0 auto 6px; object-fit: contain; filter: drop-shadow(8px 9px 7px rgba(43,58,68,0.27)); pointer-events: none; }
+    .leak-open { inset: 0; width: 100%; height: 100%; }
+    .leak-open .leak-heap { position: absolute; inset: 0 0 104px; }
+    .leak-open .big-num, .leak-open .scene-sub { position: absolute; left: 0; right: 0; margin: 0; }
+    .leak-open .big-num { bottom: 30px; }
+    .leak-open .scene-sub { bottom: 0; font-weight: 500; }
+    .leak-add { display: block; }
+    .scene-action { position: absolute; top: 14px; inset-inline-end: 16px; z-index: 2; }
+    #twin-stage { cursor: pointer; }
+    #twin-sum { font-size: 26px; }
+    .invest-plot { flex: 1 0 250px; position: relative; margin: 0 -8px 8px; }
+    .invest-plot .viz { position: absolute; inset: 0; margin: 0; }
+    .invest-ends { position: absolute; inset: 0; pointer-events: none; }
+    .invest-ends button { pointer-events: auto; position: absolute; right: 0; width: 52px; height: 44px; margin-top: -22px; border: none; border-radius: 22px;
+      background: var(--glass); color: var(--text); font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+    .invest-ends button[aria-pressed="true"] { background: var(--ink-green); color: var(--card-bg); }
+    .account-symbol { position: absolute; border: none; background: none; padding: 0; border-radius: 50%; cursor: pointer; color: #1D5C48; display: grid; place-items: center; }
+    .cta svg { display: block; margin: auto; }
+    .tray[hidden], .viz-label[hidden] { display: none; }
     .scene h1 { overflow-wrap: anywhere; }
     .toast, .scene-sub, .text-link, .invite-say, .share-hint, .big-num, .two span, .two b { unicode-bidi: plaintext; }
     .extra :is(.invest-rate, .invest-table-toggle, .invite-method-btn, .member-status-edit-btn, .leave-circle-btn) { min-height: 44px; min-width: 44px; }
@@ -634,9 +647,9 @@
     <!-- Behind the gear: large pictures, one label each. -->
     <div class="screen scene" id="more-screen">
       <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="ic-btn scene-action" onclick="goTo('settings-screen')" data-i18n-aria="more_account" aria-label="חשבון"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1-4 4-6 8-6s7 2 8 6"/></svg></button>
       <h1 class="vh" data-i18n="more_title">עוד</h1>
       <div class="pic-grid" id="more-grid"></div>
-      <button class="text-link more-account" onclick="goTo('settings-screen')" data-i18n="more_account">חשבון</button>
     </div>
 
     <dialog class="share-sheet" id="share-sheet" data-i18n-aria="share_week" aria-label="שיתוף השבוע">
@@ -713,13 +726,13 @@
 
     <div class="screen scene" id="twin-screen">
       <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <h1 data-i18n="twin_heading">אני והתאום</h1>
-      <div class="viz" id="twin-stage" role="img"></div>
+      <h1 class="vh" data-i18n="twin_heading">אני והתאום</h1>
+      <button class="ic-btn scene-action" onclick="goTo('investment-screen')" data-i18n-aria="twin_to_invest" aria-label="ואילו השקעתי את זה?"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20c8-1 14-6 17-15M14.5 5H20v5.5"/></svg></button>
+      <div class="viz" id="twin-stage" role="img" onclick="goTo('investment-screen')"></div>
       <div class="two">
-        <div><b data-i18n="twin_mine">אני דילגתי</b><span data-i18n="twin_logged">תועד</span></div>
-        <div><b data-i18n="twin_bought">אילו קניתי הכול</b><span id="twin-sum"></span></div>
+        <div><b data-i18n="circle_me">אני</b></div>
+        <div><b id="twin-sum"></b><span data-i18n="scenario">תרחיש</span></div>
       </div>
-      <button class="text-link" onclick="goTo('investment-screen')" data-i18n="twin_to_invest">ואילו השקעתי את זה?</button>
       <details class="extra" id="twin-extra">
         <summary data-i18n="extra_chart">גרף</summary>
         <div class="twin-card" id="twin-card">
@@ -735,17 +748,12 @@
 
     <div class="screen scene" id="leak-screen">
       <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <h1 id="leak-heading"></h1>
+      <h1 class="vh" id="leak-heading"></h1>
       <div class="seg" id="leak-mode" role="group" data-i18n-aria="more_leaks" aria-label="לאן הכסף הולך" hidden>
         <button onclick="setLeakMode('spent')" data-mode="spent" data-i18n="leak_legend_spent">הוצאת</button>
         <button onclick="setLeakMode('skipped')" data-mode="skipped" data-i18n="leak_legend_skipped">דילגת</button>
       </div>
-      <div class="viz" id="leak-stage" role="group" data-i18n-aria="leak_stage_aria" aria-label="קטגוריות, גודל הבועה לפי הסכום"></div>
-      <div aria-live="polite">
-        <div class="big-num" id="leak-sum"></div>
-        <div class="scene-sub" id="leak-caption"></div>
-      </div>
-      <button class="text-link" onclick="goTo('purchase-form')" data-i18n="action_add_purchase_title">הוסף קנייה</button>
+      <div class="viz" id="leak-stage" role="group" data-i18n-aria="leak_stage_aria" aria-label="קטגוריות, גודל התמונה לפי הסכום"></div>
       <details class="extra" id="leak-extra">
         <summary data-i18n="extra_details">פירוט</summary>
         <div class="leak-card" id="leak-card">
@@ -756,6 +764,7 @@
         <div id="leak-rows"></div>
         <p class="leak-insight" id="leak-insight"></p>
         </div>
+        <button class="text-link leak-add" onclick="goTo('purchase-form')" data-i18n="action_add_purchase_title">הוסף קנייה</button>
       </details>
     </div>
 
@@ -793,12 +802,13 @@
     <!-- Investment Screen -->
     <div class="screen scene" id="investment-screen">
       <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <h1 data-i18n="invest_heading">אילו השקעתי</h1>
+      <h1 class="vh" data-i18n="invest_heading">אילו השקעתי</h1>
+      <div class="invest-plot">
       <div class="viz invest-stage" id="invest-stage" role="slider" tabindex="0" data-i18n-aria="invest_slider" aria-label="מספר השנים" aria-valuemin="0" aria-valuemax="20"></div>
+      <div class="invest-ends" id="invest-assume" role="group" data-i18n-aria="invest_rate_label" aria-label="תשואה שנתית"></div>
+      </div>
       <div class="big-num" id="invest-value"></div>
       <div class="scene-sub" id="invest-caption"></div>
-      <div class="viz-label" id="invest-rate-label" data-i18n="invest_rate_label">תשואה שנתית</div>
-      <div class="seg" id="invest-assume" role="group" aria-labelledby="invest-rate-label"></div>
       <p class="share-hint" data-i18n="invest_note">להמחשה בלבד, לא ייעוץ השקעות</p>
       <details class="extra">
         <summary data-i18n="extra_monthly">הפקדה חודשית</summary>
@@ -860,7 +870,7 @@
     <!-- Circle Screen -->
     <div class="screen scene" id="circle-screen">
       <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <h1 id="circle-name-display"></h1>
+      <h1 class="vh" id="circle-name-display"></h1>
       <div id="circle-no-firebase" style="display:none;">
         <div class="empty-state">
           <p data-i18n="circle_no_firebase_1">📡 אין כרגע חיבור לאינטרנט, והמעגל צריך אותו כדי להציג את החברים שלך.</p>
@@ -884,10 +894,11 @@
       </div>
 
       <div id="circle-view" style="display:none;">
-        <div class="viz-label" id="tray-label" data-i18n="circle_tray">מה החברים רואים ממני השבוע</div>
-        <div class="tray" id="circle-tray" role="group" aria-labelledby="tray-label"></div>
+        <div class="viz-label" id="tray-label" data-i18n="circle_tray" hidden>מה החברים יראו השבוע?</div>
+        <div class="tray" id="circle-tray" hidden role="group" aria-labelledby="tray-label"></div>
         <details class="extra">
           <summary data-i18n="extra_circle">חברים ועדכונים</summary>
+          <p class="invite-say" id="circle-name-line"></p>
         <h3 class="section-subtitle" data-i18n="section_members">👥 חברי המעגל</h3>
         <div class="member-list" id="member-list"></div>
 
@@ -900,10 +911,10 @@
 
     <div class="screen scene" id="invite-screen">
       <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <h1 data-i18n="invite_heading">מקום פנוי בשולחן</h1>
+      <h1 class="vh" data-i18n="invite_heading">מקום פנוי בשולחן</h1>
       <div class="viz invite-qr-stage"><div class="invite-qr-code" id="invite-qr-code"></div></div>
-      <p class="invite-say" data-i18n="invite_privacy">במעגל רואים שם, סמל ופריט שבחרתם להראות. בלי סכומים ובלי מספר דילוגים.</p>
-      <button class="cta" onclick="shareInvite()" data-i18n="invite_share">שיתוף הקישור</button>
+      <p class="invite-say" data-i18n="invite_privacy">רק שם ותמונה, בלי סכומים</p>
+      <button class="cta" onclick="shareInvite()" data-i18n-aria="invite_share" aria-label="שיתוף הקישור"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v8h14v-8"/></svg></button>
       <details class="extra">
         <summary data-i18n="extra_invite">דרכים נוספות</summary>
         <p class="invite-say"><span data-i18n="invite_code_label">קוד הזמנה:</span> <b id="circle-invite-code"></b></p>
@@ -944,19 +955,18 @@
     <!-- Settings Screen -->
     <div class="screen scene settings-screen" id="settings-screen">
       <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <h1 data-i18n="account_heading">החשבון</h1>
-      <div class="viz account-stage" id="account-stage" aria-hidden="true"></div>
-      <div class="account-who member-only"><span data-i18n="account_signed_in">מחוברים בתור</span><b id="account-email" dir="auto"></b></div>
+      <h1 class="vh" data-i18n="account_heading">החשבון</h1>
+      <div class="viz account-stage" id="account-stage"></div>
+      <div class="account-who member-only"><b id="account-email" dir="auto"></b></div>
       <div class="settings-section guest-only">
         <button class="cta" data-i18n="guest_signup" onclick="goTo('terms-screen')">שמירת הערימה בחשבון</button>
         <a href="#" class="welcome-login-link" style="display:block;text-align:center;" data-i18n="welcome_login_link" onclick="goTo('login-screen');return false;">יש לי כבר חשבון</a>
       </div>
 
-      <div class="member-only">
-        <div class="viz-label" id="symbol-label" data-i18n="account_symbol">הסמל שלי במעגל</div>
-        <div class="tray" id="symbol-tray" role="group" aria-labelledby="symbol-label"></div>
-      </div>
+      <div class="tray" id="symbol-tray" hidden role="group" data-i18n-aria="account_symbol" aria-label="הסמל שלי במעגל"></div>
 
+      <details class="extra">
+        <summary data-i18n="extra_settings">פרטים ותצוגה</summary>
       <div class="settings-section">
         <button class="settings-row-btn" onclick="goTo('amounts-screen')">
           <span data-i18n="amounts_title">הסכומים</span>
@@ -979,9 +989,6 @@
           <span class="arrow">‹</span>
         </button>
       </div>
-
-      <details class="extra">
-        <summary data-i18n="extra_settings">פרטים ותצוגה</summary>
       <div class="settings-section member-only">
         <div class="settings-section-title" data-i18n="section_profile">👤 פרופיל</div>
         <div class="form-group">
@@ -1312,10 +1319,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const translations = {
       he: {
         twin_heading: 'אני והתאום',
-        twin_mine: 'אני דילגתי',
-        twin_logged: 'תועד',
-        twin_bought: 'אילו קניתי הכול',
-        twin_scenario: '{sum} · תרחיש',
         twin_to_invest: 'ואילו השקעתי את זה?',
         twin_skips: 'דילוגים',
         twin_stage_aria: '{count} דילוגים שתיעדתי, מול ערימה של כל מה שהייתי קונה, {sum} בתרחיש',
@@ -1327,7 +1330,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         extra_invite: 'דרכים נוספות',
         extra_settings: 'פרטים ותצוגה',
         leak_heading_skipped: 'על מה דילגתי',
-        leak_stage_aria: 'קטגוריות, גודל הבועה לפי הסכום',
+        leak_stage_aria: 'קטגוריות, גודל התמונה לפי הסכום',
         invest_heading: 'אילו השקעתי',
         invest_slider: 'מספר השנים',
         invest_note: 'להמחשה בלבד, לא ייעוץ השקעות',
@@ -1336,8 +1339,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         invest_after_one: '{base} אחרי שנה · תרחיש',
         invest_now: 'היום · תרחיש',
         about_prefix: 'כ־',
+        scenario: 'תרחיש',
         circle_table_aria: 'השולחן של המעגל',
-        circle_tray: 'מה החברים רואים ממני השבוע',
+        circle_tray: 'מה החברים יראו השבוע?',
+        circle_me_pick: '{seat}. בחירה מה החברים יראו',
         circle_me: 'אני',
         circle_free: 'הזמנה',
         circle_symbol: 'הסמל שלי',
@@ -1345,10 +1350,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         circle_shows_symbol: '{name}, סמל אישי',
         feed_text_item: '<b>{name}</b> · {desc}',
         invite_heading: 'מקום פנוי בשולחן',
-        invite_privacy: 'במעגל רואים שם, סמל ופריט שבחרתם להראות. בלי סכומים ובלי מספר דילוגים.',
+        invite_privacy: 'רק שם ותמונה, בלי סכומים',
         invite_share: 'שיתוף הקישור',
         account_heading: 'החשבון',
-        account_signed_in: 'מחוברים בתור',
         account_symbol: 'הסמל שלי במעגל',
         symbol_sun: 'שמש',
         symbol_star: 'כוכב',
@@ -1632,10 +1636,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       },
       en: {
         twin_heading: 'Me and my twin',
-        twin_mine: 'I skipped',
-        twin_logged: 'logged',
-        twin_bought: 'If I had bought it all',
-        twin_scenario: '{sum} · scenario',
         twin_to_invest: 'And if I had invested it?',
         twin_skips: 'skips',
         twin_stage_aria: '{count} skips I logged, next to a pile of everything I would have bought, {sum} in this scenario',
@@ -1647,7 +1647,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         extra_invite: 'Other ways',
         extra_settings: 'Details and display',
         leak_heading_skipped: 'What I skipped',
-        leak_stage_aria: 'Categories, bubble size by amount',
+        leak_stage_aria: 'Categories, picture size by amount',
         invest_heading: 'If I had invested it',
         invest_slider: 'Number of years',
         invest_note: 'An illustration only, not investment advice',
@@ -1656,8 +1656,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         invest_after_one: '{base} after one year · scenario',
         invest_now: 'Today · scenario',
         about_prefix: '~',
+        scenario: 'scenario',
         circle_table_aria: 'The circle table',
-        circle_tray: 'What friends see from me this week',
+        circle_tray: 'What will friends see this week?',
+        circle_me_pick: '{seat}. Choose what friends see',
         circle_me: 'Me',
         circle_free: 'Invite',
         circle_symbol: 'My symbol',
@@ -1665,10 +1667,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         circle_shows_symbol: '{name}, personal symbol',
         feed_text_item: '<b>{name}</b> · {desc}',
         invite_heading: 'A free seat at the table',
-        invite_privacy: 'Your circle sees your name, your symbol and an item you choose to show. No amounts and no skip counts.',
+        invite_privacy: 'Only a name and a picture, no amounts',
         invite_share: 'Share the link',
         account_heading: 'Account',
-        account_signed_in: 'Signed in as',
         account_symbol: 'My circle symbol',
         symbol_sun: 'Sun',
         symbol_star: 'Star',
@@ -2137,6 +2138,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       stopAsking();
       closeChip();
+      leakOpen = '';
+      trayOpen = symbolsOpen = false;
 
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       const target = document.getElementById(screenId);
@@ -2873,13 +2876,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const TABLE = `<ellipse cx="83" cy="68" rx="70" ry="38" fill="#2B3A44" opacity=".16"/><ellipse cx="80" cy="62" rx="70" ry="38" fill="#B8966E"/><ellipse cx="80" cy="56" rx="70" ry="38" fill="#EFDCC2" stroke="#fff" stroke-opacity=".6"/>`;
     const coaster = (x, y, r) =>
       `<ellipse cx="${x}" cy="${y + 3}" rx="${r}" ry="${r * 0.56}" fill="#5FAE92"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.56}" fill="#C4EDDD" stroke="#fff" stroke-width="1.5"/>`;
-    const bubble = (category, x, y, r) =>
-      `<circle cx="${x}" cy="${y}" r="${r}" fill="#C9EFE1" stroke="#8FD6BC" stroke-width="1.5"/>${picture(category, x - r * 0.68, y - r * 0.68, r * 1.36)}<ellipse cx="${x - r * 0.42}" cy="${y - r * 0.62}" rx="${r * 0.2}" ry="${r * 0.1}" fill="#fff" opacity=".9" transform="rotate(-34 ${x - r * 0.42} ${y - r * 0.62})"/>`;
-
     const MORE_ART = {
       twin: () => picture('food', 0, 28, 46) + picture('shopping', 32, 40, 50) + picture('drink', 14, 58, 42)
         + '<circle cx="122" cy="66" r="25" fill="none" stroke="#8FD9BF" stroke-width="15"/><circle cx="122" cy="66" r="25" fill="none" stroke="#226B54" stroke-width="5" stroke-dasharray="16 3.630"/>',
-      leaks: () => bubble('drink', 56, 52, 45) + bubble('food', 124, 76, 29) + bubble('shopping', 118, 24, 20),
+      leaks: () => picture('drink', 6, 14, 86) + picture('food', 92, 48, 54) + picture('shopping', 100, 6, 38),
       circle: () => TABLE + coaster(45, 52, 19) + coaster(115, 52, 19) + coaster(80, 34, 19) + coaster(80, 76, 19)
         + picture('food', 32, 26, 28) + picture('drink', 102, 27, 28) + picture('fun', 67, 5, 30) + picture('other', 66, 50, 29)
     };
@@ -2977,7 +2977,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const sum = money(app.skips.reduce((total, s) => total + (Number(s.amount) || 0), 0));
       const drawn = app.skips.slice(-TWIN_DRAWN).map(s => s.category), m = drawn.length;
       host.setAttribute('aria-label', t('twin_stage_aria', { count: n, sum }));
-      document.getElementById('twin-sum').textContent = t('twin_scenario', { sum });
+      document.getElementById('twin-sum').textContent = sum;
 
       const half = W / 2, D = Math.min(half - 14, 176), left = half + (half - D) / 2, top = H - 18 - D;
       const gap = m > 1 ? Math.min(5, 120 / m) : 0, step = 360 / m;
@@ -3011,45 +3011,59 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       });
     }
 
-    // ---------- Where the money goes: a bubble per category, AREA by amount ----------
-    const BUBBLE_MIN = 36;       // smallest radius that is still easy to tap
-    let leakMode = 'spent', leakPick = 'other';
+    // ---------- Where the money goes: a picture per category, AREA by amount ----------
+    // Touching a picture opens everything behind its sum, in place.
+    const LEAK_MIN = 44, LEAK_LABEL = 36, LEAK_GAP = 14;
+    const LEAK_DRAWN = 40;       // beyond this the count goes on and the pile stays readable
+    let leakMode = 'spent', leakOpen = '';
 
-    // Places the bubbles side by side and finds the largest scale that fits.
-    function packBubbles(sums, W, H) {
-      const attempt = scale => {
-        const placed = [];
-        for (const sum of sums) {
-          const r = Math.max(BUBBLE_MIN, scale * Math.sqrt(sum));
-          if (!placed.length) { placed.push({ x: 0, y: 0, r }); continue; }
-          let best = null;
-          for (const p of placed) for (let a = 0; a < 360; a += 6) {
-            const d = p.r + r + 6, x = p.x + d * Math.cos(a * Math.PI / 180), y = p.y + d * Math.sin(a * Math.PI / 180);
-            if (placed.some(q => Math.hypot(q.x - x, q.y - y) < q.r + r + 5)) continue;
-            const all = [...placed, { x, y, r }];
-            const w = Math.max(...all.map(q => q.x + q.r)) - Math.min(...all.map(q => q.x - q.r));
-            const h = Math.max(...all.map(q => q.y + q.r)) - Math.min(...all.map(q => q.y - q.r));
-            const score = Math.max(w / W, h / H) + Math.min(w / W, h / H) * 0.2;
-            if (!best || score < best.score) best = { x, y, r, score };
-          }
-          placed.push(best);
-        }
-        const l = Math.min(...placed.map(q => q.x - q.r)), u = Math.min(...placed.map(q => q.y - q.r));
-        const w = Math.max(...placed.map(q => q.x + q.r)) - l, h = Math.max(...placed.map(q => q.y + q.r)) - u;
-        return { fits: w <= W && h <= H, spots: placed.map(q => ({ x: q.x - l + (W - w) / 2, y: q.y - u + (H - h) / 2, r: q.r })) };
-      };
-      let low = 0, high = Math.min(W, H) / 2 / Math.sqrt(sums[0]);
-      for (let i = 0; i < 12; i++) {
-        const mid = (low + high) / 2;
-        if (attempt(mid).fits) low = mid; else high = mid;
+    // Splits the pictures, largest first, into the rows that let them be largest.
+    function leakLayout(sums, W, H) {
+      const n = sums.length, sizes = k => sums.map(v => Math.max(LEAK_MIN, k * Math.sqrt(v)));
+      const cell = (s, i) => Math.max(s, 24 + 11 * money(sums[i]).length);
+      let best = null;
+      for (let cuts = 0; cuts < 1 << (n - 1); cuts++) {
+        const rows = [[0]];
+        for (let i = 1; i < n; i++) if (cuts >> (i - 1) & 1) rows.push([i]); else rows[rows.length - 1].push(i);
+        const measure = k => {
+          const s = sizes(k);
+          const widths = rows.map(row => row.reduce((w, i) => w + cell(s[i], i), LEAK_GAP * (row.length - 1)));
+          const heights = rows.map(row => Math.max(...row.map(i => s[i])) + LEAK_LABEL);
+          const height = heights.reduce((a, b) => a + b, LEAK_GAP * (rows.length - 1));
+          return { s, widths, heights, height, over: Math.max(Math.max(...widths) / W, height / H) };
+        };
+        let low = 0, high = Math.min(W * 0.72, H) / Math.sqrt(sums[0]);
+        for (let i = 0; i < 12; i++) { const mid = (low + high) / 2; if (measure(mid).over <= 1) low = mid; else high = mid; }
+        const m = { ...measure(low), k: low, rows };
+        const better = !best || (m.over <= 1 && best.over > 1) || (m.over <= 1 || best.over > 1) && (m.over > 1 ? m.over < best.over : m.k > best.k * 1.001);
+        if (better) best = m;
       }
-      return attempt(low).spots;
+      const spots = [];
+      let y = Math.max(0, (H - best.height) / 2);
+      best.rows.forEach((row, r) => {
+        let x = (W - best.widths[r]) / 2;
+        row.forEach(i => {
+          const w = cell(best.s[i], i), h = best.s[i] + LEAK_LABEL;
+          spots[i] = { x, y: y + best.heights[r] - h, w, h, size: best.s[i] };
+          x += w + LEAK_GAP;
+        });
+        y += best.heights[r] + LEAK_GAP;
+      });
+      return spots;
     }
 
     function setLeakMode(mode) {
       leakMode = mode;
-      leakPick = '';
+      leakOpen = '';
       renderLeaks();
+    }
+
+    function toggleLeak(key) {
+      const closing = leakOpen === key;
+      leakOpen = closing ? '' : key;
+      renderLeaks();
+      document.querySelector(`#leak-stage [data-key="${CSS.escape(key)}"]`).focus({ preventScroll: true });
+      if (!closing) trackEvent('leak_opened', { category: key });
     }
 
     function renderLeaks() {
@@ -3062,35 +3076,37 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       toggle.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === leakMode)));
       document.getElementById('leak-heading').textContent = t(leakMode === 'spent' ? 'more_leaks' : 'leak_heading_skipped');
 
-      const times = r => {
-        const count = leakMode === 'spent' ? r.buys : r.skips;
-        return count === 1 ? t('leak_times_one') : t('leak_times', { count });
-      };
+      const amount = r => leakMode === 'spent' ? r.buys : r.skips;
+      const times = r => amount(r) === 1 ? t('leak_times_one') : t('leak_times', { count: amount(r) });
       const list = rows.filter(r => r[leakMode] > 0).sort((a, b) => b[leakMode] - a[leakMode]);
-      if (!list.length || !host.clientWidth) return;
-      if (!list.some(r => r.key === leakPick)) leakPick = list[0].key;
-      // The text goes in first: it decides how much height is left for the map.
-      const choose = () => {
-        const r = list.find(q => q.key === leakPick);
-        host.querySelectorAll('.bubble').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.key === leakPick)));
-        document.getElementById('leak-sum').textContent = money(r[leakMode]);
-        document.getElementById('leak-caption').textContent = `${categoryLabel(r.key)} · ${times(r)}`;
-      };
-      choose();
-      const spots = packBubbles(list.map(r => r[leakMode]), host.clientWidth, host.clientHeight - 16);
-      host.innerHTML = list.map((r, i) => {
-        const { x, y, r: radius } = spots[i];
-        return `<button class="bubble" data-key="${escapeHtml(r.key)}" aria-label="${escapeHtml(categoryLabel(r.key))}, ${money(r[leakMode])}, ${times(r)}"
-                  style="left:${x - radius}px;top:${y - radius}px;width:${radius * 2}px;height:${radius * 2}px"><img alt="" src="${itemArt(r.key).src}"></button>`;
-      }).join('');
+      const W = host.clientWidth, H = host.clientHeight;
+      if (!list.length) { host.innerHTML = ''; return; }
+      if (!W || !H) return;
+      const label = r => escapeHtml(`${categoryLabel(r.key)}, ${money(r[leakMode])}, ${times(r)}`);
+      const calm = sceneStill || reducedMotion();
 
-      choose();
-      host.querySelectorAll('.bubble').forEach((b, i) => {
-        b.onclick = () => { leakPick = b.dataset.key; choose(); };
-        if (!sceneStill && !reducedMotion()) b.animate(
-          [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.05)', offset: 0.7 }, { opacity: 1, transform: 'none' }],
-          { duration: 520, delay: i * 90, fill: 'backwards', easing: 'cubic-bezier(.2,.7,.3,1)' });
-      });
+      const open = list.find(r => r.key === leakOpen);
+      if (!open) leakOpen = '';
+      if (open) {
+        const drawn = Math.min(amount(open), LEAK_DRAWN);
+        host.innerHTML = `<button class="leak leak-open" data-key="${escapeHtml(open.key)}" aria-expanded="true" aria-label="${label(open)}">
+            <span class="leak-heap">${heapHtml(Array(drawn).fill(open.key), W, H - 104, drawn === 1 ? Math.min(W * 0.6, H - 130) : drawn < 9 ? 104 : 84)}</span>
+            <span class="big-num">${money(open[leakMode])}</span><span class="scene-sub">${times(open)}</span></button>`;
+        if (!calm) host.querySelectorAll('.art').forEach((el, i) => el.animate(
+          [{ opacity: 0, transform: 'translateY(-90px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 300, delay: i * Math.min(40, 600 / drawn), fill: 'backwards', easing: 'cubic-bezier(.4,0,.8,.6)' }));
+      } else {
+        const spots = leakLayout(list.map(r => r[leakMode]), W, H);
+        host.innerHTML = list.map((r, i) => {
+          const { x, y, w, h, size } = spots[i];
+          return `<button class="leak" data-key="${escapeHtml(r.key)}" aria-expanded="false" aria-label="${label(r)}"
+                    style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><img alt="" src="${itemArt(r.key).src}" style="width:${size}px;height:${size}px">${money(r[leakMode])}</button>`;
+        }).join('');
+        if (!calm) host.querySelectorAll('.leak').forEach((b, i) => b.animate(
+          [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }],
+          { duration: 260, delay: i * 50, fill: 'backwards', easing: 'cubic-bezier(.2,.7,.3,1)' }));
+      }
+      host.querySelectorAll('.leak').forEach(b => { b.onclick = () => toggleLeak(b.dataset.key); });
     }
 
     // ---------- Investing: one sum, invested once ----------
@@ -3104,15 +3120,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (year !== stageYear) { stageYear = year; renderInvestStage(); }
     }
 
-    function setStageRate(rate) { stageRate = rate; renderInvestStage(); }
+    function setStageRate(rate) {
+      stageRate = rate;
+      renderInvestStage();
+      document.querySelector('#invest-assume [aria-pressed="true"]').focus({ preventScroll: true });
+    }
 
     function renderInvestStage() {
       const host = document.getElementById('invest-stage');
       const base = (app.skips || []).reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
       const worth = (rate, year) => base * Math.pow(1 + rate / 100, year);
-      document.getElementById('invest-assume').innerHTML = ASSUMED_RATES.map(r =>
-        `<button onclick="setStageRate(${r})" aria-pressed="${r === stageRate}"><span dir="ltr">${r < 0 ? '−' : ''}${Math.abs(r)}%</span></button>`).join('');
-
       // Rounded to tens: a figure exact to the shekel would read as a promise.
       const exact = !stageYear || !stageRate || base < 50;
       const value = exact ? worth(stageRate, stageYear) : Math.round(worth(stageRate, stageYear) / 10) * 10;
@@ -3125,10 +3142,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       const W = host.clientWidth, H = host.clientHeight;
       if (!W || !base) return;
-      const left = 42, width = W - left - 22, floor = H - 34, max = worth(Math.max(...ASSUMED_RATES), STAGE_YEARS) * 1.06;
+      const left = 42, width = W - left - 66, floor = H - 34, max = worth(Math.max(...ASSUMED_RATES), STAGE_YEARS) * 1.06;
       const x = year => left + year / STAGE_YEARS * width, y = v => floor - v / max * (floor - 8);
       const line = (rate, to) => Array.from({ length: 41 }, (_, i) =>
         `${i ? 'L' : 'M'}${x(to * i / 40).toFixed(1)} ${y(worth(rate, to * i / 40)).toFixed(1)}`).join('');
+      // Each assumption sits where its own line ends, spread enough to be tapped.
+      const ends = ASSUMED_RATES.map(rate => ({ rate, y: y(worth(rate, STAGE_YEARS)) })).sort((a, b) => a.y - b.y);
+      ends.forEach((e, i) => { e.y = Math.max(e.y, i ? ends[i - 1].y + 48 : 22); });
+      for (let i = ends.length - 1, limit = floor - 10; i >= 0; i--, limit -= 48) ends[i].y = Math.min(ends[i].y, limit);
+      document.getElementById('invest-assume').innerHTML = ends.map(({ rate, y }) =>
+        `<button onclick="setStageRate(${rate})" aria-pressed="${rate === stageRate}" style="top:${y}px"><span dir="ltr">${rate < 0 ? '−' : ''}${Math.abs(rate)}%</span></button>`).join('');
       const color = stageRate < 0 ? '#8F78C4' : 'var(--ink-green)';
       const art = itemArt(app.skips[app.skips.length - 1].category), size = 58;
       host.innerHTML = `<svg aria-hidden="true" width="${W}" height="${H}" style="left:0;top:0">
@@ -3182,12 +3205,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <ellipse cx="${cx}" cy="${cy + 4}" rx="${rx}" ry="${ry}" fill="#5FAE92"/>
       <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#C4EDDD" stroke="#fff" stroke-width="1.5"/>`;
 
+    let trayOpen = false, symbolsOpen = false;
+
+    // Touching my own coaster is how I choose what friends see.
+    function toggleTray() {
+      trayOpen = !trayOpen;
+      renderCircleTable();
+      document.querySelector('#circle-table [aria-expanded]').focus({ preventScroll: true });
+    }
+
     function renderCircleTable() {
       const host = document.getElementById('circle-table');
       const mine = shownItem(app.circleItem);
       const had = CATEGORIES.filter(c => weekSkips().some(s => s.category === c));
       document.getElementById('circle-tray').innerHTML = ['', ...had].map(c =>
         `<button onclick="showInCircle('${c}')" aria-pressed="${c === mine}" aria-label="${c ? categoryLabel(c) : t('circle_symbol')}">${c ? `<img alt="" src="${STACK_ITEMS[c].src}">` : symbolSvg(mySymbol(), 36)}</button>`).join('');
+
+      const inCircle = !!(app.user && app.user.circleId);
+      document.getElementById('tray-label').hidden = document.getElementById('circle-tray').hidden = !(inCircle && trayOpen);
 
       const W = host.clientWidth, H = host.clientHeight;
       if (!W || !H) return;
@@ -3206,7 +3241,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         .sort((p, q) => Math.sin(p.a) - Math.sin(q.a))
         .forEach(({ seat, a }) => {
           const x = cx + Math.cos(a) * rx * 0.66, y = cy - 8 + Math.sin(a) * ry * 0.62;
-          const el = document.createElement(seat.free ? 'button' : 'div');
+          const el = document.createElement(seat.free || seat.me && inCircle ? 'button' : 'div');
           el.className = 'seat';
           el.style.cssText = `left:${x - cw / 2}px;top:${y - ch / 2 - 14}px;width:${cw}px;height:${ch + 38}px`;
           const mid = 14 + ch / 2, art = seat.item && itemArt(seat.item), size = cw * 0.66;
@@ -3219,10 +3254,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           if (seat.free) {
             el.onclick = openInvite;
           } else {
-            el.setAttribute('role', 'img');
-            el.setAttribute('aria-label', seat.item
+            const says = seat.item
               ? t('circle_shows', { name: seat.name, item: categoryLabel(seat.item) })
-              : t('circle_shows_symbol', { name: seat.name }));
+              : t('circle_shows_symbol', { name: seat.name });
+            if (seat.me && inCircle) {
+              el.onclick = toggleTray;
+              el.setAttribute('aria-expanded', String(trayOpen));
+              el.setAttribute('aria-label', t('circle_me_pick', { seat: says }));
+            } else {
+              el.setAttribute('role', 'img');
+              el.setAttribute('aria-label', says);
+            }
           }
           host.appendChild(el);
         });
@@ -3251,15 +3293,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     // ---------- The account ----------
+    function toggleSymbols() {
+      symbolsOpen = !symbolsOpen;
+      renderAccount();
+      document.querySelector('.account-symbol').focus({ preventScroll: true });
+    }
+
     function renderAccount() {
       const host = document.getElementById('account-stage');
       const W = host.clientWidth, H = host.clientHeight;
       document.getElementById('symbol-tray').innerHTML = Object.keys(SYMBOLS).map(key =>
         `<button onclick="setSymbol('${key}')" aria-pressed="${key === mySymbol()}" aria-label="${t('symbol_' + key)}">${symbolSvg(key, 36)}</button>`).join('');
+      document.getElementById('symbol-tray').hidden = !(app.user && symbolsOpen);
       if (!W || !H) return;
       const cx = W / 2, cy = H * 0.45, ry = Math.min(H * 0.38, W * 0.28), rx = ry * 1.6, w = ry * 0.72;
       host.innerHTML = `<svg width="${W}" height="${H}" style="left:0;top:0">${tableSvg(cx, cy, rx, ry)}${coasterSvg(cx, cy, rx * 0.6, ry * 0.6)}</svg>
-        <div style="position:absolute;color:#1D5C48;left:${cx - w / 2}px;top:${cy - w * 0.4}px">${symbolSvg(mySymbol(), w, w * 0.8)}</div>`;
+        <${app.user ? `button onclick="toggleSymbols()" aria-expanded="${symbolsOpen}" aria-label="${t('account_symbol')}: ${t('symbol_' + mySymbol())}"` : 'div aria-hidden="true"'}
+          class="account-symbol" style="left:${cx - rx * 0.6}px;top:${cy - ry * 0.6}px;width:${rx * 1.2}px;height:${ry * 1.2}px">${symbolSvg(mySymbol(), w, w * 0.8)}</${app.user ? 'button' : 'div'}>`;
     }
 
     function setSymbol(key) {
@@ -4064,6 +4114,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       const table = document.getElementById('circle-table');
       document.getElementById('circle-name-display').textContent = (app.user && app.user.circleId && currentCircle && currentCircle.name) || t('more_circle');
+      document.getElementById('circle-name-line').textContent = document.getElementById('circle-name-display').textContent;
       table.hidden = !isFirebaseReady();
       if (!isFirebaseReady()) {
         document.getElementById('circle-no-firebase').style.display = 'block';
@@ -4157,6 +4208,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       currentCircle = { id: circleId, ...circleDoc.data() };
       document.getElementById('circle-name-display').textContent = currentCircle.name;
       renderCircleTable();
+      document.getElementById('circle-name-line').textContent = currentCircle.name;
       document.getElementById('circle-invite-code').textContent = currentCircle.inviteCode;
       document.getElementById('contact-picker-btn').style.display = supportsContactPicker() ? 'flex' : 'none';
       pickedContacts = [];

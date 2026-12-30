@@ -1,0 +1,174 @@
+// Drives the whole app in a browser. Run: node tests/screens.test.js
+// SHOTS=<folder> also saves a picture of every screen.
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+const root = path.join(__dirname, '..'), shots = process.env.SHOTS;
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' };
+let passed = 0, failed = 0;
+const check = (name, ok, extra = '') => { ok ? passed++ : failed++; if (!ok) console.log('FAIL', name, extra); };
+
+const server = http.createServer((req, res) => {
+  const file = path.join(root, decodeURIComponent(req.url.split('?')[0]).replace(/\/$/, '/index.html'));
+  fs.readFile(file, (err, data) => { res.writeHead(err ? 404 : 200, { 'Content-Type': types[path.extname(file)] || 'text/plain' }); res.end(data); });
+});
+
+(async () => {
+  await new Promise(r => server.listen(0, r));
+  const url = `http://localhost:${server.address().port}/`;
+  const browser = await chromium.launch();
+  const errors = [];
+  async function open(width, height, data) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, serviceWorkers: 'block', hasTouch: true });
+    await context.route(u => !u.href.startsWith(url), r => r.abort());
+    if (data) await context.addInitScript(d => { if (!localStorage.skipapp_data) localStorage.skipapp_data = JSON.stringify(d); }, data);
+    const page = await context.newPage();
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(url);
+    return page;
+  }
+  const active = page => page.evaluate(() => document.querySelector('.screen.active').id);
+  const go = async (page, id) => { await page.evaluate(i => goTo(i), id); await page.waitForTimeout(700); };
+  const shot = async (page, name) => { if (shots) await page.screenshot({ path: path.join(shots, name + '.png') }); };
+  // Nothing sideways, and every visible control big enough and inside the screen.
+  const fits = async (page, name) => {
+    const bad = await page.evaluate(() => {
+      const s = document.querySelector('.screen.active'), out = [];
+      if (s.scrollWidth > s.clientWidth + 1) out.push('scrolls sideways');
+      s.querySelectorAll('button, summary').forEach(b => {
+        const r = b.getBoundingClientRect(), who = b.id || b.className || b.textContent.trim().slice(0, 20);
+        if (!r.width || getComputedStyle(b).visibility === 'hidden') return;
+        if (r.left < -1 || r.right > innerWidth + 1) out.push('off screen: ' + who);
+        if (r.width < 43.5 || r.height < 43.5) out.push(`small ${r.width | 0}x${r.height | 0}: ` + who);
+      });
+      return out;
+    });
+    check(name + ' fits', !bad.length, bad.join('; '));
+  };
+
+  const cats = ['drink', 'food', 'shopping', 'transport', 'fun', 'other'], price = { drink: 16, food: 60, shopping: 120, transport: 35, fun: 45, other: 8 };
+  const now = Date.now();
+  const skips = Array.from({ length: 12 }, (_, i) => ({ id: now - 9e8 + i, type: 'skip', category: cats[i % 6], description: '', amount: price[cats[i % 6]], date: new Date(now - (11 - i) * 7e7).toISOString() }));
+  const buy = (category, n, amount) => Array.from({ length: n }, (_, i) => ({ id: category + i, type: 'purchase', category, amount, date: new Date(now - i * 864e5).toISOString() }));
+  const purchases = [...buy('drink', 26, 16), ...buy('food', 5, 60), ...buy('shopping', 1, 120), ...buy('transport', 2, 20), ...buy('fun', 3, 45), ...buy('other', 1, 5)];
+  const user = { uid: 'me', name: 'Test', email: 'test@example.com', language: 'he', symbol: 'sun' };
+
+  for (const [w, h] of [[390, 844], [360, 640]]) {
+    const at = ` ${w}`;
+    // ---- Home: first run, price once, repeat, correct, undo
+    let page = await open(w, h);
+    check('opens on home' + at, await active(page) === 'dashboard');
+    await shot(page, 'first' + w); await fits(page, 'first' + at);
+    await page.click('.pick[data-category=drink]');
+    await page.click('#price-pad button:has-text("1")'); await page.click('#price-pad button:has-text("6")');
+    await page.click('#price-ok');
+    const amounts = () => page.evaluate(() => app.skips.map(s => s.amount).join());
+    check('first skip stored' + at, await amounts() === '16');
+    await page.click('.pick[data-category=drink]');
+    check('second skip is one tap' + at, await amounts() === '16,16');
+    await page.click('#chip-price'); await page.click('#price-pad button:has-text("9")'); await page.click('#price-ok');
+    check('price corrected' + at, await amounts() === '16,9');
+    await page.click('.pick[data-category=drink]'); await page.click('#skip-chip button:last-child');
+    check('skip undone' + at, await amounts() === '16,9');
+    await page.reload();
+    check('survives reload' + at, await amounts() === '16,9');
+    await go(page, 'leak-screen');
+    check('skips shown when nothing was bought' + at, await page.locator('.leak').count() === 1);
+    await go(page, 'settings-screen');
+    check('guest has no symbol to change' + at, await page.locator('#account-stage button').count() === 0);
+    await fits(page, 'guest account' + at); await shot(page, 'guest' + w);
+    await page.context().close();
+
+    // ---- The screens behind the gear
+    page = await open(w, h, { user, termsAccepted: true, skips, purchases, streak: 1, lastActivity: null, circlePrivate: true });
+    await page.waitForTimeout(500); await shot(page, 'home' + w); await fits(page, 'home' + at);
+    await page.click('#home-gear'); await page.waitForTimeout(200);
+    await shot(page, 'more' + w); await fits(page, 'more' + at);
+    check('three pictures' + at, await page.locator('#more-grid button').count() === 3);
+
+    await page.click('#more-grid button:nth-child(1)'); await page.waitForTimeout(2500);
+    check('twin sum' + at, (await page.textContent('#twin-sum')).includes('568'), await page.textContent('#twin-sum'));
+    await shot(page, 'twin' + w); await fits(page, 'twin' + at);
+    await page.click('#twin-stage');
+    check('twin opens investing' + at, await active(page) === 'investment-screen');
+
+    await page.waitForTimeout(200); await shot(page, 'invest' + w); await fits(page, 'invest' + at);
+    const rates = page.locator('#invest-assume button');
+    check('three returns' + at, await rates.count() === 3);
+    const tops = await rates.evaluateAll(b => b.map(x => x.getBoundingClientRect().top));
+    check('returns do not overlap' + at, tops[1] - tops[0] >= 44 && tops[2] - tops[1] >= 44, tops.join());
+    const before = await page.textContent('#invest-value');
+    await rates.last().click();
+    check('return changes the sum' + at, before !== await page.textContent('#invest-value'));
+    check('focus stays on the return' + at, await page.evaluate(() => document.activeElement.getAttribute('aria-pressed')) === 'true');
+    const box = await page.locator('#invest-stage').boundingBox();
+    await page.mouse.move(box.x + 60, box.y + 80); await page.mouse.down(); await page.mouse.move(box.x + box.width - 70, box.y + 80); await page.mouse.up();
+    check('dragging reaches year 20' + at, await page.getAttribute('#invest-stage', 'aria-valuenow') === '20');
+    await shot(page, 'invest-loss' + w);
+
+    await go(page, 'leak-screen'); await shot(page, 'leaks' + w); await fits(page, 'leaks' + at);
+    const tiles = await page.$$eval('.leak', b => b.map(x => { const r = x.getBoundingClientRect(), s = x.parentElement.getBoundingClientRect(); return { key: x.dataset.key, img: x.firstChild.getBoundingClientRect().width, l: r.left, r: r.right, t: r.top, b: r.bottom, inside: r.top >= s.top - 1 && r.bottom <= s.bottom + 1 }; }));
+    check('six categories' + at, tiles.length === 6);
+    check('no overlap' + at, tiles.every((a, i) => tiles.every((b, j) => i >= j || a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t + 1 || b.b <= a.t + 1)));
+    check('inside the stage' + at, tiles.every(x => x.inside));
+    const size = k => tiles.find(x => x.key === k).img;
+    check('area follows the sum' + at, Math.abs((size('drink') / size('food')) ** 2 - 416 / 300) < 0.05, `${size('drink')} ${size('food')}`);
+    check('smallest is 44' + at, size('other') >= 44);
+    await page.click('.leak[data-key=drink]'); await page.waitForTimeout(1000);
+    check('opens all 26' + at, await page.locator('.leak-open .art').count() === 26 && (await page.textContent('.leak-open')).includes('416') && (await page.textContent('.leak-open')).includes('26'));
+    await shot(page, 'leak-open' + w); await fits(page, 'leak open' + at);
+    await page.click('.leak-open');
+    check('closes again' + at, await page.locator('.leak').count() === 6);
+    await page.click('#leak-mode [data-mode=skipped]'); await page.waitForTimeout(400);
+    check('switches to skips' + at, (await page.textContent('#leak-heading')) === 'על מה דילגתי');
+
+    // ---- Circle, with the network replaced
+    await go(page, 'circle-screen');
+    check('offline message' + at, await page.isVisible('#circle-no-firebase'));
+    await page.evaluate(() => {
+      isFirebaseReady = () => true; currentUser = { uid: 'me' }; window.sent = [];
+      loadCircle = async () => { currentCircle = { id: 'c', name: 'חברים', inviteCode: 'ABC123' }; lastMembers = [{ uid: 'me', name: 'Test' }, { uid: 'b', name: 'דנה', symbol: 'star' }]; updateCircleTableForTest(); };
+      window.updateCircleTableForTest = () => renderCircleTable();
+      pushToCloud = async () => {}; db = { collection: () => ({ doc: () => ({ update: async () => {} }) }) }; syncMember = async c => { sent.push(c); }; postItemToFeed = () => {};
+      app.user.circleId = 'c';
+    });
+    await go(page, 'circle-screen');
+    check('choice starts hidden' + at, !await page.isVisible('#circle-tray'));
+    await shot(page, 'circle' + w); await fits(page, 'circle' + at);
+    await page.click('#circle-table [aria-expanded]'); await page.waitForTimeout(300);
+    check('my coaster opens the choice' + at, await page.isVisible('#circle-tray') && await page.isVisible('#tray-label'));
+    const choices = page.locator('#circle-tray button');
+    if (await choices.count() > 1) {
+      await choices.nth(1).click(); await page.waitForTimeout(200);
+      check('chosen item is sent, and only that' + at, await page.evaluate(() => sent.length === 1 && Object.keys(sent[0]).sort().join() === 'item,itemWeek'));
+    }
+    await shot(page, 'circle-open' + w); await fits(page, 'circle open' + at);
+    await page.click('#circle-table [aria-expanded]');
+    check('and closes it' + at, !await page.isVisible('#circle-tray'));
+    await page.click('#circle-table button:not([aria-expanded])');
+    check('free seat invites' + at, await active(page) === 'invite-screen');
+    await page.waitForTimeout(200); await shot(page, 'invite' + w); await fits(page, 'invite' + at);
+
+    // ---- Account
+    await go(page, 'settings-screen'); await shot(page, 'account' + w); await fits(page, 'account' + at);
+    check('symbols start hidden' + at, !await page.isVisible('#symbol-tray'));
+    await page.click('.account-symbol'); await page.click('#symbol-tray button:nth-child(3)');
+    check('symbol changed' + at, await page.evaluate(() => app.user.symbol) === 'heart');
+    await shot(page, 'account-open' + w);
+    check('delete is offered' + at, await page.isVisible('.account-del button'));
+    await page.click('#settings-screen .extra summary'); await page.waitForTimeout(200);
+    check('nothing was lost from the account' + at, await page.locator('.settings-row-btn:visible').count() === 5);
+    await fits(page, 'account details' + at);
+    for (const id of ['amounts-screen', 'history-screen', 'goal-screen', 'purchase-form']) { await go(page, id); check(id + at, await active(page) === id); }
+
+    // ---- English and dark
+    await page.evaluate(() => { applyLanguage('en'); applyTheme('dark'); });
+    for (const id of ['more-screen', 'twin-screen', 'leak-screen', 'investment-screen', 'circle-screen', 'invite-screen', 'settings-screen']) {
+      await go(page, id); await fits(page, id + ' en dark' + at); if (w === 390) await shot(page, 'en-' + id);
+      check('no raw keys ' + id + at, !/\b[a-z]+_[a-z_]+\b/.test(await page.evaluate(() => document.querySelector('.screen.active').innerText)));
+    }
+    await page.context().close();
+  }
+  check('no page errors', !errors.length, errors.join(' | '));
+  console.log(`${passed} passed, ${failed} failed`);
+  await browser.close(); server.close(); process.exit(failed ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
