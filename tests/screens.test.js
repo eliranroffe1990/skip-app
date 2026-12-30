@@ -36,6 +36,11 @@ const server = http.createServer((req, res) => {
     check(name + ' wording', texts.every(x => all.includes(x)), texts.filter(x => !all.includes(x)).join(' | '));
   };
   const drawnInside = (page, stage) => page.evaluate(id => { const s = document.getElementById(id), b = s.getBoundingClientRect().bottom; return [...s.children].every(c => c.getBoundingClientRect().bottom <= b + 1) && s.querySelector('svg').getBoundingClientRect().bottom <= b - 10; }, stage);
+  // The receipt's dates: one line, inside the paper, a gap from the name, and the earlier date first as it is read.
+  const oneLine = () => {
+    const top = document.querySelector('.paper-top'), span = top.querySelector('span'), a = top.querySelector('b').getBoundingClientRect(), b = span.getBoundingClientRect(), p = top.getBoundingClientRect();
+    return b.height < 24 && Math.max(a.left - b.right, b.left - a.right) >= 6 && b.left >= p.left - 0.5 && b.right <= p.right + 0.5 && getComputedStyle(span).direction === (currentLang === 'he' ? 'rtl' : 'ltr');
+  };
   const shot = async (page, name) => { if (shots) await page.screenshot({ path: path.join(shots, name + '.png') }); };
   // Nothing sideways, and every visible control big enough and inside the screen.
   const fits = async (page, name) => {
@@ -227,7 +232,8 @@ const server = http.createServer((req, res) => {
     check('investing leads to the receipt' + at, await active(page) === 'receipt-screen');
     await reads(page, 'receipt' + at, 'הקבלה שלא קיבלת', 'סה״כ שלא הוצאת השבוע', 'לא נקנה', 'שיתוף');
     check('the receipt adds up to this week alone' + at, await page.evaluate(() => { const n = x => Number(x.textContent.replace(/[^0-9]/g, '')), rows = [...document.querySelectorAll('.paper-row b')].reduce((a, b) => a + n(b), 0); return rows === n(document.querySelector('.paper-sum b')) && rows === weekSkips().reduce((a, s) => a + s.amount, 0); }));
-    check('the receipt is dated Sunday to Saturday' + at, await page.evaluate(() => { const a = new Date(weekStart(new Date())), b = new Date(a); b.setDate(b.getDate() + 6); const full = d => [String(d.getDate()).padStart(2, '0'), String(d.getMonth() + 1).padStart(2, '0'), d.getFullYear()].join('.'), el = document.querySelector('.paper-top span'); return a.getDay() === 0 && b.getDay() === 6 && el.textContent === `מ־${full(a)} עד ${full(b)}` && el.getClientRects().length === 1 && el.scrollWidth <= el.clientWidth + 1 && el.offsetHeight < 30; }));
+    check('the receipt is dated Sunday to Saturday' + at, await page.evaluate(() => { const a = new Date(weekStart(new Date())), b = new Date(a); b.setDate(b.getDate() + 6); const full = d => [d.getDate(), d.getMonth() + 1, d.getFullYear()].map(n => String(n).padStart(2, '0')).join('.'); return a.getDay() === 0 && b.getDay() === 6 && document.querySelector('.paper-top span').textContent === `מ־${full(a)} עד ${full(b)}`; }));
+    check('the dates keep to one line, clear of the name' + at, await page.evaluate(oneLine));
     check('and names its dates in other weeks' + at, await page.evaluate(() => datesText(new Date(2026, 5, 7)) === 'מ־07.06.2026 עד 13.06.2026' && datesText(new Date(2026, 11, 27)) === 'מ־27.12.2026 עד 02.01.2027' && datesText(new Date(2026, 5, 7), new Date(2026, 5, 7)) === '07.06.2026'));
     await shot(page, 'demo-receipt' + w); await fits(page, 'demo receipt' + at);
     await page.click('#receipt-share'); await page.waitForTimeout(600);
@@ -342,7 +348,7 @@ const server = http.createServer((req, res) => {
     // ---- English and dark
     await page.evaluate(() => { applyLanguage('en'); applyTheme('dark'); });
     for (const id of ['dashboard', 'twin-screen', 'leak-screen', 'investment-screen', 'receipt-screen', 'purchase-form', 'settings-screen']) {
-      await go(page, id); if (id === 'receipt-screen') await page.waitForTimeout(1300); await fits(page, id + ' en dark' + at); if (w === 390) await shot(page, 'en-' + id);
+      await go(page, id); if (id === 'receipt-screen') { await page.waitForTimeout(1300); check('the dates read in order in English' + at, await page.evaluate(oneLine)); } await fits(page, id + ' en dark' + at); if (w === 390) await shot(page, 'en-' + id);
       check('no raw keys ' + id + at, !/\b[a-z]+_[a-z_]+\b/.test(await page.evaluate(() => document.querySelector('.screen.active').innerText)));
     }
     await go(page, 'purchase-form'); await page.click('#buy-picks [data-category=drink]'); await fits(page, 'price en dark' + at); if (w === 390) await shot(page, 'en-buy-price');
