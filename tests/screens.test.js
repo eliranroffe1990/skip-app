@@ -29,6 +29,12 @@ const server = http.createServer((req, res) => {
   }
   const active = page => page.evaluate(() => document.querySelector('.screen.active').id);
   const go = async (page, id) => { await page.evaluate(i => goTo(i), id); await page.waitForTimeout(700); };
+  // The agreed wording, as it is read on the screen.
+  const reads = async (page, name, ...texts) => {
+    const all = await page.evaluate(() => document.querySelector('.screen.active').innerText + '\n' + document.getElementById('tabs').innerText);
+    check(name + ' wording', texts.every(x => all.includes(x)), texts.filter(x => !all.includes(x)).join(' | '));
+  };
+  const drawnInside = (page, stage) => page.evaluate(id => { const s = document.getElementById(id), b = s.getBoundingClientRect().bottom; return [...s.children].every(c => c.getBoundingClientRect().bottom <= b + 1) && s.querySelector('svg').getBoundingClientRect().bottom <= b - 10; }, stage);
   const shot = async (page, name) => { if (shots) await page.screenshot({ path: path.join(shots, name + '.png') }); };
   // Nothing sideways, and every visible control big enough and inside the screen.
   const fits = async (page, name) => {
@@ -74,6 +80,7 @@ const server = http.createServer((req, res) => {
     check('says what to do' + at, await page.isVisible('#home-title') && await page.isVisible('#home-say'));
     check('a word under every picture' + at, (await page.locator('.pick').allInnerTexts()).every(x => x.trim()));
     check('four named tabs' + at, (await page.locator('#tabs button').allInnerTexts()).filter(x => x.trim()).length === 4);
+    await reads(page, 'first home' + at, 'על מה דילגת היום?', 'כדי לרשום דילוג, נוגעים בתמונה של מה שלא קנית.', 'שתייה', 'אוכל', 'קניות', 'תחבורה', 'בילויים', 'אחר', 'דילוג', 'התאום', 'הוצאות', 'חשבון');
     check('no week yet' + at, !await page.isVisible('#week-bar'));
     await shot(page, 'first' + w); await fits(page, 'first' + at);
     for (const tab of ['twin-screen', 'leak-screen']) {
@@ -116,6 +123,8 @@ const server = http.createServer((req, res) => {
     // The account still belongs to a circle, as existing ones may.
         page = await open(w, h, { user: { ...user, circleId: 'old' }, circleItem: { item: 'drink', week: 'x' }, termsAccepted: true, skips, purchases, streak: 1, lastActivity: null, circlePrivate: true });
     await page.waitForTimeout(500); check('home fits without scrolling' + at, await page.evaluate(() => { const s = document.getElementById('dashboard'); return s.scrollHeight <= s.clientHeight + 1; })); await shot(page, 'home' + w); await fits(page, 'home' + at);
+    const week = await page.evaluate(() => countText(weekSkips().length));
+    await reads(page, 'week button' + at, 'לצפייה לפי ימים · ' + week + ' השבוע');
     await page.click('#week-toggle'); await page.waitForTimeout(500);
     check('week opens by day' + at, await page.locator('.shelf-day').count() === 7 && await page.isVisible('.shelf-item') && await page.isVisible('#home-share'));
     await shot(page, 'week' + w); await fits(page, 'week' + at);
@@ -125,11 +134,14 @@ const server = http.createServer((req, res) => {
     await page.click('#tabs [data-tab=twin-screen]'); await page.waitForTimeout(2500);
     check('bar marks the twin' + at, await page.getAttribute('#tabs [data-tab=twin-screen]', 'aria-current') === 'page');
     check('twin sum' + at, (await page.textContent('#twin-sum')).includes('568'), await page.textContent('#twin-sum'));
+    await reads(page, 'twin' + at, 'התאום שלי', 'התאום קנה את כל מה שדילגת עליו.', 'ואם הייתי משקיע את הסכום?');
+    check('the twin picture stays in its room' + at, await drawnInside(page, 'twin-stage'));
     await shot(page, 'twin' + w); await fits(page, 'twin' + at);
     await page.click('#twin-screen > .cta');
     check('twin opens investing' + at, await active(page) === 'investment-screen');
 
     check('still under the twin' + at, await page.getAttribute('#tabs [data-tab=twin-screen]', 'aria-current') === 'page');
+    await reads(page, 'investing' + at, 'תרחישי השקעה', 'בוחרים מספר שנים ומשווים בין שלוש תשואות אפשריות.');
     await page.waitForTimeout(200); await shot(page, 'invest' + w); await fits(page, 'invest' + at);
     const rates = page.locator('#invest-assume button');
     check('three returns' + at, await rates.count() === 3);
@@ -148,6 +160,7 @@ const server = http.createServer((req, res) => {
     check('phone back returns to the twin' + at, await active(page) === 'twin-screen');
     await page.click('#tabs [data-tab=leak-screen]'); await page.waitForTimeout(700); await shot(page, 'leaks' + w); await fits(page, 'leaks' + at);
     const tiles = await page.$$eval('.leak', b => b.map(x => { const r = x.getBoundingClientRect(), s = x.parentElement.getBoundingClientRect(); return { key: x.dataset.key, img: x.firstChild.getBoundingClientRect().width, l: r.left, r: r.right, t: r.top, b: r.bottom, inside: r.top >= s.top - 1 && r.bottom <= s.bottom + 1 }; }));
+    await reads(page, 'spending' + at, 'כאן רואים כמה הוצאת בכל קטגוריה לפי הקניות שרשמת.', 'הוספת קנייה');
     check('six categories' + at, tiles.length === 6);
     check('no overlap' + at, tiles.every((a, i) => tiles.every((b, j) => i >= j || a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t + 1 || b.b <= a.t + 1)));
     check('inside the stage' + at, tiles.every(x => x.inside));
@@ -170,8 +183,10 @@ const server = http.createServer((req, res) => {
     await page.click('#tabs [data-tab=settings-screen]'); await page.waitForTimeout(400); await shot(page, 'account' + w); await fits(page, 'account' + at);
     check('nothing was lost from the account' + at, await page.locator('.settings-row-btn:visible').count() === 5);
     check('delete is offered' + at, await page.isVisible('.account-del button'));
+    await reads(page, 'account' + at, 'כאן מנהלים את הפרופיל ואת גיבוי הנתונים.', 'עריכת פרופיל', 'test@example.com');
     await page.click('#settings-screen .extra summary'); await page.waitForTimeout(200);
-    await fits(page, 'account details' + at);
+    check('the profile opens' + at, await page.isVisible('#settings-name'));
+    await shot(page, 'profile' + w); await fits(page, 'account details' + at);
     for (const id of ['amounts-screen', 'history-screen', 'goal-screen', 'purchase-form']) { await go(page, id); check(id + at, await active(page) === id); }
 
     // ---- English and dark

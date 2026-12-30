@@ -219,7 +219,7 @@
     /* What this screen is, in one line, and what to do on it, in another. */
     .scene-title { flex: none; text-align: center; font-size: 26px; font-weight: 800; line-height: 1.2; color: var(--text); margin-top: 6px; }
     .scene-title, .scene-say, .cta, .empty p { unicode-bidi: plaintext; }
-    .scene-say { flex: none; text-align: center; font-size: 17px; line-height: 1.35; color: var(--text-light); margin: 4px 8px 10px; }
+    .scene-say { flex: none; text-align: center; text-wrap: balance; font-size: 17px; line-height: 1.35; color: var(--text-light); margin: 4px 0 10px; }
     .scene-back + .scene-title { margin-top: -44px; min-height: 40px; padding: 0 40px; }
     .scene .cta { flex: none; }
     .empty { display: none; }
@@ -333,6 +333,9 @@
     .account-out { width: 100%; min-height: 56px; flex: none; margin-top: 12px; border: none; border-radius: 28px; background: var(--card-bg); color: var(--text); font-family: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
     .account-del { flex: none; border-top: 1.5px solid var(--input-border); margin-top: 24px; padding-top: 10px; text-align: center; }
 
+    #profile-edit { margin-bottom: 14px; }
+    .settings-screen:not(.is-guest) #profile-edit > summary { min-height: 56px; border-radius: 28px; background: var(--primary-dark); color: var(--text); font-size: 19px; font-weight: 750; }
+    #profile-edit[open] > summary { margin-bottom: 16px; }
     .settings-screen.is-guest .member-only, .settings-screen:not(.is-guest) .guest-only { display: none; }
     .entry-back { align-self: flex-start; flex: none; margin-bottom: 8px; }
 
@@ -426,7 +429,7 @@
     .section-subtitle { font-size: 16px; font-weight: 700; color: var(--text); margin: 18px 0 12px; }
 
     /* Toast */
-    .toast { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); background: var(--text); color: white; padding: 14px 28px; border-radius: 30px; font-size: 15px; font-weight: 600; z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; max-width: 85%; text-align: center; }
+    .toast { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 14px 28px; border-radius: 30px; font-size: 15px; font-weight: 600; z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; max-width: 85%; text-align: center; }
     .toast.show { opacity: 1; }
     .reauth-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.45); z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 24px; }
     .reauth-box { background: var(--card-bg); border-radius: 20px; padding: 24px; width: 100%; max-width: 340px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
@@ -645,15 +648,15 @@
     </div>
 
     <div class="screen scene" id="twin-screen">
-      <h1 class="scene-title" data-i18n="twin_heading">התאום שקנה הכול</h1>
-      <p class="scene-say" data-i18n="twin_say">הוא קנה את כל מה שדילגת עליו</p>
+      <h1 class="scene-title" data-i18n="twin_heading">התאום שלי</h1>
+      <p class="scene-say" data-i18n="twin_say">התאום קנה את כל מה שדילגת עליו.</p>
       <div class="empty"><p data-i18n="twin_empty">אחרי הדילוג הראשון רואים כאן כמה התאום שלך הוציא, ואת/ה לא</p><button class="cta" onclick="openTab('dashboard')" data-i18n="empty_go">לדילוג הראשון</button></div>
       <div class="viz" id="twin-stage" role="img" onclick="goTo('investment-screen')"></div>
       <div class="two">
         <div><b data-i18n="twin_me">אני</b><span data-i18n="twin_me_say">דילגתי</span></div>
         <div><b id="twin-sum"></b><span data-i18n="twin_sum_say">התאום הוציא · תרחיש</span></div>
       </div>
-      <button class="cta" onclick="goTo('investment-screen')" data-i18n="twin_to_invest">ואם הכסף היה מושקע?</button>
+      <button class="cta" onclick="goTo('investment-screen')" data-i18n="twin_to_invest">ואם הייתי משקיע את הסכום?</button>
       <details class="extra" id="twin-extra">
         <summary data-i18n="extra_chart">גרף</summary>
         <div class="twin-card" id="twin-card">
@@ -670,13 +673,13 @@
     <div class="screen scene" id="leak-screen">
       <h1 class="scene-title" id="leak-heading"></h1>
       <p class="scene-say" id="leak-say"></p>
-      <div class="empty"><p data-i18n="leak_empty">כאן רואים על מה הולך הכסף, אחרי הדילוג או הקנייה הראשונים</p><button class="cta" onclick="openTab('dashboard')" data-i18n="empty_go">לדילוג הראשון</button></div>
-      <div class="seg" id="leak-mode" role="group" data-i18n-aria="more_leaks" aria-label="לאן הכסף הולך" hidden>
+      <div class="empty"><p data-i18n="leak_empty">כאן יופיעו הקניות והדילוגים שלך, לפי קטגוריה.</p><button class="cta" onclick="openTab('dashboard')" data-i18n="empty_go">לדילוג הראשון</button></div>
+      <div class="seg" id="leak-mode" role="group" data-i18n-aria="more_leaks" aria-label="הוצאות" hidden>
         <button onclick="setLeakMode('spent')" data-mode="spent" data-i18n="leak_legend_spent">הוצאת</button>
         <button onclick="setLeakMode('skipped')" data-mode="skipped" data-i18n="leak_legend_skipped">דילגת</button>
       </div>
       <div class="viz" id="leak-stage" role="group" data-i18n-aria="leak_stage_aria" aria-label="קטגוריות, גודל התמונה לפי הסכום"></div>
-      <button class="cta" id="leak-add" onclick="goTo('purchase-form')" data-i18n="leak_add">קניתי משהו</button>
+      <button class="cta" id="leak-add" onclick="goTo('purchase-form')" data-i18n="leak_add">הוספת קנייה</button>
       <details class="extra" id="leak-extra">
         <summary data-i18n="extra_details">פירוט</summary>
         <div class="leak-card" id="leak-card">
@@ -724,8 +727,8 @@
     <!-- Investment Screen -->
     <div class="screen scene" id="investment-screen">
       <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <h1 class="scene-title" data-i18n="invest_heading">אם הכסף היה מושקע</h1>
-      <p class="scene-say" data-i18n="invest_say">גוררים על הגרף לבחירת שנה, ונוגעים באחוז לבחירת תשואה שנתית</p>
+      <h1 class="scene-title" data-i18n="invest_heading">תרחישי השקעה</h1>
+      <p class="scene-say" data-i18n="invest_say">בוחרים מספר שנים ומשווים בין שלוש תשואות אפשריות.</p>
       <div class="invest-plot">
       <div class="viz invest-stage" id="invest-stage" role="slider" tabindex="0" data-i18n-aria="invest_slider" aria-label="מספר השנים" aria-valuemin="0" aria-valuemax="20"></div>
       <div class="invest-ends" id="invest-assume" role="group" data-i18n-aria="invest_rate_label" aria-label="תשואה שנתית"></div>
@@ -817,39 +820,16 @@
 
     <!-- Settings Screen -->
     <div class="screen scene settings-screen" id="settings-screen">
-      <h1 class="scene-title" data-i18n="account_heading">החשבון שלי</h1>
-      <p class="scene-say member-only"><bdi id="account-email"></bdi></p>
+      <h1 class="scene-title" data-i18n="account_heading">חשבון</h1>
+      <p class="scene-say member-only"><span data-i18n="account_say">כאן מנהלים את הפרופיל ואת גיבוי הנתונים.</span><br><bdi id="account-email"></bdi></p>
       <p class="scene-say guest-only" data-i18n="guest_say">הדילוגים שמורים רק בטלפון הזה</p>
       <div class="settings-section guest-only">
         <button class="cta" data-i18n="guest_signup" onclick="goTo('terms-screen')">שמירת הערימה בחשבון</button>
         <a href="#" class="welcome-login-link" style="display:block;text-align:center;" data-i18n="welcome_login_link" onclick="goTo('login-screen');return false;">יש לי כבר חשבון</a>
       </div>
 
-      <div class="settings-section">
-        <button class="settings-row-btn" onclick="goTo('amounts-screen')">
-          <span data-i18n="amounts_title">הסכומים</span>
-          <span class="arrow">‹</span>
-        </button>
-        <button class="settings-row-btn" onclick="goTo('history-screen')">
-          <span data-i18n="history_title">היסטוריה</span>
-          <span class="arrow">‹</span>
-        </button>
-        <button class="settings-row-btn" onclick="goTo('purchase-form')">
-          <span data-i18n="action_add_purchase_title">הוסף קנייה</span>
-          <span class="arrow">‹</span>
-        </button>
-        <button class="settings-row-btn" onclick="goTo('goal-screen')">
-          <span data-i18n="action_goal_title">יעד החיסכון שלי</span>
-          <span class="arrow">‹</span>
-        </button>
-        <button class="settings-row-btn" onclick="goTo('settings-terms-screen')">
-          <span data-i18n="settings_terms_row">הוראות שימוש ותנאים</span>
-          <span class="arrow">‹</span>
-        </button>
-      </div>
-
-      <details class="extra">
-        <summary data-i18n="extra_settings">פרטים ותצוגה</summary>
+      <details class="extra" id="profile-edit">
+        <summary><span class="member-only" data-i18n="profile_edit">עריכת פרופיל</span><span class="guest-only" data-i18n="extra_settings">פרטים ותצוגה</span></summary>
       <div class="settings-section member-only">
         <div class="settings-section-title" data-i18n="section_profile">👤 פרופיל</div>
         <div class="form-group">
@@ -896,6 +876,30 @@
       <button class="btn-save member-only" data-i18n="btn_save_settings" onclick="saveAccountSettings()">שמור שינויים ✓</button>
       </details>
 
+      <div class="settings-section">
+        <button class="settings-row-btn" onclick="goTo('amounts-screen')">
+          <span data-i18n="amounts_title">הסכומים</span>
+          <span class="arrow">‹</span>
+        </button>
+        <button class="settings-row-btn" onclick="goTo('history-screen')">
+          <span data-i18n="history_title">היסטוריה</span>
+          <span class="arrow">‹</span>
+        </button>
+        <button class="settings-row-btn" onclick="goTo('purchase-form')">
+          <span data-i18n="action_add_purchase_title">הוסף קנייה</span>
+          <span class="arrow">‹</span>
+        </button>
+        <button class="settings-row-btn" onclick="goTo('goal-screen')">
+          <span data-i18n="action_goal_title">יעד החיסכון שלי</span>
+          <span class="arrow">‹</span>
+        </button>
+        <button class="settings-row-btn" onclick="goTo('settings-terms-screen')">
+          <span data-i18n="settings_terms_row">הוראות שימוש ותנאים</span>
+          <span class="arrow">‹</span>
+        </button>
+      </div>
+
+
       <button class="account-out member-only" onclick="resetApp()" data-i18n="btn_logout">יציאה</button>
       <div class="account-del member-only"><button class="text-link" onclick="deleteAccount()" data-i18n="btn_delete_account">מחיקת חשבון</button></div>
     </div>
@@ -941,7 +945,7 @@
     <nav class="tabs" id="tabs" data-i18n-aria="tabs_aria" aria-label="מסכים">
       <button data-tab="dashboard" onclick="openTab('dashboard')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.500l5 5L20 6.500"/></svg><span data-i18n="tab_skip">דילוג</span></button>
       <button data-tab="twin-screen" onclick="openTab('twin-screen')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3.500"/><circle cx="16.500" cy="8" r="3.500"/><path d="M2 20c.5-4 2.500-6 6-6 2 0 3.400.6 4.300 1.800C13.300 14.600 14.700 14 16.500 14c3.500 0 5.200 2 5.500 6"/></svg><span data-i18n="tab_twin">התאום</span></button>
-      <button data-tab="leak-screen" onclick="openTab('leak-screen')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15a1.500 1.500 0 0 1 1.500 1.500v10A1.500 1.500 0 0 1 19 20H5.500A2.500 2.500 0 0 1 3 17.500V6.500A2.500 2.500 0 0 1 5.500 4H17v3M16.500 13.500h.01"/></svg><span data-i18n="tab_money">הכסף</span></button>
+      <button data-tab="leak-screen" onclick="openTab('leak-screen')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15a1.500 1.500 0 0 1 1.500 1.500v10A1.500 1.500 0 0 1 19 20H5.500A2.500 2.500 0 0 1 3 17.500V6.500A2.500 2.500 0 0 1 5.500 4H17v3M16.500 13.500h.01"/></svg><span data-i18n="tab_money">הוצאות</span></button>
       <button data-tab="settings-screen" onclick="openTab('settings-screen')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.500c1-4 4-6 8-6s7 2 8 6"/></svg><span data-i18n="tab_account">חשבון</span></button>
     </nav>
 
@@ -1173,26 +1177,28 @@
         tabs_aria: 'מסכים',
         tab_skip: 'דילוג',
         tab_twin: 'התאום',
-        tab_money: 'הכסף',
+        tab_money: 'הוצאות',
+        account_say: 'כאן מנהלים את הפרופיל ואת גיבוי הנתונים.',
+        profile_edit: 'עריכת פרופיל',
         tab_account: 'חשבון',
-        home_say: 'נוגעים במה שלא קנית',
-        week_open: 'השבוע שלי · {count}',
+        home_say: 'כדי לרשום דילוג, נוגעים בתמונה של מה שלא קנית.',
+        week_open: 'לצפייה לפי ימים · {count} השבוע',
         chip_fix: 'תיקון',
         pad_ok_short: 'אישור',
-        twin_say: 'הוא קנה את כל מה שדילגת עליו',
+        twin_say: 'התאום קנה את כל מה שדילגת עליו.',
         twin_me_say: 'דילגתי',
         twin_sum_say: 'התאום הוציא · תרחיש',
         twin_empty: 'אחרי הדילוג הראשון רואים כאן כמה היה עולה לקנות הכול',
-        leak_say_spent: 'תמונה גדולה = יותר כסף. נוגעים לפרטים',
-        leak_say_skipped: 'תמונה גדולה = יותר כסף שלא הוצאת',
+        leak_say_spent: 'כאן רואים כמה הוצאת בכל קטגוריה לפי הקניות שרשמת.',
+        leak_say_skipped: 'כאן רואים על כמה דילגת בכל קטגוריה.',
         leak_say_open: 'נוגעים שוב כדי לחזור',
-        leak_add: 'קניתי משהו',
-        leak_empty: 'אחרי הדילוג הראשון רואים כאן על מה הולך הכסף',
+        leak_add: 'הוספת קנייה',
+        leak_empty: 'כאן יופיעו הקניות והדילוגים שלך, לפי קטגוריה.',
         empty_go: 'לדילוג הראשון',
-        invest_say: 'גוררים לבחירת שנה, ונוגעים באחוז כדי לשנות תשואה שנתית',
+        invest_say: 'בוחרים מספר שנים ומשווים בין שלוש תשואות אפשריות.',
         guest_say: 'הדילוגים שמורים רק בטלפון הזה',
-        twin_heading: 'התאום שקנה הכול',
-        twin_to_invest: 'ואם הכסף היה מושקע?',
+        twin_heading: 'התאום שלי',
+        twin_to_invest: 'ואם הייתי משקיע את הסכום?',
         twin_skips: 'דילוגים',
         twin_stage_aria: '{count} דילוגים שתיעדתי, מול ערימה של כל מה שהייתי קונה, {sum} בתרחיש',
         extra_chart: 'גרף',
@@ -1201,7 +1207,7 @@
         extra_settings: 'פרטים ותצוגה',
         leak_heading_skipped: 'על מה דילגתי',
         leak_stage_aria: 'קטגוריות, גודל התמונה לפי הסכום',
-        invest_heading: 'אם הכסף היה מושקע',
+        invest_heading: 'תרחישי השקעה',
         invest_slider: 'מספר השנים',
         invest_note: 'להמחשה בלבד, לא ייעוץ השקעות',
         invest_today: 'היום',
@@ -1211,7 +1217,7 @@
         about_prefix: 'כ־',
         scenario: 'תרחיש',
         twin_me: 'אני',
-        account_heading: 'החשבון שלי',
+        account_heading: 'חשבון',
         first_question: 'על מה דילגת היום?',
         home_title: 'השבוע שלי',
         cost_title: 'כמה זה עלה?',
@@ -1222,7 +1228,7 @@
         skip_landed: 'נוסף לערימה: {item}, {price}',
         skip_undone: 'הדילוג בוטל',
         pad_delete: 'מחיקת ספרה',
-        more_leaks: 'לאן הכסף הולך',
+        more_leaks: 'הוצאות',
         guest_signup: 'פתיחת חשבון וגיבוי',
         share_week: 'שיתוף השבוע',
         share_only_this: 'רק התמונה הזו נשלחת',
@@ -1420,26 +1426,28 @@
         tabs_aria: 'Screens',
         tab_skip: 'Skip',
         tab_twin: 'Twin',
-        tab_money: 'Money',
+        tab_money: 'Spending',
+        account_say: 'Manage your profile and your data backup here.',
+        profile_edit: 'Edit profile',
         tab_account: 'Account',
-        home_say: 'Touch what you did not buy',
-        week_open: 'My week · {count}',
+        home_say: 'To log a skip, touch the picture of what you did not buy.',
+        week_open: 'See by day · {count} this week',
         chip_fix: 'Edit',
         pad_ok_short: 'OK',
-        twin_say: 'Your twin bought everything you skipped',
+        twin_say: 'Your twin bought everything you skipped.',
         twin_me_say: 'skipped',
         twin_sum_say: 'the twin spent · scenario',
         twin_empty: 'After your first skip, this shows what buying it all would have cost',
-        leak_say_spent: 'Bigger picture, more money. Touch one to open it',
-        leak_say_skipped: 'Bigger picture, more money not spent',
+        leak_say_spent: 'What you spent in each category, from the purchases you logged.',
+        leak_say_skipped: 'What you skipped in each category.',
         leak_say_open: 'Touch again to go back',
-        leak_add: 'I bought something',
-        leak_empty: 'After your first skip, this shows where the money goes',
+        leak_add: 'Add a purchase',
+        leak_empty: 'Your purchases and skips will show here, by category.',
         empty_go: 'Log the first skip',
-        invest_say: 'Drag to pick a year, touch a percentage for the yearly return',
+        invest_say: 'Pick a number of years and compare three possible returns.',
         guest_say: 'Your skips are saved on this phone only',
-        twin_heading: 'The twin who bought it all',
-        twin_to_invest: 'What if it were invested?',
+        twin_heading: 'My twin',
+        twin_to_invest: 'What if I had invested it?',
         twin_skips: 'skips',
         twin_stage_aria: '{count} skips I logged, next to a pile of everything I would have bought, {sum} in this scenario',
         extra_chart: 'Chart',
@@ -1448,7 +1456,7 @@
         extra_settings: 'Details and display',
         leak_heading_skipped: 'What I skipped',
         leak_stage_aria: 'Categories, picture size by amount',
-        invest_heading: 'If it were invested',
+        invest_heading: 'Investment scenarios',
         invest_slider: 'Number of years',
         invest_note: 'An illustration only, not investment advice',
         invest_today: 'Today',
@@ -1458,7 +1466,7 @@
         about_prefix: '~',
         scenario: 'scenario',
         twin_me: 'Me',
-        account_heading: 'My account',
+        account_heading: 'Account',
         first_question: 'What did you skip today?',
         home_title: 'My week',
         cost_title: 'What did it cost?',
@@ -1469,7 +1477,7 @@
         skip_landed: 'Added to the pile: {item}, {price}',
         skip_undone: 'Skip undone',
         pad_delete: 'Delete digit',
-        more_leaks: 'Where money goes',
+        more_leaks: 'Spending',
         guest_signup: 'Create an account and back up',
         share_week: 'Share this week',
         share_only_this: 'Only this picture is sent',
@@ -1484,7 +1492,7 @@
           <h3>Welcome to SKIPAPP!</h3>
           <p>The app helps you save and reach personal savings goals.</p>
           <h3>App Purpose</h3>
-          <p>To help you build awareness of small expenses and understand the compound power of small savings over time - together with the people close to you. The app is intended for personal savings and expense-tracking purposes only.</p>
+          <p>To help you build awareness of small expenses and understand the compound power of small savings over time. The app is intended for personal savings and expense-tracking purposes only.</p>
           <h3>Data Collection</h3>
           <p>The app collects data to back up your account and for anonymous statistical purposes. The data is not shared with external parties. Anything you shared with a friends circle in the past stays on the server until you delete your account.</p>
           <h3>Privacy</h3>
@@ -2511,7 +2519,7 @@
     function renderScene(id, still) {
       sceneStill = !!still;
       if (id === 'twin-screen') renderTwin();
-      if (id === 'leak-screen') { renderLeaks(); renderLeakMap(); }
+      if (id === 'leak-screen') { renderLeakMap(); renderLeaks(); }
       if (id === 'investment-screen') { renderInvestStage(); openInvestment(); }
       sceneStill = false;
       document.querySelectorAll('#' + id + ' .viz').forEach(el => stageSizes.set(el, stageSize(el)));
@@ -2565,12 +2573,13 @@
       const n = (app.skips || []).length;
       document.getElementById('twin-extra').hidden = !twinSeries();
       document.getElementById('twin-screen').classList.toggle('is-empty', !n);
+      // The words come first: the picture is measured in the room they leave.
+      const sum = money((app.skips || []).reduce((total, s) => total + (Number(s.amount) || 0), 0));
+      document.getElementById('twin-sum').textContent = sum;
       const W = host.clientWidth, H = host.clientHeight;
       if (!n || !W) return;
-      const sum = money(app.skips.reduce((total, s) => total + (Number(s.amount) || 0), 0));
       const drawn = app.skips.slice(-TWIN_DRAWN).map(s => s.category), m = drawn.length;
       host.setAttribute('aria-label', t('twin_stage_aria', { count: n, sum }));
-      document.getElementById('twin-sum').textContent = sum;
 
       const half = W / 2, D = Math.min(half - 14, 176), left = half + (half - D) / 2, top = H - 18 - D;
       const gap = m > 1 ? Math.min(5, 120 / m) : 0, step = 360 / m;
