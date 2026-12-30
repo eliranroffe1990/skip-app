@@ -239,10 +239,22 @@
 
     /* Touching a picture is the skip. */
     .picks { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; height: clamp(176px, 27dvh, 226px); grid-auto-rows: minmax(0, 1fr); }
+    #home-say { min-height: 2.7em; }
+    #buy-picks { flex: 1; max-height: 420px; margin-block: auto; }
+    .scene-back[hidden] + .scene-title { margin-top: 6px; min-height: 0; }
+    .buy-price { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+    .buy-price .stack-stage { min-height: 70px; }
+    .buy-price .form-input { flex: none; min-height: 46px; margin: 0; padding-block: 8px; text-align: center; }
+    #purchase-form [hidden] { display: none; }
+    .buy-price .cta:disabled { background: var(--disabled-bg); opacity: 0.6; cursor: default; }
     .is-first .stack-stage { min-height: 20px; }
     .is-first .picks { height: clamp(240px, 42dvh, 350px); }
     .pick { min-width: 0; min-height: 0; border: none; border-radius: 28px; background: var(--glass); cursor: pointer; padding: 8px 6px 6px; display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: center; gap: 2px;
       font-family: inherit; font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--text); box-shadow: 0 6px 16px rgba(38,48,46,0.08); touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 200ms cubic-bezier(.16,1,.3,1); }
+    .pick span { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 6px; }
+    .pick bdi { font-weight: 600; color: var(--text-light); }
+    .pick bdi:empty { display: none; }
+    @media (max-width: 380px) { .pick { font-size: 15px; padding-inline: 2px; } .pick span { column-gap: 4px; } }
     .pick:active { transform: scale(0.94); }
     .pick img { width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(4px 5px 4px rgba(43,58,68,0.27)); pointer-events: none; }
 
@@ -305,6 +317,7 @@
     .ring-count { position: absolute; text-align: center; font-size: 17px; font-weight: 650; line-height: 1.2; color: var(--text); }
     .ring-count b { display: block; font-size: 48px; font-weight: 750; line-height: 1; }
     .leak { position: absolute; border: none; background: none; padding: 0; cursor: pointer; font-family: inherit; color: var(--text); font-size: 20px; font-weight: 750; text-align: center; }
+    .leak > span { display: block; font-size: 16px; font-weight: 600; line-height: 1.2; }
     .leak > img { display: block; margin: 0 auto 6px; object-fit: contain; filter: drop-shadow(8px 9px 7px rgba(43,58,68,0.27)); pointer-events: none; }
     .leak-open { inset: 0; width: 100%; height: 100%; }
     .leak-open .leak-heap { position: absolute; inset: 0 0 104px; }
@@ -372,11 +385,6 @@
     .back-btn { width: 44px; height: 44px; background: var(--card-bg); border: none; border-radius: 14px; font-size: 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; }
     .form-title { font-size: 22px; font-weight: 700; color: var(--text); }
 
-    .category-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
-    .category-btn { background: var(--card-bg); border: 2px solid var(--input-border); border-radius: 15px; padding: 15px 10px; text-align: center; cursor: pointer; transition: all 0.3s; }
-    .category-btn.active { border-color: var(--primary-dark); background: rgba(181, 234, 215, 0.2); }
-    .category-icon { font-size: 28px; margin-bottom: 5px; }
-    .category-name { font-size: 13px; color: var(--text); font-weight: 600; }
 
     .amount-input-wrap { position: relative; margin-bottom: 20px; }
     .amount-input { width: 100%; padding: 20px; padding-left: 50px; border: 2px solid var(--input-border); border-radius: 20px; font-size: 28px; font-weight: 700; text-align: center; font-family: inherit; }
@@ -398,6 +406,8 @@
     .history-desc { font-size: 15px; font-weight: 600; color: var(--text); }
     .history-date { font-size: 12px; color: var(--text-light); margin-top: 3px; }
     .history-amount { font-size: 18px; font-weight: 700; }
+    .history-del { min-width: 44px; min-height: 44px; border: none; background: none; color: var(--text-light); font-family: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .history-icon img { width: 40px; height: 40px; object-fit: contain; }
     .history-amount.skip { color: #5FBE95; }
     .history-amount.purchase { color: #FF9B6A; }
     .history-empty { text-align: center; padding: 40px; color: var(--text-light); }
@@ -582,30 +592,20 @@
       <button class="share-close" onclick="document.getElementById('share-sheet').close()" data-i18n="share_close">סגירה</button>
     </dialog>
 
-    <!-- Purchase Form -->
-    <div class="screen form-screen" id="purchase-form">
-      <div class="form-header">
-        <div class="nav-btns"><button class="back-btn back-arrow" onclick="goBack()" aria-label="חזרה">→</button><button class="back-btn home-btn" onclick="goHome()" aria-label="בית">🏠</button></div>
-        <h2 class="form-title" data-i18n="purchase_form_title">הוסף קנייה</h2>
+    <!-- A purchase is logged with the same pictures and keys as a skip -->
+    <div class="screen scene" id="purchase-form">
+      <button class="ic-btn home-gear" id="buy-cancel" hidden onclick="cancelBuy()" data-i18n-aria="price_cancel" aria-label="ביטול"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button id="buy-back" class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <h1 class="scene-title" id="buy-title"></h1>
+      <p class="scene-say" id="buy-say"></p>
+      <div class="picks" id="buy-picks" role="group" aria-labelledby="buy-title"></div>
+      <div class="buy-price" id="buy-price" hidden>
+        <div class="stack-stage"><img class="ask-art" id="buy-art" alt=""></div>
+        <div class="big-num" id="buy-value" role="status"></div>
+        <input type="text" class="form-input" id="purchase-desc" maxlength="60" data-i18n-placeholder="placeholder_purchase_desc" data-i18n-aria="placeholder_purchase_desc" placeholder="תיאור, לא חובה" aria-label="תיאור, לא חובה">
+        <div class="pad" id="buy-pad" role="group" tabindex="-1" data-i18n-aria="cost_title" aria-label="כמה זה עלה?"></div>
+        <button class="cta" id="buy-save" onclick="savePurchase()" data-i18n="btn_save_purchase">שמירת הקנייה</button>
       </div>
-      <p style="color: var(--text-light); margin-bottom: 20px; font-size: 14px;" data-i18n="purchase_form_question">מה קנית היום?</p>
-      <div class="category-grid" id="purchase-categories">
-        <div class="category-btn" onclick="selectCategory(this, 'food')"><div class="category-icon">🍕</div><div class="category-name" data-i18n="cat_food">אוכל</div></div>
-        <div class="category-btn" onclick="selectCategory(this, 'drink')"><div class="category-icon">☕</div><div class="category-name" data-i18n="cat_drink">שתייה</div></div>
-        <div class="category-btn" onclick="selectCategory(this, 'fun')"><div class="category-icon">🎬</div><div class="category-name" data-i18n="cat_fun">בילויים</div></div>
-        <div class="category-btn" onclick="selectCategory(this, 'shopping')"><div class="category-icon">🛍️</div><div class="category-name" data-i18n="cat_shopping">קניות</div></div>
-        <div class="category-btn" onclick="selectCategory(this, 'transport')"><div class="category-icon">🚗</div><div class="category-name" data-i18n="cat_transport">תחבורה</div></div>
-        <div class="category-btn" onclick="selectCategory(this, 'other')"><div class="category-icon">📦</div><div class="category-name" data-i18n="cat_other">אחר</div></div>
-      </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="label_desc">תיאור קצר</label>
-        <input type="text" class="form-input" id="purchase-desc" data-i18n-placeholder="placeholder_purchase_desc" placeholder="לדוגמה: ארוחת צהריים">
-      </div>
-      <div class="amount-input-wrap">
-        <span class="currency-symbol">₪</span>
-        <input type="number" class="amount-input" id="purchase-amount" placeholder="0" min="1">
-      </div>
-      <button class="btn-save" style="background: linear-gradient(135deg, var(--accent) 0%, #FF9B9B 100%);" data-i18n="btn_save_purchase" onclick="savePurchase()">שמור קנייה 🛒</button>
     </div>
 
     <!-- Everything the home screen used to carry. The rule in the note is one
@@ -1022,8 +1022,6 @@
       activityLog: []
     };
 
-    let selectedCategory = '';
-
     // ========== LOAD/SAVE ==========
     // ========== STORAGE ==========
     // The device holds the working copy: it is instant and works offline.
@@ -1055,6 +1053,7 @@
           skips: app.skips || [],
           removedSkips: app.removedSkips || [],
           purchases: app.purchases || [],
+          removedPurchases: app.removedPurchases || [],
           streak: app.streak || 0,
           lastActivity: app.lastActivity || null,
           activityLog: (app.activityLog || []).slice(-100),
@@ -1073,7 +1072,7 @@
 
     // A union by id, so nothing logged on either side is lost. Of two copies of
     // one record the more recently corrected wins, then the device's own.
-    // Skips that were taken back travel as a list of ids and are left out.
+    // Entries that were taken back travel as a list of ids and are left out.
     function mergeById(local, remote, removed) {
       const byId = new Map(), gone = new Set((removed || []).map(String));
       [...(remote || []), ...(local || [])].forEach(item => {
@@ -1103,14 +1102,16 @@
       const localPurchases = app.purchases || [];
       const removed = Array.from(new Set([...(remote.removedSkips || []), ...(app.removedSkips || [])]));
       const mergedSkips = mergeById(localSkips, remote.skips, removed);
-      const mergedPurchases = mergeById(localPurchases, remote.purchases);
+      const removedBuys = Array.from(new Set([...(remote.removedPurchases || []), ...(app.removedPurchases || [])]));
+      const mergedPurchases = mergeById(localPurchases, remote.purchases, removedBuys);
 
       const version = list => JSON.stringify((list || []).map(r => [String(r.id), r.edited || 0]).sort());
       const changed = version(mergedSkips) !== version(localSkips)
-        || mergedPurchases.length !== localPurchases.length;
+        || version(mergedPurchases) !== version(localPurchases);
       const restored = mergedSkips.length > localSkips.length || mergedPurchases.length > localPurchases.length;
 
       app.removedSkips = removed;
+      app.removedPurchases = removedBuys;
       app.skips = mergedSkips;
       app.purchases = mergedPurchases;
       app.streak = Math.max(app.streak || 0, remote.streak || 0);
@@ -1125,7 +1126,8 @@
       // stretch or from before syncing existed.
       const cloudMissing = version(mergedSkips) !== version(remote.skips)
         || removed.length !== (remote.removedSkips || []).length
-        || mergedPurchases.length !== (remote.purchases || []).length;
+        || removedBuys.length !== (remote.removedPurchases || []).length
+        || version(mergedPurchases) !== version(remote.purchases);
       if (cloudMissing || cloudSyncPending) await pushToCloud();
 
       if (changed) {
@@ -1181,6 +1183,18 @@
         account_say: 'כאן מנהלים את הפרופיל ואת גיבוי הנתונים.',
         profile_edit: 'עריכת פרופיל',
         tab_account: 'חשבון',
+        landed_title: 'דילגת על {item}',
+        landed_other: 'הדילוג נרשם',
+        landed_say: 'נוסף לערימה של השבוע',
+        buy_say: 'נוגעים בתמונה של מה שקנית.',
+        buy_aria: 'קניתי: {item}',
+        history_skip: 'דילוג',
+        history_buy: 'קנייה',
+        history_delete: 'מחיקה',
+        history_delete_aria: 'מחיקה: {item}, {price}',
+        history_delete_title: 'למחוק את הרישום?',
+        history_delete_say: 'הוא יימחק גם מהסכומים, ואי אפשר לשחזר אותו.',
+        history_deleted: 'הרישום נמחק',
         home_say: 'כדי לרשום דילוג, נוגעים בתמונה של מה שלא קנית.',
         week_open: 'לצפייה לפי ימים · {count} השבוע',
         chip_fix: 'תיקון',
@@ -1291,10 +1305,9 @@
         label_desc: 'תיאור קצר',
         placeholder_skip_desc: 'לדוגמה: קפה בבוקר',
         btn_save_skip: 'שמור דילוג ✓',
-        purchase_form_title: 'הוסף קנייה',
-        purchase_form_question: 'מה קנית היום?',
-        placeholder_purchase_desc: 'לדוגמה: ארוחת צהריים',
-        btn_save_purchase: 'שמור קנייה 🛒',
+        purchase_form_question: 'מה קנית?',
+        placeholder_purchase_desc: 'תיאור, לא חובה',
+        btn_save_purchase: 'שמירת הקנייה',
         cat_food: 'אוכל',
         cat_drink: 'שתייה',
         cat_fun: 'בילויים',
@@ -1411,8 +1424,6 @@
         auth_error_wrong_password: 'סיסמה שגויה',
         auth_error_invalid_credential: 'פרטי ההתחברות שגויים',
         auth_error_generic: 'אירעה שגיאה, נסה/י שוב',
-        toast_choose_category: 'נא לבחור קטגוריה',
-        toast_enter_amount: 'נא להזין סכום',
         toast_desc_moderation: 'התיאור לא עומד בכללי הקהילה, נא לנסח מחדש',
         toast_purchase_saved: 'קנייה נרשמה 🛒',
         toast_goal_fill: 'נא למלא יעד וסכום',
@@ -1430,6 +1441,18 @@
         account_say: 'Manage your profile and your data backup here.',
         profile_edit: 'Edit profile',
         tab_account: 'Account',
+        landed_title: 'You skipped: {item}',
+        landed_other: 'Skip logged',
+        landed_say: 'Added to this week\'s pile',
+        buy_say: 'Touch the picture of what you bought.',
+        buy_aria: 'I bought: {item}',
+        history_skip: 'Skip',
+        history_buy: 'Purchase',
+        history_delete: 'Delete',
+        history_delete_aria: 'Delete: {item}, {price}',
+        history_delete_title: 'Delete this entry?',
+        history_delete_say: 'It also leaves the totals, and cannot be restored.',
+        history_deleted: 'Entry deleted',
         home_say: 'To log a skip, touch the picture of what you did not buy.',
         week_open: 'See by day · {count} this week',
         chip_fix: 'Edit',
@@ -1540,10 +1563,9 @@
         label_desc: 'Short description',
         placeholder_skip_desc: 'e.g. Morning coffee',
         btn_save_skip: 'Save skip ✓',
-        purchase_form_title: 'Add a purchase',
-        purchase_form_question: 'What did you buy today?',
-        placeholder_purchase_desc: 'e.g. Lunch',
-        btn_save_purchase: 'Save purchase 🛒',
+        purchase_form_question: 'What did you buy?',
+        placeholder_purchase_desc: 'Description, optional',
+        btn_save_purchase: 'Save purchase',
         cat_food: 'Food',
         cat_drink: 'Drinks',
         cat_fun: 'Fun',
@@ -1660,8 +1682,6 @@
         auth_error_wrong_password: 'Incorrect password',
         auth_error_invalid_credential: 'Invalid login credentials',
         auth_error_generic: 'An error occurred, please try again',
-        toast_choose_category: 'Please choose a category',
-        toast_enter_amount: 'Please enter an amount',
         toast_desc_moderation: 'The description does not meet community guidelines, please rephrase',
         toast_purchase_saved: 'Purchase logged 🛒',
         toast_goal_fill: 'Please fill in a goal and amount',
@@ -1761,7 +1781,7 @@
     };
 
     function renderTabs(screenId) {
-      const tab = asking ? '' : TAB_OF[screenId];
+      const tab = asking || buying ? '' : TAB_OF[screenId];
       document.querySelector('.app').classList.toggle('has-tabs', !!tab);
       document.getElementById('tabs').hidden = !tab;
       document.querySelectorAll('#tabs button').forEach(b => {
@@ -1786,6 +1806,7 @@
       }
 
       stopAsking();
+      buying = '';
       closeChip();
       leakOpen = '';
       leakMode = 'spent';   // the spending tab always opens on purchases
@@ -1802,6 +1823,7 @@
       // Update data displays
       if (screenId === 'dashboard') updateDashboard();
       if (screenId === 'history-screen') updateHistory();
+      if (screenId === 'purchase-form') renderBuy();
       renderScene(screenId);
       if (screenId === 'goal-screen') updateGoalScreen();
       if (screenId === 'settings-screen') updateSettingsScreen();
@@ -1967,13 +1989,6 @@
     }
 
     // ========== SKIP & PURCHASE ==========
-    function selectCategory(el, category) {
-      const parent = el.closest('.category-grid');
-      parent.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
-      el.classList.add('active');
-      selectedCategory = category;
-    }
-
     // ========== PROJECTION ==========
     // The small-amount fallacy is the habit of judging a purchase by its price
     // tag rather than by what it costs when repeated. These helpers turn a
@@ -2306,6 +2321,7 @@
     const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
     const CHIP_MS = 5000;        // how long a skip can still be corrected or undone
     let asking = '';             // the item waiting for a price
+    let buying = '';             // the same, for a purchase
     let editing = null;          // id of the skip whose price is being corrected
     let price = '';              // as typed
     let priceFresh = false;      // the next digit replaces the price shown
@@ -2314,17 +2330,32 @@
 
     // The pictures and the keys only change with the language.
     function buildPictures() {
-      document.getElementById('picks').innerHTML = CATEGORIES.map(c =>
-        `<button class="pick" data-category="${c}" onclick="pickItem('${c}')" aria-label="${escapeHtml(t('pick_aria', { item: categoryLabel(c) }))}"><img src="${STACK_ITEMS[c].src}" alt="" draggable="false"><span>${escapeHtml(categoryLabel(c))}</span></button>`).join('');
+      const pictures = (act, aria) => CATEGORIES.map(c =>
+        `<button class="pick" data-category="${c}" onclick="${act}('${c}')" data-aria="${aria}"><img src="${STACK_ITEMS[c].src}" alt="" draggable="false"><span>${escapeHtml(categoryLabel(c))} <bdi></bdi></span></button>`).join('');
+      document.getElementById('picks').innerHTML = pictures('pickItem', 'pick_aria');
+      document.getElementById('buy-picks').innerHTML = pictures('pickBuy', 'buy_aria');
+      showPrices('picks', app.skips);
       const icon = (path, width) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
-      document.getElementById('price-pad').innerHTML = ['1','2','3','4','5','6','7','8','9','del','0','ok'].map(k =>
-        k === 'del' ? `<button onclick="pressPad('del')" aria-label="${t('pad_delete')}">${icon('M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5', 2)}</button>`
+      const pad = (keys, press) => keys.map(k =>
+        k === 'del' ? `<button onclick="${press}('del')" aria-label="${t('pad_delete')}">${icon('M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5', 2)}</button>`
         : k === 'ok' ? `<button class="pad-ok" id="price-ok" onclick="confirmPrice()" aria-label="${t('pad_ok')}">${t('pad_ok_short')}</button>`
-        : `<button onclick="pressPad('${k}')">${k}</button>`).join('');
+        : `<button onclick="${press}('${k}')">${k}</button>`).join('');
+      const digits = ['1','2','3','4','5','6','7','8','9'];
+      document.getElementById('price-pad').innerHTML = pad([...digits, 'del', '0', 'ok'], 'pressPad');
+      document.getElementById('buy-pad').innerHTML = pad([...digits, '.', '0', 'del'], 'pressBuy');
     }
 
-    function lastPrice(category) {
-      const skips = app.skips || [];
+    // What one touch would log is written under the picture before it is touched.
+    function showPrices(id, records) {
+      document.querySelectorAll(`#${id} .pick`).forEach(b => {
+        const last = lastPrice(b.dataset.category, records), item = categoryLabel(b.dataset.category);
+        b.querySelector('bdi').textContent = last === null ? '' : priceText(last);
+        b.setAttribute('aria-label', t(b.dataset.aria, { item }) + (last === null ? '' : ', ' + priceText(last)));
+      });
+    }
+
+    function lastPrice(category, records) {
+      const skips = records || [];
       for (let i = skips.length - 1; i >= 0; i--) {
         if (skips[i].category === category && Number(skips[i].amount) > 0) return Number(skips[i].amount);
       }
@@ -2333,7 +2364,7 @@
 
     function pickItem(category) {
       if (asking) return;
-      const previous = lastPrice(category);
+      const previous = lastPrice(category, app.skips);
       if (previous === null) askPrice(category, null, ''); else landSkip(category, previous);
     }
 
@@ -2364,13 +2395,18 @@
       document.querySelector(`.pick[data-category="${category}"]`).focus({ preventScroll: true });
     }
 
-    function pressPad(key) {
+    // Purchases also take agorot; a skip is a round price.
+    function typePrice(key, allowed) {
       if (key === 'del') price = priceFresh ? '' : price.slice(0, -1);
       else {
-        const next = ((priceFresh ? '' : price) + key).replace(/^0+/, '');
-        if (next.length <= 5) price = next;
+        const next = ((priceFresh ? '' : price) + key).replace(/^0+(?!\.)/, '').replace(/^\./, '0.');
+        if (allowed.test(next)) price = next;
       }
       priceFresh = false;
+    }
+
+    function pressPad(key) {
+      typePrice(key, /^\d{0,5}$/);
       renderMid();
     }
 
@@ -2477,8 +2513,10 @@
       const count = weekSkips().length;
       document.getElementById('week-bar').hidden = !!skip || !!asking || !count;
       document.getElementById('week-toggle').textContent = shelfOpen ? t('stack_back_to_pile') : t('week_open', { count: countText(count) });
-      document.getElementById('home-title').textContent = t(asking ? 'cost_title' : shelfOpen ? 'home_title' : 'first_question');
-      document.getElementById('home-say').textContent = asking ? categoryLabel(asking) : shelfOpen ? countText(count) : t('home_say');
+      document.getElementById('home-title').textContent = asking ? t('cost_title')
+        : skip ? (skip.category === 'other' ? t('landed_other') : t('landed_title', { item: categoryLabel(skip.category) }))
+        : t(shelfOpen ? 'home_title' : 'first_question');
+      document.getElementById('home-say').textContent = asking ? categoryLabel(asking) : skip ? t('landed_say') : shelfOpen ? countText(count) : t('home_say');
     }
 
     function countText(count) {
@@ -2497,6 +2535,7 @@
       const art = document.getElementById('ask-art');
       art.hidden = !asking;
       if (asking) { art.src = itemArt(asking).src; art.alt = categoryLabel(asking); }
+      showPrices('picks', app.skips);
       renderMid();
       renderStack(landed, still);
     }
@@ -2616,14 +2655,14 @@
 
     // ---------- Where the money goes: a picture per category, AREA by amount ----------
     // Touching a picture opens everything behind its sum, in place.
-    const LEAK_MIN = 44, LEAK_LABEL = 36, LEAK_GAP = 14;
+    const LEAK_MIN = 44, LEAK_LABEL = 56, LEAK_GAP = 14;
     const LEAK_DRAWN = 40;       // beyond this the count goes on and the pile stays readable
     let leakMode = 'spent', leakOpen = '';
 
     // Splits the pictures, largest first, into the rows that let them be largest.
-    function leakLayout(sums, W, H) {
+    function leakLayout(sums, W, H, names) {
       const n = sums.length, sizes = k => sums.map(v => Math.max(LEAK_MIN, k * Math.sqrt(v)));
-      const cell = (s, i) => Math.max(s, 24 + 11 * money(sums[i]).length);
+      const cell = (s, i) => Math.max(s, 24 + 11 * money(sums[i]).length, 8 + 9 * names[i].length);
       let best = null;
       for (let cuts = 0; cuts < 1 << (n - 1); cuts++) {
         const rows = [[0]];
@@ -2702,11 +2741,11 @@
           [{ opacity: 0, transform: 'translateY(-90px)' }, { opacity: 1, transform: 'none' }],
           { duration: 300, delay: i * Math.min(40, 600 / drawn), fill: 'backwards', easing: 'cubic-bezier(.4,0,.8,.6)' }));
       } else {
-        const spots = leakLayout(list.map(r => r[leakMode]), W, H);
+        const spots = leakLayout(list.map(r => r[leakMode]), W, H, list.map(r => categoryLabel(r.key)));
         host.innerHTML = list.map((r, i) => {
           const { x, y, w, h, size } = spots[i];
           return `<button class="leak" data-key="${escapeHtml(r.key)}" aria-expanded="false" aria-label="${label(r)}"
-                    style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><img alt="" src="${itemArt(r.key).src}" style="width:${size}px;height:${size}px">${money(r[leakMode])}</button>`;
+                    style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><img alt="" src="${itemArt(r.key).src}" style="width:${size}px;height:${size}px"><span>${escapeHtml(categoryLabel(r.key))}</span>${money(r[leakMode])}</button>`;
         }).join('');
         if (!calm) host.querySelectorAll('.leak').forEach((b, i) => b.animate(
           [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }],
@@ -3358,49 +3397,66 @@
       renderInvestment();
     }
 
+    // The price of last time is only offered: a purchase is saved by its button.
+    function pickBuy(category) {
+      const previous = lastPrice(category, app.purchases);
+      buying = category;
+      price = previous === null ? '' : String(previous);
+      priceFresh = true;
+      document.getElementById('purchase-desc').value = '';
+      renderBuy();
+      document.getElementById('buy-pad').focus({ preventScroll: true });
+    }
+
+    function cancelBuy() {
+      const category = buying;
+      buying = '';
+      renderBuy();
+      document.querySelector(`#buy-picks [data-category="${category}"]`).focus({ preventScroll: true });
+    }
+
+    function pressBuy(key) {
+      typePrice(key, /^\d{0,6}(\.\d{0,2})?$/);
+      renderBuy();
+    }
+
+    function renderBuy() {
+      renderTabs('purchase-form');
+      showPrices('buy-picks', app.purchases);
+      document.getElementById('buy-title').textContent = t(buying ? 'cost_title' : 'purchase_form_question');
+      document.getElementById('buy-say').textContent = buying ? categoryLabel(buying) : t('buy_say');
+      document.getElementById('buy-picks').hidden = document.getElementById('buy-back').hidden = !!buying;
+      document.getElementById('buy-price').hidden = document.getElementById('buy-cancel').hidden = !buying;
+      if (!buying) return;
+      const art = document.getElementById('buy-art'), value = document.getElementById('buy-value');
+      art.src = itemArt(buying).src;
+      art.alt = categoryLabel(buying);
+      value.textContent = '₪' + price;
+      value.classList.toggle('is-empty', !price);
+      document.getElementById('buy-save').disabled = !(Number(price) > 0);
+    }
+
     function savePurchase() {
       const desc = document.getElementById('purchase-desc').value.trim();
-      const amount = parseFloat(document.getElementById('purchase-amount').value);
-
-      if (!selectedCategory) {
-        showToast(t('toast_choose_category'));
-        return;
-      }
-      if (!amount || amount <= 0) {
-        showToast(t('toast_enter_amount'));
-        return;
-      }
+      const amount = Number(price), category = buying;
+      if (!category || !(amount > 0)) return;
       if (desc && !moderateText(desc)) {
         showToast(t('toast_desc_moderation'));
         return;
       }
 
-      const purchase = {
+      app.purchases.push({
         id: Date.now(),
         type: 'purchase',
-        category: selectedCategory,
-        description: desc || categoryLabel(selectedCategory),
-        amount: amount,
+        category,
+        description: desc || categoryLabel(category),
+        amount,
         date: new Date().toISOString(),
         hebrewDate: getHebrewDate()
-      };
-
-      app.purchases.push(purchase);
-      save();
-
-      trackEvent('purchase_added', {
-        category: selectedCategory,
-        amount: amount
       });
-
+      save();
+      trackEvent('purchase_added', { category, amount });
       showToast(t('toast_purchase_saved'));
-
-      // Clear form
-      document.getElementById('purchase-desc').value = '';
-      document.getElementById('purchase-amount').value = '';
-      selectedCategory = '';
-      document.querySelectorAll('#purchase-categories .category-btn').forEach(btn => btn.classList.remove('active'));
-
       openTab('leak-screen');
     }
 
@@ -3481,15 +3537,33 @@
         const isSkip = item.type === 'skip';
         return `
           <div class="history-item">
-            <div class="history-icon ${item.type}">${isSkip ? '✓' : '🛒'}</div>
+            <div class="history-icon ${item.type}"><img src="${itemArt(item.category).src}" alt=""></div>
             <div class="history-info">
               <div class="history-desc">${escapeHtml(item.description)}</div>
-              <div class="history-date">${dates.gregorian}${dates.hebrew ? ' | ' + dates.hebrew : ''}</div>
+              <div class="history-date">${isSkip ? t('history_skip') : t('history_buy')} · ${dates.gregorian}${dates.hebrew ? ' | ' + dates.hebrew : ''}</div>
             </div>
             <div class="history-amount ${item.type}">${isSkip ? '+' : '-'}₪${item.amount}</div>
+            <button class="history-del" data-type="${isSkip ? 'skip' : 'purchase'}" data-id="${escapeHtml(String(item.id))}" aria-label="${escapeHtml(t('history_delete_aria', { item: item.description, price: priceText(item.amount) }))}">${t('history_delete')}</button>
           </div>
         `;
       }).join('');
+      list.querySelectorAll('.history-del').forEach(b => { b.onclick = () => deleteRecord(b.dataset.type, b.dataset.id); });
+    }
+
+    // A mistaken entry can be taken out at any time, not only while the chip is up.
+    async function deleteRecord(type, id) {
+      if (!await askConfirmation({ titleKey: 'history_delete_title', messageKey: 'history_delete_say', confirmKey: 'history_delete' })) return;
+      const [records, gone] = type === 'skip' ? ['skips', 'removedSkips'] : ['purchases', 'removedPurchases'];
+      const record = app[records].find(x => String(x.id) === id);
+      if (!record) return;
+      app[records] = app[records].filter(x => x !== record);
+      // Remembered, so that a sync does not bring it back from the cloud copy.
+      app[gone] = [...(app[gone] || []), record.id].slice(-300);
+      save();
+      updateDashboard();
+      updateHistory();
+      showToast(t('history_deleted'));
+      trackEvent('record_deleted', { type });
     }
 
     function updateActivityLogScreen() {
@@ -3858,9 +3932,9 @@
         history.pushState(null, '');
         window.addEventListener('popstate', () => {
           const sheet = document.getElementById('share-sheet');
-          if (sheet.open || asking || shelfOpen && document.getElementById('dashboard').classList.contains('active')) {
+          if (sheet.open || asking || buying || shelfOpen && document.getElementById('dashboard').classList.contains('active')) {
             history.pushState(null, '');
-            if (sheet.open) sheet.close(); else if (asking) cancelPrice(); else toggleShelf();
+            if (sheet.open) sheet.close(); else if (asking) cancelPrice(); else if (buying) cancelBuy(); else toggleShelf();
             return;
           }
           if (navHistory.length) {
@@ -3945,7 +4019,17 @@
 
       // A real keyboard can type the price too.
       document.addEventListener('keydown', e => {
-        if (!asking || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (!(asking || buying) || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (buying) {
+          if (e.key === 'Escape') cancelBuy();
+          else if (e.target.id === 'purchase-desc') return;
+          else if (/^[\d.]$/.test(e.key)) pressBuy(e.key);
+          else if (e.key === 'Backspace') pressBuy('del');
+          else if (e.key === 'Enter' && e.target.id === 'buy-pad') savePurchase();
+          else return;
+          e.preventDefault();
+          return;
+        }
         if (/^\d$/.test(e.key)) pressPad(e.key);
         else if (e.key === 'Backspace') pressPad('del');
         else if (e.key === 'Escape') cancelPrice();

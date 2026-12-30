@@ -1,4 +1,5 @@
 // Drives the whole app in a browser. Run: node tests/screens.test.js
+// WIDTH=390 or WIDTH=360 runs one size, so the two can run side by side.
 // SHOTS=<folder> also saves a picture of every screen.
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -45,6 +46,7 @@ const server = http.createServer((req, res) => {
       if (!tabs.hidden && s.getBoundingClientRect().bottom > tabs.getBoundingClientRect().top + 1) out.push('the bar covers the screen');
       const title = s.querySelector('.scene-title');
       if (title && !title.textContent.trim()) out.push('no title');
+      if (title && title.getBoundingClientRect().top < s.getBoundingClientRect().top) out.push('the title is cut off');
       [...s.querySelectorAll('button, summary'), ...tabs.querySelectorAll('button')].forEach(b => {
         const r = b.getBoundingClientRect(), who = b.id || b.className || b.textContent.trim().slice(0, 20);
         if (!r.width || getComputedStyle(b).visibility === 'hidden') return;
@@ -70,7 +72,8 @@ const server = http.createServer((req, res) => {
   for (const key of asked) check('text in both languages: ' + key, (source.match(new RegExp('^ {8}' + key + ':', 'gm')) || []).length === 2);
 
   // Both sizes at once: each has its own browser context.
-  await Promise.all([[390, 844], [360, 640]].map(async ([w, h]) => {
+  const sizes = [[390, 844], [360, 640]].filter(([w]) => !process.env.WIDTH || process.env.WIDTH === String(w));
+  await Promise.all(sizes.map(async ([w, h]) => {
     const at = ` ${w}`;
     // ---- Home: first run, price once, repeat, correct, undo
     let page = await open(w, h);
@@ -101,9 +104,11 @@ const server = http.createServer((req, res) => {
     check('first skip stored' + at, await amounts() === '16');
     await page.click('.pick[data-category=drink]');
     check('second skip is one tap' + at, await amounts() === '16,16');
+    await reads(page, 'after a skip' + at, 'דילגת על שתייה', 'נוסף לערימה של השבוע', '₪16', 'תיקון', 'ביטול');
     await page.waitForTimeout(700); await shot(page, 'chip' + w); await fits(page, 'chip' + at);
     await page.click('#chip-price'); await page.click('#price-pad button:has-text("9")'); await page.click('#price-ok');
     check('price corrected' + at, await amounts() === '16,9');
+    check('the next price is written under the picture' + at, (await page.innerText('.pick[data-category=drink]')).includes('₪9') && !(await page.innerText('.pick[data-category=food]')).includes('₪'));
     await page.click('.pick[data-category=drink]'); await page.click('#skip-chip button:last-child');
     check('skip undone' + at, await amounts() === '16,9');
     await page.reload();
@@ -121,8 +126,21 @@ const server = http.createServer((req, res) => {
     await openMoney();
     check('and it opens on purchases again' + at, await page.isVisible('#leak-screen .empty'));
     await page.click('#leak-screen .empty button');
-    await page.click('#purchase-categories .category-btn:nth-child(2)');
-    await page.fill('#purchase-amount', '12'); await page.click('#purchase-form .btn-save'); await page.waitForTimeout(500);
+    await reads(page, 'purchase' + at, 'מה קנית?', 'נוגעים בתמונה של מה שקנית.');
+    await shot(page, 'buy' + w); await fits(page, 'purchase pictures' + at);
+    await page.click('#buy-picks [data-category=drink]');
+    check('nothing to save without a price' + at, await page.isDisabled('#buy-save') && !await page.isVisible('#tabs'));
+    await page.goBack(); await page.waitForTimeout(100);
+    check('back returns to the pictures' + at, await active(page) === 'purchase-form' && await page.isVisible('#buy-picks'));
+    await page.click('#buy-picks [data-category=drink]');
+    for (const k of ['1', '2', '.', '5', '0', '7']) await page.click(`#buy-pad button:text-is("${k}")`);
+    check('agorot, two digits of them' + at, await page.textContent('#buy-value') === '₪12.50');
+    for (let i = 0; i < 3; i++) await page.click('#buy-pad button:last-child');
+    await shot(page, 'buy-price' + w); await fits(page, 'purchase price' + at);
+    check('the price fits without scrolling' + at, await page.evaluate(() => { const s = document.getElementById('purchase-form'); return s.scrollHeight <= s.clientHeight + 1; }));
+    await page.fill('#purchase-desc', 'Latte 2'); await page.click('#buy-save'); await page.waitForTimeout(500);
+    check('the purchase is stored whole' + at, await page.evaluate(() => app.purchases.length === 1 && app.purchases[0].amount === 12 && app.purchases[0].description === 'Latte 2' && app.purchases[0].category === 'drink'));
+    check('its category is named' + at, (await stage()).includes('שתייה'));
     const bought = async name => check(name + at, await active(page) === 'leak-screen' && (await stage()).includes('12') && !(await stage()).includes('25') && await page.getAttribute('#leak-mode [data-mode=spent]', 'aria-pressed') === 'true', await stage());
     await bought('a saved purchase is shown at once');
     await shot(page, 'bought' + w); await fits(page, 'after a purchase' + at);
@@ -132,6 +150,27 @@ const server = http.createServer((req, res) => {
     await page.reload(); await openMoney();
     await bought('and after a reload');
     check('the skips were not touched' + at, await amounts() === '16,9');
+    // ---- A mistaken entry can be deleted, once confirmed, and stays deleted
+    await go(page, 'history-screen'); await shot(page, 'history' + w); await fits(page, 'history' + at);
+    check('three entries' + at, await page.locator('.history-del').count() === 3);
+    await reads(page, 'history' + at, 'קנייה · ', 'דילוג · ', 'מחיקה');
+    await page.click('.history-del[data-type=purchase]'); await page.click('#reauth-cancel');
+    check('cancel keeps it' + at, await page.locator('.history-del').count() === 3);
+    await page.click('.history-del[data-type=purchase]'); await shot(page, 'history-delete' + w); await page.click('#reauth-confirm'); await page.waitForTimeout(100);
+    check('the purchase is gone, the skips are not' + at, await page.evaluate(() => app.purchases.length === 0 && app.removedPurchases.length === 1) && await amounts() === '16,9');
+    await page.locator('.history-del[data-type=skip]').first().click(); await page.click('#reauth-confirm'); await page.waitForTimeout(100);
+    check('a skip can go too' + at, await amounts() === '16');
+    check('a sync does not bring them back' + at, await page.evaluate(async () => {
+      const old = { skips: [...app.skips, { id: app.removedSkips.at(-1), amount: 9, date: new Date().toISOString() }], purchases: [{ id: app.removedPurchases[0], amount: 12, date: new Date().toISOString() }, { id: 5, category: 'food', amount: 7, date: new Date().toISOString() }] };
+      let sent; const doc = { get: async () => ({ exists: true, data: () => old }), set: async v => { sent = v; } };
+      const was = [db, currentUser, isFirebaseReady, window.firebase];
+      db = { collection: () => ({ doc: () => doc }) }; currentUser = { uid: 'me' }; isFirebaseReady = () => true;
+      window.firebase = { firestore: { FieldValue: { serverTimestamp: () => null } } };
+      await pullFromCloud();
+      [db, currentUser, isFirebaseReady, window.firebase] = was;
+      return app.skips.length === 1 && app.purchases.map(p => p.id).join() === '5' && sent.purchases.length === 1 && sent.removedPurchases.length === 1;
+    }));
+    await openMoney();
     await page.goBack(); await page.waitForTimeout(100);
     check('back from spending is home' + at, await active(page) === 'dashboard');
     await go(page, 'settings-screen');
@@ -217,10 +256,12 @@ const server = http.createServer((req, res) => {
 
     // ---- English and dark
     await page.evaluate(() => { applyLanguage('en'); applyTheme('dark'); });
-    for (const id of ['dashboard', 'twin-screen', 'leak-screen', 'investment-screen', 'settings-screen']) {
+    for (const id of ['dashboard', 'twin-screen', 'leak-screen', 'investment-screen', 'purchase-form', 'settings-screen']) {
       await go(page, id); await fits(page, id + ' en dark' + at); if (w === 390) await shot(page, 'en-' + id);
       check('no raw keys ' + id + at, !/\b[a-z]+_[a-z_]+\b/.test(await page.evaluate(() => document.querySelector('.screen.active').innerText)));
     }
+    await go(page, 'purchase-form'); await page.click('#buy-picks [data-category=drink]'); await fits(page, 'price en dark' + at); if (w === 390) await shot(page, 'en-buy-price');
+    check('last price is offered' + at, await page.textContent('#buy-value') === '₪16');
     await page.context().close();
 
     // ---- The circle is gone: old accounts still work
