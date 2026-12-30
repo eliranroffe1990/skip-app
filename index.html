@@ -76,8 +76,8 @@
     .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .brightness-overlay { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
 
-    /* The scenes: home, logging a skip, the year, the first run and what sits
-       behind the gear. One picture, one number at most, one main action. */
+    /* The scenes: home and what sits behind the gear. One picture and one
+       number at most. */
     .scene { background: var(--scene); padding: 20px 24px calc(28px + env(safe-area-inset-bottom)); }
     .scene h1 { font-size: 30px; font-weight: 750; line-height: 1.2; color: var(--text); flex: none; }
     .cta { width: 100%; min-height: 62px; flex: none; border: none; border-radius: 31px;
@@ -86,14 +86,12 @@
     .cta:disabled { background: var(--disabled-bg); box-shadow: none; cursor: default; opacity: 0.7; }
     .ic-btn { width: 52px; height: 52px; flex: none; border: none; border-radius: 50%; background: var(--glass);
       color: var(--text); cursor: pointer; display: grid; place-items: center; font-family: inherit; }
-    .scene button:focus-visible, .carousel:focus-visible, .stack-stage:focus-visible, .share-sheet button:focus-visible {
+    .scene button:focus-visible, .share-sheet button:focus-visible {
       outline: 3px solid var(--ink-green); outline-offset: 3px; }
     .scene-back { margin: -6px -8px 4px; background: none; width: 44px; height: 44px; }
     .art { position: absolute; object-fit: contain; user-select: none; -webkit-user-drag: none; }
     .art-shadow { position: absolute; border-radius: 50%; background: rgba(38,48,46,0.28); filter: blur(7px); }
 
-    .welcome-screen h1 { text-align: center; margin: 0 0 26px; }
-    .welcome-art { flex: 1; min-height: 180px; position: relative; }
     .welcome-login-link { margin: 8px auto 0; min-height: 44px; padding: 10px 16px; color: var(--text); font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 
     /* Terms Screen */
@@ -193,23 +191,38 @@
     .home-gear, .home-share { position: absolute; top: 14px; z-index: 6; }
     .home-gear { left: 16px; }
     .home-share { right: 16px; }
-    .home-title { margin-top: 52px; }
-    .dashboard .stack-stage { flex: 1; }
-    .stack-stage { position: relative; width: 100%; min-height: 200px; cursor: pointer; border-radius: 26px; }
-    .stack-pile { position: relative; width: 100%; height: 100%;
-      transform: translateY(calc(var(--floor, 0px) * -1)) scale(var(--zoom, 1)); transform-origin: 50% 100%;
-      transition: transform 420ms cubic-bezier(.22,.8,.3,1), opacity 240ms ease; }
-    /* The slot holds a place in the pile. The item moves inside it; the shadow
-       stays put on the surface below, which is what sells the fall. */
-    .stack-slot { position: absolute; left: 50%; bottom: 20px;
-      width: calc(128px * var(--scale, 1)); height: calc(128px * var(--scale, 1));
-      transform: translateX(calc(-50% + var(--dx))) translateY(calc(var(--lift) * -1)); }
-    .stack-item { width: 100%; height: 100%; object-fit: contain;
-      transform: rotate(var(--rot)); user-select: none; -webkit-user-drag: none;
-      filter: drop-shadow(0 2px 3px rgba(38,48,46,0.10)); }
-    .stack-shadow { position: absolute; left: 50%; bottom: 1px; width: 70%; height: 9%;
-      border-radius: 50%; background: rgba(38,48,46,0.22);
-      transform: translateX(-50%); filter: blur(4px); }
+    .home-title { position: absolute; inset: 15% 24px auto; text-align: center; }
+    .dashboard { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    .stack-stage { flex: 1; min-height: 150px; margin: 44px -8px 0; position: relative; }
+    .stack-open { position: absolute; inset: 0; width: 100%; border: none; background: none; border-radius: 26px; cursor: pointer; z-index: 2; }
+    .is-first .stack-open, .is-asking .stack-open, .is-faded .stack-open { display: none; }
+    .stack-pile { position: absolute; inset: 0; pointer-events: none; transition: opacity 240ms ease; }
+    .is-asking .stack-pile { opacity: 0 !important; }
+    /* An item stands on the floor at the middle of the stage and is moved from
+       there. Inside it the photo falls; the shadow stays on the surface below. */
+    .pile-item { position: absolute; left: 50%; bottom: 0; width: 120px; height: 120px; margin-left: -60px; transform-origin: 50% 100%; }
+    .pile-fall { position: absolute; inset: 0; }
+    .stack-item { width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 88%; user-select: none; -webkit-user-drag: none;
+      filter: drop-shadow(0 2px 3px rgba(38,48,46,0.14)); }
+    .stack-shadow { position: absolute; left: 50%; bottom: 0; width: 74%; height: 10%;
+      border-radius: 50%; background: rgba(38,48,46,0.26); transform: translateX(-50%); filter: blur(4px); }
+    .ask-art { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0 20px 4px; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(10px 12px 9px rgba(43,58,68,0.26)); }
+
+    .home-mid { height: 76px; flex: none; display: grid; place-items: center; }
+    .home-mid .is-empty { opacity: 0.4; }
+    .skip-chip { display: flex; gap: 10px; }
+    .skip-chip button { height: 56px; min-width: 56px; border: none; border-radius: 28px; background: var(--card-bg); color: var(--text); cursor: pointer;
+      box-shadow: 0 6px 16px rgba(38,48,46,0.14); display: grid; place-items: center; font-family: inherit; font-size: 24px; font-weight: 750; }
+    #chip-price { padding: 0 26px; direction: ltr; }
+    .stack-count { font-size: 22px; font-weight: 750; color: var(--text); }
+
+    /* Touching a picture is the skip. */
+    .picks { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; height: clamp(176px, 27dvh, 226px); grid-auto-rows: minmax(0, 1fr); }
+    .is-first .picks { height: clamp(240px, 42dvh, 350px); }
+    .pick { min-width: 0; min-height: 0; border: none; border-radius: 28px; background: var(--glass); cursor: pointer; padding: 8px; display: grid; place-items: center;
+      box-shadow: 0 6px 16px rgba(38,48,46,0.08); touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 200ms cubic-bezier(.16,1,.3,1); }
+    .pick:active { transform: scale(0.94); }
+    .pick img { width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(4px 5px 4px rgba(43,58,68,0.27)); pointer-events: none; }
 
     .stack-stage.is-faded .stack-pile { opacity: 0.3; filter: grayscale(0.7); }
 
@@ -232,38 +245,6 @@
     .shelf-name { font-size: 16px; color: var(--text-light); }
     .shelf-day.is-today .shelf-name { color: var(--text); font-weight: 800; }
 
-    /* The count is also the control: without the arrow the pile looks like a
-       picture, and nothing says it opens. */
-    .stack-count { margin: 0 auto 14px; min-height: 44px; padding: 0 14px; flex: none; display: flex;
-      align-items: center; gap: 10px; border: none; background: none; cursor: pointer;
-      font-family: inherit; font-size: 22px; font-weight: 750; color: var(--text); }
-    .stack-toggle { display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 600; color: var(--text-light); }
-    .stack-chevron { transition: transform 240ms cubic-bezier(.22,.8,.3,1); }
-    .stack-count[aria-expanded="true"] .stack-chevron { transform: rotate(180deg); }
-
-    /* First day: one large item to choose, instead of an empty pile. */
-    .carousel { flex: 1; min-height: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
-      margin: 0 -24px; padding: 0 18%; scrollbar-width: none; }
-    .carousel::-webkit-scrollbar { display: none; }
-    .slide { flex: 0 0 100%; scroll-snap-align: center; display: grid; place-items: center; align-content: center;
-      gap: 18px; font-size: 22px; font-weight: 700; color: var(--text); opacity: 0.4; transform: scale(0.8);
-      transition: transform 300ms cubic-bezier(.16,1,.3,1), opacity 300ms; }
-    .slide.on { opacity: 1; transform: none; }
-    .slide img { width: min(230px, 32vh); height: min(230px, 32vh); object-fit: contain; filter: drop-shadow(10px 12px 9px rgba(43,58,68,0.26)); }
-    .car-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex: none; }
-    .car-nav button { min-width: 44px; height: 44px; border: none; background: none; color: var(--text); cursor: pointer;
-      font-family: inherit; font-size: 16px; font-weight: 600; display: grid; place-items: center; }
-    .car-nav .car-other { padding: 0 12px; text-decoration: underline; text-underline-offset: 4px; }
-
-    .home-note { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 7; height: 60px;
-      padding: 0 20px 0 14px; border: none; border-radius: 30px; background: var(--card-bg); color: var(--text);
-      box-shadow: 0 10px 24px rgba(38,48,46,0.18); display: flex; align-items: center; gap: 12px; cursor: pointer;
-      font-family: inherit; font-size: 18px; font-weight: 750; white-space: nowrap;
-      animation: note-in 420ms cubic-bezier(.16,1,.3,1); }
-    .home-note img { width: 44px; height: 44px; object-fit: contain; }
-    @keyframes note-in { from { opacity: 0; transform: translate(-50%, -70px); } }
-
-    /* Logging a skip */
     .pic-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 8px; margin-top: 10px; }
     .pic-grid button { min-height: 0; min-width: 0; border: none; border-radius: 22px; background: none; cursor: pointer; display: flex;
       flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding: 0 0 6px;
@@ -273,23 +254,16 @@
     .pic-grid button:active img { transform: scale(0.95); }
     #more-grid button { justify-content: center; }
     #more-grid svg { flex: 0 1 auto; max-height: 190px; }
+    .more-account { margin: 10px auto 0; }
     .pic-grid .wide { grid-column: 1 / -1; }
-    .cost-art { flex: 1; min-height: 70px; display: grid; place-items: center; }
-    .cost-art img { width: 100%; height: 100%; max-height: 240px; min-height: 0; object-fit: contain; filter: drop-shadow(10px 12px 9px rgba(43,58,68,0.26)); }
-    .price { display: flex; align-items: center; justify-content: space-between; flex: none; }
-    .price .ic-btn { width: 56px; height: 56px; background: var(--card-bg); box-shadow: 0 4px 12px rgba(38,48,46,0.11); }
     .big-num { direction: ltr; text-align: center; font-size: 64px; font-weight: 750; line-height: 1.1; color: var(--text); font-family: inherit; }
-    .price .big-num { min-width: 150px; min-height: 70px; border: none; background: none; border-radius: 16px; cursor: pointer; }
-    .price .big-num.is-empty { opacity: 0.4; }
     .scene-sub { text-align: center; font-size: 18px; color: var(--text-light); min-height: 26px; margin: 2px 0 14px; flex: none; }
-    .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; direction: ltr; margin-bottom: 14px; flex: none; }
-    .pad button { height: 46px; border: none; border-radius: 16px; background: var(--glass); color: var(--text); cursor: pointer;
+    .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; direction: ltr; flex: none; outline: none; }
+    .pad button { height: clamp(46px, 7dvh, 56px); border: none; border-radius: 16px; background: var(--glass); color: var(--text); cursor: pointer; touch-action: manipulation;
       font-family: inherit; font-size: 24px; font-weight: 650; display: grid; place-items: center; }
+    .pad .pad-ok { background: var(--primary-dark); }
+    .pad .pad-ok:disabled { background: var(--disabled-bg); opacity: 0.6; cursor: default; }
     .share-hint { text-align: center; font-size: 14px; color: var(--text-light); margin-bottom: 10px; flex: none; }
-
-    .year-screen { padding-top: 56px; padding-bottom: 64px; cursor: pointer; }
-    .year-art { flex: 1; min-height: 0; position: relative; }
-    .year-skip { position: absolute; inset: 0; z-index: 3; border: none; background: none; cursor: pointer; }
 
     .share-sheet { margin: auto; width: min(340px, calc(100% - 40px)); border: none; border-radius: 28px; padding: 20px;
       background: var(--card-bg); color: var(--text); box-shadow: 0 24px 60px rgba(38,48,46,0.33); }
@@ -301,6 +275,7 @@
 
     /* Behind the gear: the picture takes the space the text used to. */
     .viz { flex: 1 0 250px; position: relative; margin: 0 -8px; }
+    #twin-stage { max-height: 360px; margin-block: auto; }
     .viz svg { position: absolute; overflow: visible; }
     .viz-label { text-align: center; font-size: 16px; font-weight: 650; margin-bottom: 8px; flex: none; color: var(--text); }
     .two { display: grid; grid-template-columns: 1fr 1fr; text-align: center; font-size: 16px; line-height: 1.4; color: var(--text-light); margin: 10px 0; flex: none; }
@@ -357,7 +332,7 @@
     .entry-back { align-self: flex-start; flex: none; margin-bottom: 8px; }
 
     @media (prefers-reduced-motion: reduce) {
-      .stack-item, .stack-slot, .stack-shadow, .stack-pile, .shelf-item, .slide, .home-note, .pic-grid img {
+      .stack-pile, .shelf-item, .pick, .pic-grid img {
         transition: none !important; animation: none !important; }
     }
 
@@ -519,20 +494,13 @@
   <div class="app">
 
     <!-- Welcome Screen -->
-    <div class="screen scene welcome-screen active" id="welcome-screen">
-      <div class="welcome-art" id="welcome-art" aria-hidden="true"></div>
+    <!-- Terms Screen -->
+    <div class="screen terms-screen" id="terms-screen">
+      <button type="button" class="ic-btn scene-back entry-back" onclick="leaveEntry()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <div class="invite-banner" id="invite-banner" style="display:none;">
         <span class="invite-banner-icon">👋</span>
         <span id="invite-banner-text"></span>
       </div>
-      <h1 data-i18n="welcome_line">כל קנייה שדילגת עליה נוחתת כאן</h1>
-      <button class="cta" data-i18n="welcome_btn" onclick="beginApp()">מתחילים</button>
-      <a href="#" class="welcome-login-link" data-i18n="welcome_login_link" onclick="goTo('login-screen');return false;">יש לי כבר חשבון</a>
-    </div>
-
-    <!-- Terms Screen -->
-    <div class="screen terms-screen" id="terms-screen">
-      <button type="button" class="ic-btn scene-back entry-back" onclick="leaveEntry()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <div class="terms-header">
         <h2 class="terms-title" data-i18n="terms_title">📜 תנאי שימוש</h2>
       </div>
@@ -560,6 +528,7 @@
         <label for="terms-agree" class="terms-label" data-i18n="terms_agree_label">קראתי ואני מסכים/ה לתנאי השימוש</label>
       </div>
       <button class="btn-accept" id="btn-accept" data-i18n="btn_accept" onclick="acceptTerms()">המשך להרשמה</button>
+      <a href="#" class="welcome-login-link" data-i18n="welcome_login_link" onclick="goTo('login-screen');return false;">יש לי כבר חשבון</a>
     </div>
 
     <!-- Register Screen -->
@@ -631,63 +600,35 @@
     </div>
 
     <!-- Dashboard -->
-    <div class="screen scene dashboard" id="dashboard">
-      <button class="ic-btn home-gear" onclick="goTo('more-screen')" data-i18n-aria="more_title" aria-label="עוד">
+    <div class="screen scene dashboard active" id="dashboard">
+      <button class="ic-btn home-gear" id="home-gear" onclick="goTo('more-screen')" data-i18n-aria="more_title" aria-label="עוד">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M18.95 10.14L21.65 10.30L21.65 13.70L18.95 13.86L18.24 15.60L20.03 17.62L17.62 20.03L15.60 18.24L13.86 18.95L13.70 21.65L10.30 21.65L10.14 18.95L8.40 18.24L6.38 20.03L3.97 17.62L5.76 15.60L5.05 13.86L2.35 13.70L2.35 10.30L5.05 10.14L5.76 8.40L3.97 6.38L6.38 3.97L8.40 5.76L10.14 5.05L10.30 2.35L13.70 2.35L13.86 5.05L15.60 5.76L17.62 3.97L20.03 6.38L18.24 8.40Z"/></svg>
       </button>
       <button class="ic-btn home-share" id="home-share" hidden onclick="openShare()" data-i18n-aria="share_week" aria-label="שיתוף השבוע">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v8h14v-8"/></svg>
       </button>
-      <div aria-live="polite"><button class="home-note" id="home-note" hidden></button></div>
-      <h1 class="vh" id="home-title"></h1>
+      <button class="ic-btn home-gear" id="price-cancel" hidden onclick="cancelPrice()" data-i18n-aria="price_cancel" aria-label="ביטול"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h1 class="home-title" id="home-title" data-i18n="first_question">על מה דילגת היום?</h1>
+      <div class="vh" id="home-live" aria-live="polite"></div>
 
-      <div class="carousel" id="carousel" tabindex="0" role="group" hidden data-i18n-aria="carousel_aria" aria-label="בחירת פריט"></div>
-      <div class="car-nav" id="car-nav" hidden>
-        <button id="car-prev" onclick="stepCarousel(-1)" data-i18n-aria="item_prev" aria-label="הפריט הקודם"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-        <button class="car-other" onclick="goTo('skip-form')" data-i18n="something_else">משהו אחר</button>
-        <button id="car-next" onclick="stepCarousel(1)" data-i18n-aria="item_next" aria-label="הפריט הבא"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      </div>
-
-      <div class="stack-stage" id="stack-stage" onclick="toggleShelf()">
-        <div class="stack-pile" id="stack-pile"></div>
+      <div class="stack-stage" id="stack-stage">
+        <button class="stack-open" id="stack-toggle" onclick="toggleShelf()" aria-controls="stack-shelf" aria-expanded="false"></button>
+        <div class="stack-pile" id="stack-pile" aria-hidden="true"></div>
         <div class="stack-shelf" id="stack-shelf"></div>
+        <img class="ask-art" id="ask-art" alt="" hidden>
       </div>
-      <button class="stack-count" id="stack-toggle" onclick="toggleShelf()" aria-controls="stack-shelf" aria-expanded="false">
-        <span id="stack-count"></span>
-        <span class="stack-toggle" id="stack-toggle-hint"><span id="stack-toggle-text">לפי ימים</span>
-          <svg class="stack-chevron" viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
-      </button>
-      <button class="cta" data-i18n="stack_cta" onclick="startSkip()">דילגתי</button>
-    </div>
 
-    <!-- Logging a skip: a picture, a price, done. -->
-    <div class="screen scene" id="skip-form">
-      <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <h1 data-i18n="skip_form_question">על מה דילגת?</h1>
-      <div class="pic-grid" id="skip-categories"></div>
-    </div>
-
-    <div class="screen scene" id="cost-screen">
-      <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <h1 data-i18n="cost_title">כמה זה עלה?</h1>
-      <div class="cost-art"><img id="cost-art" alt=""></div>
-      <div class="price">
-        <button class="ic-btn" onclick="nudgePrice(1)" data-i18n-aria="price_up" aria-label="להוסיף שקל"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-        <button class="big-num" id="cost-value" onclick="togglePad()" aria-live="polite" aria-controls="cost-pad"></button>
-        <button class="ic-btn" onclick="nudgePrice(-1)" data-i18n-aria="price_down" aria-label="להוריד שקל"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <div class="home-mid">
+        <div class="big-num" id="price-value" role="status" hidden></div>
+        <div class="skip-chip" id="skip-chip" hidden>
+          <button id="chip-price" onclick="editSkip()"></button>
+          <button onclick="undoSkip()" data-i18n-aria="chip_undo" aria-label="ביטול הדילוג"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11h-3"/></svg></button>
+        </div>
+        <div class="stack-count" id="stack-count" hidden></div>
       </div>
-      <div class="scene-sub" id="cost-sub"></div>
-      <div class="pad" id="cost-pad" hidden></div>
-      <button class="cta" id="cost-save" data-i18n="stack_cta" onclick="saveSkip()">דילגתי</button>
-    </div>
 
-    <!-- The year: the item that was just skipped, fifty-two times over. -->
-    <div class="screen scene year-screen" id="year-screen">
-      <button class="year-skip" onclick="endYear()" data-i18n-aria="aria_home" aria-label="חזרה למסך הבית"></button>
-      <div class="year-art" id="year-art" aria-hidden="true"></div>
-      <div class="big-num" id="year-sum" role="status"></div>
-      <div class="scene-sub" style="margin-bottom:0" data-i18n="year_sub">כל שבוע, שנה שלמה · תרחיש</div>
+      <div class="picks" id="picks" role="group" data-i18n-aria="first_question" aria-label="על מה דילגת היום?"></div>
+      <div class="pad" id="price-pad" role="group" tabindex="-1" data-i18n-aria="cost_title" aria-label="כמה זה עלה?" hidden></div>
     </div>
 
     <!-- Behind the gear: large pictures, one label each. -->
@@ -695,6 +636,7 @@
       <button class="ic-btn scene-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <h1 class="vh" data-i18n="more_title">עוד</h1>
       <div class="pic-grid" id="more-grid"></div>
+      <button class="text-link more-account" onclick="goTo('settings-screen')" data-i18n="more_account">חשבון</button>
     </div>
 
     <dialog class="share-sheet" id="share-sheet" data-i18n-aria="share_week" aria-label="שיתוף השבוע">
@@ -778,8 +720,7 @@
         <div><b data-i18n="twin_bought">אילו קניתי הכול</b><span id="twin-sum"></span></div>
       </div>
       <button class="text-link" onclick="goTo('investment-screen')" data-i18n="twin_to_invest">ואילו השקעתי את זה?</button>
-      <button class="cta" data-i18n="stack_cta" onclick="startSkip()">דילגתי</button>
-      <details class="extra">
+      <details class="extra" id="twin-extra">
         <summary data-i18n="extra_chart">גרף</summary>
         <div class="twin-card" id="twin-card">
         <div class="twin-sub" data-i18n="twin_sub">אותו אדם בדיוק — רק שהוא לא דילג על כלום</div>
@@ -804,9 +745,8 @@
         <div class="big-num" id="leak-sum"></div>
         <div class="scene-sub" id="leak-caption"></div>
       </div>
-      <button class="cta" data-i18n="stack_cta" onclick="openCost(leakPick)">דילגתי</button>
       <button class="text-link" onclick="goTo('purchase-form')" data-i18n="action_add_purchase_title">הוסף קנייה</button>
-      <details class="extra">
+      <details class="extra" id="leak-extra">
         <summary data-i18n="extra_details">פירוט</summary>
         <div class="leak-card" id="leak-card">
         <div class="leak-legend">
@@ -860,7 +800,6 @@
       <div class="viz-label" id="invest-rate-label" data-i18n="invest_rate_label">תשואה שנתית</div>
       <div class="seg" id="invest-assume" role="group" aria-labelledby="invest-rate-label"></div>
       <p class="share-hint" data-i18n="invest_note">להמחשה בלבד, לא ייעוץ השקעות</p>
-      <button class="cta" data-i18n="stack_cta" onclick="startSkip()">דילגתי</button>
       <details class="extra">
         <summary data-i18n="extra_monthly">הפקדה חודשית</summary>
       <div class="invest-calc">
@@ -947,7 +886,6 @@
       <div id="circle-view" style="display:none;">
         <div class="viz-label" id="tray-label" data-i18n="circle_tray">מה החברים רואים ממני השבוע</div>
         <div class="tray" id="circle-tray" role="group" aria-labelledby="tray-label"></div>
-        <button class="cta" data-i18n="stack_cta" onclick="startSkip()">דילגתי</button>
         <details class="extra">
           <summary data-i18n="extra_circle">חברים ועדכונים</summary>
         <h3 class="section-subtitle" data-i18n="section_members">👥 חברי המעגל</h3>
@@ -1251,6 +1189,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       try {
         await db.collection('users').doc(currentUser.uid).set({
           skips: app.skips || [],
+          removedSkips: app.removedSkips || [],
           purchases: app.purchases || [],
           streak: app.streak || 0,
           lastActivity: app.lastActivity || null,
@@ -1268,12 +1207,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
     }
 
-    // Records are only ever added, never deleted, so a union by id loses
-    // nothing and cannot resurrect anything.
-    function mergeById(local, remote) {
-      const byId = new Map();
-      (remote || []).forEach(item => { if (item && item.id != null) byId.set(String(item.id), item); });
-      (local || []).forEach(item => { if (item && item.id != null) byId.set(String(item.id), item); });
+    // A union by id, so nothing logged on either side is lost. Of two copies of
+    // one record the more recently corrected wins, then the device's own.
+    // Skips that were taken back travel as a list of ids and are left out.
+    function mergeById(local, remote, removed) {
+      const byId = new Map(), gone = new Set((removed || []).map(String));
+      [...(remote || []), ...(local || [])].forEach(item => {
+        if (!item || item.id == null || gone.has(String(item.id))) return;
+        const other = byId.get(String(item.id));
+        if (!other || (item.edited || 0) >= (other.edited || 0)) byId.set(String(item.id), item);
+      });
       return Array.from(byId.values()).sort((a, b) => new Date(a.date) - new Date(b.date));
     }
 
@@ -1294,12 +1237,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       const localSkips = app.skips || [];
       const localPurchases = app.purchases || [];
-      const mergedSkips = mergeById(localSkips, remote.skips);
+      const removed = Array.from(new Set([...(remote.removedSkips || []), ...(app.removedSkips || [])]));
+      const mergedSkips = mergeById(localSkips, remote.skips, removed);
       const mergedPurchases = mergeById(localPurchases, remote.purchases);
 
-      const changed = mergedSkips.length !== localSkips.length
+      const version = list => JSON.stringify((list || []).map(r => [String(r.id), r.edited || 0]).sort());
+      const changed = version(mergedSkips) !== version(localSkips)
         || mergedPurchases.length !== localPurchases.length;
+      const restored = mergedSkips.length > localSkips.length || mergedPurchases.length > localPurchases.length;
 
+      app.removedSkips = removed;
       app.skips = mergedSkips;
       app.purchases = mergedPurchases;
       app.streak = Math.max(app.streak || 0, remote.streak || 0);
@@ -1312,13 +1259,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       // The device may hold entries the cloud has never seen, from an offline
       // stretch or from before syncing existed.
-      const cloudMissing = mergedSkips.length !== (remote.skips || []).length
+      const cloudMissing = version(mergedSkips) !== version(remote.skips)
+        || removed.length !== (remote.removedSkips || []).length
         || mergedPurchases.length !== (remote.purchases || []).length;
       if (cloudMissing || cloudSyncPending) await pushToCloud();
 
       if (changed) {
         updateDashboard();
-        showToast(t('toast_history_restored'));
+        if (restored) showToast(t('toast_history_restored'));
       }
       return changed;
     }
@@ -1406,31 +1354,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         symbol_star: 'כוכב',
         symbol_heart: 'לב',
         symbol_drop: 'טיפה',
-        welcome_line: 'כל קנייה שדילגת עליה נוחתת כאן',
-        welcome_btn: 'מתחילים',
-        skip_form_question: 'על מה דילגת?',
         first_question: 'על מה דילגת היום?',
         home_title: 'השבוע שלך',
-        something_else: 'משהו אחר',
-        carousel_aria: 'בחירת פריט',
-        item_prev: 'הפריט הקודם',
-        item_next: 'הפריט הבא',
         cost_title: 'כמה זה עלה?',
-        cost_last_time: 'כמו בפעם הקודמת',
-        price_up: 'להוסיף שקל',
-        price_down: 'להוריד שקל',
-        price_empty: 'להקליד מחיר',
+        pick_aria: 'דילגתי: {item}',
+        price_cancel: 'ביטול',
+        pad_ok: 'אישור המחיר',
+        chip_edit: '{price}, לתיקון המחיר',
+        chip_undo: 'ביטול הדילוג',
+        skip_landed: 'נוסף לערימה: {item}, {price}',
+        skip_undone: 'הדילוג בוטל',
         pad_delete: 'מחיקת ספרה',
-        year_sub: 'כל שבוע, שנה שלמה · תרחיש',
         more_title: 'עוד',
         more_twin: 'התאום',
         more_leaks: 'לאן הכסף הולך',
-        more_invest: 'השקעה',
         more_circle: 'המעגל',
         more_account: 'חשבון',
-        note_twin: 'התאום שלך כאן',
-        note_times: '{count} פעמים',
-        note_backup: 'לשמור את הערימה?',
         guest_signup: 'שמירת הערימה בחשבון',
         share_week: 'שיתוף השבוע',
         share_only_this: 'רק התמונה הזו נשלחת',
@@ -1563,12 +1502,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         share_message: 'עוקב אחרי מה שאני לא קונה. מצטרף/ת?',
         toast_share_downloaded: 'התמונה הורדה — אפשר לשתף אותה מאיפה שתרצו',
         toast_share_error: 'לא הצלחנו ליצור את התמונה',
-        stack_count: '{count} דילוגים השבוע',
-        stack_count_one: 'דילוג אחד השבוע',
+        stack_count: '{count} דילוגים',
+        stack_open: '{count}, השבוע לפי ימים',
+        stack_count_one: 'דילוג אחד',
         stack_count_none: 'עוד לא דילגת השבוע',
-        stack_cta: 'דילגתי',
         amounts_title: 'הסכומים',
-        stack_by_days: 'לפי ימים',
         stack_back_to_pile: 'חזרה לערימה',
         weekday_initials: 'א,ב,ג,ד,ה,ו,ש',
         circle_join_title: '🤝 הצטרף למעגל קיים',
@@ -1736,31 +1674,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         symbol_star: 'Star',
         symbol_heart: 'Heart',
         symbol_drop: 'Drop',
-        welcome_line: 'Everything you skip lands here',
-        welcome_btn: 'Start',
-        skip_form_question: 'What did you skip?',
         first_question: 'What did you skip today?',
         home_title: 'Your week',
-        something_else: 'Something else',
-        carousel_aria: 'Choose an item',
-        item_prev: 'Previous item',
-        item_next: 'Next item',
         cost_title: 'What did it cost?',
-        cost_last_time: 'Same as last time',
-        price_up: 'Add one shekel',
-        price_down: 'Take off one shekel',
-        price_empty: 'Enter a price',
+        pick_aria: 'I skipped: {item}',
+        price_cancel: 'Cancel',
+        pad_ok: 'Confirm price',
+        chip_edit: '{price}, correct the price',
+        chip_undo: 'Undo this skip',
+        skip_landed: 'Added to the pile: {item}, {price}',
+        skip_undone: 'Skip undone',
         pad_delete: 'Delete digit',
-        year_sub: 'Every week, for a year · scenario',
         more_title: 'More',
         more_twin: 'The twin',
         more_leaks: 'Where money goes',
-        more_invest: 'Investing',
         more_circle: 'The circle',
         more_account: 'Account',
-        note_twin: 'Your twin is here',
-        note_times: '{count} times',
-        note_backup: 'Keep your pile safe?',
         guest_signup: 'Save my pile to an account',
         share_week: 'Share this week',
         share_only_this: 'Only this picture is sent',
@@ -1893,12 +1822,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         share_message: 'Tracking what I don\'t buy. Want to join?',
         toast_share_downloaded: 'Image saved — share it from wherever you like',
         toast_share_error: 'We could not create the image',
-        stack_count: '{count} skips this week',
-        stack_count_one: '1 skip this week',
+        stack_count: '{count} skips',
+        stack_open: '{count}, this week by day',
+        stack_count_one: '1 skip',
         stack_count_none: 'No skips yet this week',
-        stack_cta: 'I skipped it',
         amounts_title: 'Amounts',
-        stack_by_days: 'By day',
         stack_back_to_pile: 'Back to the pile',
         weekday_initials: 'S,M,T,W,T,F,S',
         circle_join_title: '🤝 Join an existing circle',
@@ -2093,7 +2021,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // ========== INVITE LINKS ==========
     // An invite link carries the code, so nobody has to remember it across
     // sign-up: ?join=ABC123&c=<circle name>&by=<inviter>. The two names ride
-    // along purely so the welcome screen can show who invited them without a
+    // along purely so the sign-up screen can show who invited them without a
     // database read before sign-in. They come from a URL, so they are treated
     // as untrusted text: trimmed, length-capped and only ever set as
     // textContent, never as HTML.
@@ -2183,7 +2111,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     // ========== NAVIGATION ==========
     // Screens before sign-in: never somewhere "back" should return to.
-    const NAV_ENTRY_SCREENS = ['welcome-screen', 'terms-screen', 'register-screen', 'login-screen'];
+    const NAV_ENTRY_SCREENS = ['terms-screen', 'register-screen', 'login-screen'];
     let navHistory = [];
 
     // Go back to whichever screen the user actually came from, rather than a
@@ -2207,9 +2135,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (navHistory.length > 50) navHistory.shift();
       }
 
-      clearTimeout(noteTimer);
-      clearTimeout(yearTimer);
-      document.getElementById('home-note').hidden = true;
+      stopAsking();
+      closeChip();
 
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       const target = document.getElementById(screenId);
@@ -2229,21 +2156,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (screenId === 'activity-log-screen') updateActivityLogScreen();
     }
 
-    // The first run goes straight to the home screen: an account is only needed
-    // to back the pile up or to join a circle, and both ask for it themselves.
-    // Someone holding an invite wants the circle, so they sign up first.
-    function beginApp() {
-      if (pendingInvite) { goTo('terms-screen'); return; }
-      app.started = true;
-      save();
-      trackEvent('started_without_account');
-      goTo('dashboard');
-    }
-
+    // Turning back from sign-up is declining: the next launch goes straight
+    // home, not to the invite again. Everything but the circle works without it.
     function leaveEntry() {
-      // Turning back is declining: the next launch goes home, not to the invite.
-      if (app.started || app.user) { clearPendingInvite(); goBack(); return; }
-      goTo('welcome-screen', true);
+      clearPendingInvite();
+      renderInviteBanner();
+      goBack();
     }
 
     // ========== TERMS ==========
@@ -2453,17 +2371,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return (total / daysActive) * 30.44;
     }
 
-    // What one skipped amount is worth if it becomes a habit.
-    function projectSkip(amount) {
-      const weekly = amount * 52;             // once a week for a year
-      const monthly = amount * 4.33;
-      return {
-        amount,
-        perYear: weekly,
-        inTenYears: futureValue(monthly, 0.05, 10)
-      };
-    }
-
     // The dashboard line underneath the headline number.
     function renderDashboardProjection() {
       const line = document.getElementById('dash-projection');
@@ -2493,7 +2400,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       fun:       { src: 'items/fun.webp',       scale: 0.92 },
       other:     { src: 'items/other.webp',     scale: 1.00 }
     };
-    const STACK_MAX = 14;          // beyond this the pile stops reading as a pile
     let shelfOpen = false;
 
     function itemArt(category) {
@@ -2525,57 +2431,78 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         .sort((a, b) => a.time - b.time);
     }
 
-    // Objects dumped on a floor, not bricks in a wall. Stacking photographed
-    // objects on top of each other never convinces: nothing tells the code where
-    // a mug's rim or a folded shirt's top surface actually is, so anything placed
-    // "on" them sinks through. What does convince is depth — a floor running away
-    // from the camera, items overlapping because they are nearer, each one sitting
-    // on the ground where its own shadow can meet it.
-    const PILE_ROWS = 3;
-    const DEPTH_RISE = 80;       // how far back the floor runs, in pixels
-    const DEPTH_SHRINK = 0.2;    // how much the far end of the floor shrinks
+    // Objects dumped on a floor, not bricks in a wall: the floor runs away from
+    // the camera, the newest item lands in front, and each one keeps its place
+    // when another arrives. Everything here follows from the order of the skips
+    // alone, so the same week always looks the same, two different weeks do not,
+    // and taking a skip back restores the exact pile that was there before it.
+    const PILE_ROWS = [3, 5, 6, 7, 7];                 // back to front
+    const STACK_MAX = PILE_ROWS.reduce((a, b) => a + b, 0);
+    const NUDGE = 0.07, NUDGE_MAX = 0.14;              // of the item's width
+    const TILT = 4, TILT_MAX = 7;                      // degrees
 
-    function pilePosition(index, total, seed) {
-      const jitter = n => {
-        const x = Math.sin(seed * 9301 + n * 49297) * 43758.5453;
-        return x - Math.floor(x) - 0.5;
-      };
+    // Middle first, then outwards, so nobody has to move over for a newcomer.
+    const outward = (i, capacity) => {
+      const side = Math.ceil(i / 2) * (i % 2 ? 1 : -1);
+      return capacity % 2 ? side : (Math.floor(i / 2) + 0.5) * (i % 2 ? -1 : 1);
+    };
 
-      const rows = Math.min(PILE_ROWS, Math.ceil(total / 4));
-      const perRow = Math.ceil(total / rows);
-
-      // Fill the back row first, so the newest skip lands in front of everything
-      // already there — the thing you just did is the thing you see.
-      const row = Math.floor(index / perRow);               // 0 = furthest back
-      const slot = index % perRow;
-      const inRow = Math.min(perRow, total - row * perRow);
-      const depth = rows === 1 ? 0 : (rows - 1 - row) / (rows - 1);
-
-      const spread = inRow === 1 ? 0 : 84 - depth * 8;
-      const across = inRow === 1 ? 0
-        : ((slot / (inRow - 1)) - 0.5) * 2 * spread;
-      // Half a slot of offset on every other row, so the objects behind show
-      // through the gaps instead of hiding directly behind the front ones.
-      const stagger = (row % 2 ? 1 : -1) * spread * 0.13;
-
-      return {
-        dx: across + stagger + jitter(1) * 13,
-        lift: depth * DEPTH_RISE + jitter(2) * 4,
-        rot: jitter(3) * 22,
-        scale: 1 - DEPTH_SHRINK * depth,
-        z: row * 100 + slot + 1
-      };
+    // The two earlier items closest to item k.
+    function neighbours(spots, k) {
+      const far = s => Math.hypot(s.x - spots[k].x, s.y - spots[k].y);
+      return spots.slice(0, k).sort((a, b) => far(a) - far(b)).slice(0, 2);
     }
 
-    // A flat item, like the car key, disappears behind anything that stands up,
-    // so it never gets a place behind one: flat items take the front.
-    function pileOrder(skips) {
-      const flat = s => !!itemArt(s.category).flat;
-      return skips.filter(s => !flat(s)).concat(skips.filter(flat));
-    }
+    // x is measured from the middle of the stage, y up from its floor.
+    function pileLayout(categories, W, H) {
+      const n = categories.length;
+      const unit = n === 1 ? Math.min(W * 0.62, H * 0.72)
+        : n <= 3 ? Math.min(W * 0.42, H * 0.52) : Math.min(W * 0.34, H * 0.36);
 
-    function pileZoom(count) {
-      return count <= 1 ? 1.9 : count <= 3 ? 1.15 : count <= 8 ? 1 : 0.92;
+      // A flat item, like the car key, disappears behind anything that stands
+      // up, so flat items lie along the front edge.
+      const flat = categories.map(c => !!itemArt(c).flat);
+      const mixed = flat.includes(true) && flat.includes(false);
+      const standing = mixed ? flat.filter(f => !f).length : n;
+      let rows = 1, room = PILE_ROWS[0];
+      while (room < standing) room += PILE_ROWS[rows++];
+      const lift = mixed ? unit * 0.2 : 0;
+      const rise = rows > 1 ? Math.min(unit * 0.42, (H - unit * 0.95 - lift - 14) / (rows - 1)) : 0;
+
+      let stood = 0, laid = 0;
+      const spots = categories.map((category, k) => {
+        const wobble = Math.sin((k + 1) * 12.9898 + CATEGORIES.indexOf(category) * 4.1);
+        const size = unit * itemArt(category).scale;
+        if (mixed && flat[k]) {
+          const i = laid++, line = Math.floor(i / 5);
+          return { w: size, x: outward(i % 5, 5) * size * 0.78 + (line % 2 ? size * 0.35 : 0) + unit * 0.22,
+            y: 10 + (line % 3) * 7, rot: wobble * 12, z: 1000 + k };
+        }
+        let i = stood++, row = 0;
+        while (i >= PILE_ROWS[row]) i -= PILE_ROWS[row++];
+        const depth = rows - 1 - row, scale = 1 - 0.09 * depth, capacity = PILE_ROWS[row];
+        const pitch = Math.min(unit * 0.74, (W - unit * 0.9) / (capacity - 1)) * (1 - 0.04 * depth);
+        // A single row is centred; deeper piles stagger, so the back shows through.
+        const x = rows === 1 ? (i - (standing - 1) / 2) * pitch
+          : outward(i, capacity) * pitch + (row % 2 ? 1 : -1) * pitch * 0.16;
+        return { w: size * scale, x: x + wobble * size * 0.05, y: 14 + lift + depth * rise + wobble * 3,
+          rot: wobble * 8, z: row * 100 + i + 1 };
+      });
+
+      // The pile makes room: every skip pushes its two nearest neighbours aside,
+      // and they stay that way.
+      spots.forEach(s => { s.dx = s.dr = 0; });
+      spots.forEach((s, k) => neighbours(spots, k).forEach((q, i) => {
+        const away = Math.sign(q.x - s.x) || (i ? 1 : -1), clamp = (v, max) => Math.max(-max, Math.min(max, v));
+        q.dx = clamp(q.dx + away * q.w * NUDGE, q.w * NUDGE_MAX);
+        q.dr = clamp(q.dr + away * TILT, TILT_MAX);
+      }));
+      spots.forEach(s => {
+        const edge = Math.max(0, W / 2 - s.w / 2 + 6);
+        s.x = Math.max(-edge, Math.min(edge, s.x + s.dx));
+        s.rot += s.dr;
+      });
+      return spots;
     }
 
     // What the pile shows. A quiet week keeps the last pile, greyed, so the
@@ -2587,42 +2514,97 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return { shown: (earlier.length ? earlier : (app.skips || []).slice(-8)).slice(-STACK_MAX), faded: true, count: 0 };
     }
 
-    function renderStack() {
+    // Items are kept between renders, so the pile moves instead of being redrawn.
+    // Moving and falling are on separate elements: an item that is still in the
+    // air when the next one is tapped keeps falling while its place shifts.
+    const PILE_ITEM = 120;       // drawn at this size and scaled into place
+    const pileItems = new Map();
+
+    function renderStack(landed, still) {
       const stage = document.getElementById('stack-stage');
       const pile = document.getElementById('stack-pile');
       const { shown, faded, count } = pileContents();
+      const W = stage.clientWidth, H = stage.clientHeight;
+      if (count === 0) shelfOpen = false;
+      renderShelfState(count);
+      if (!W || !H) return;
       stage.classList.toggle('is-faded', faded);
 
-      // The pile is laid out for a 350 by 250 stage and scaled to the real one.
-      const w = stage.clientWidth || 342, h = stage.clientHeight || 300;
-      const zoom = pileZoom(shown.length) * Math.max(0.7, Math.min(1.35, w / 350, h / 250));
-      const tall = (shown.length <= 4 ? 150 : 230) * zoom;
-      pile.style.setProperty('--zoom', zoom.toFixed(3));
-      pile.style.setProperty('--floor', Math.max(0, (h - tall) * 0.3).toFixed(0) + 'px');
+      const spots = pileLayout(shown.map(s => s.category), W, H);
+      const calm = still || reducedMotion() || !pileItems.size && !landed;
+      const last = shown.length - 1;
+      const pushed = landed && shown.length && shown[last].id === landed ? neighbours(spots, last) : [];
+      const keep = new Set(shown.map(s => s.id));
 
-      pile.innerHTML = pileOrder(shown).map((skip, i) => {
-        const { dx, lift, rot, scale, z } = pilePosition(i, shown.length, Number(skip.id) || i);
-        const label = (skip.description || '').trim() || categoryLabel(skip.category);
-        const art = itemArt(skip.category);
-        // The shadow is its own element and never inherits the item's tilt: it
-        // stays on the floor, which is what makes the item sit on it.
-        return `<div class="stack-slot"
-                     style="--dx:${dx.toFixed(1)}px; --lift:${lift.toFixed(1)}px; --rot:${rot.toFixed(1)}deg;
-                            --scale:${(art.scale * scale).toFixed(3)}; z-index:${z}">
-                  <span class="stack-shadow" aria-hidden="true"></span>
-                  <img class="stack-item" src="${art.src}" alt="${escapeHtml(label)}" draggable="false" decoding="async">
-                </div>`;
-      }).join('');
+      pileItems.forEach((el, id) => {
+        if (keep.has(id)) return;
+        pileItems.delete(id);
+        // Taken back: it leaves the way it came. A new week simply starts clean.
+        if (calm || landed || el.dataset.faded === '1') { el.remove(); return; }
+        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
+        el.firstElementChild.nextElementSibling.animate([{ transform: 'none' }, { transform: 'translateY(-90px)' }], { duration: 200, fill: 'forwards', easing: 'ease-in' });
+        setTimeout(() => el.remove(), 210);
+      });
 
-      document.getElementById('stack-count').textContent =
-        count === 0 ? t('stack_count_none')
-        : count === 1 ? t('stack_count_one')
-        : t('stack_count', { count });
+      shown.forEach((skip, k) => {
+        const s = spots[k];
+        const place = (x, scale = 1) => `translate(${x.toFixed(1)}px, ${(-s.y).toFixed(1)}px) scale(${(s.w / PILE_ITEM * scale).toFixed(4)})`;
+        const to = place(s.x), tilt = r => `rotate(${r.toFixed(1)}deg)`;
+        let el = pileItems.get(skip.id);
+        const isNew = !el;
+        if (isNew) {
+          el = document.createElement('div');
+          el.className = 'pile-item';
+          el.innerHTML = `<span class="stack-shadow"></span><span class="pile-fall"><img class="stack-item" src="${itemArt(skip.category).src}" alt="" draggable="false"></span>`;
+          pile.appendChild(el);
+          pileItems.set(skip.id, el);
+        }
+        el.dataset.faded = faded ? '1' : '';
+        const img = el.querySelector('.stack-item');
+        const from = isNew ? '' : getComputedStyle(el).transform, fromTilt = isNew ? '' : getComputedStyle(img).transform;
+        const moving = !isNew && el.getAnimations().length > 0;
+        const moved = el.style.transform !== to || img.style.transform !== tilt(s.rot);
+        el.style.zIndex = s.z;
+        el.style.transform = to;
+        img.style.transform = tilt(s.rot);
+        if (calm) { [el, img].forEach(x => x.getAnimations().forEach(a => a.cancel())); return; }
+        if (isNew) { if (skip.id === landed) fall(el); return; }
+        if (!moved && !pushed.includes(s)) return;
+        [el, img].forEach(x => x.getAnimations().forEach(a => a.cancel()));
 
-      // With nothing this week there are no days to lay out.
-      document.getElementById('stack-toggle-hint').hidden = count === 0;
-      if (count === 0) shelfOpen = false;
-      renderShelfState();
+        // It starts to move 110 ms after the tap; one already on the move goes on.
+        const wait = moving ? 0 : 110;
+        if (pushed.includes(s)) {
+          // It leans further than it needs to just before the touch, then settles.
+          const away = Math.sign(s.x - spots[last].x) || 1;
+          const lean = moving ? 0.72 : 0.55, back = moving ? 0.88 : 0.8;
+          const timing = { duration: 500, delay: wait, fill: 'backwards' };
+          el.animate([{ transform: from, easing: 'ease-in-out' }, { transform: place(s.x + away * s.w * 0.09), offset: lean, easing: 'ease-in-out' },
+            { transform: place(s.x - away * 2), offset: back, easing: 'ease-out' }, { transform: to }], timing);
+          img.animate([{ transform: fromTilt, easing: 'ease-in-out' }, { transform: tilt(s.rot + away * 5), offset: lean, easing: 'ease-in-out' },
+            { transform: tilt(s.rot - away), offset: back, easing: 'ease-out' }, { transform: tilt(s.rot) }], timing);
+        } else {
+          const timing = { duration: 280, delay: landed ? wait : 0, easing: 'ease-in-out', fill: 'backwards' };
+          el.animate([{ transform: from }, { transform: to }], timing);
+          img.animate([{ transform: fromTilt }, { transform: tilt(s.rot) }], timing);
+        }
+      });
+    }
+
+    // Touches down 390 ms after the tap, then one small bounce. The shadow stays
+    // on the floor: wide and pale while the item is in the air, dark on landing.
+    function fall(el) {
+      const touch = 0.7, timing = { duration: 558 }, reach = 250 * PILE_ITEM / (el.getBoundingClientRect().height || PILE_ITEM);
+      el.querySelector('.pile-fall').animate([
+        { transform: `translateY(${-reach}px)`, easing: 'cubic-bezier(.5,0,.9,.6)' },
+        { transform: 'none', offset: touch, easing: 'ease-out' },
+        { transform: 'translateY(-10px)', offset: 0.85, easing: 'ease-in' },
+        { transform: 'none' }], timing);
+      el.querySelector('.stack-shadow').animate([
+        { opacity: 0.1, transform: 'translateX(-50%) scale(1.7, 0.7)' },
+        { opacity: 1, transform: 'translateX(-50%)', offset: touch },
+        { opacity: 0.6, transform: 'translateX(-50%) scale(1.2, 0.85)', offset: 0.85 },
+        { opacity: 1, transform: 'translateX(-50%)' }], timing);
     }
 
     // The shelf answers a question the pile cannot: was this one busy day, or
@@ -2656,190 +2638,232 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }).join('');
     }
 
-    function renderShelfState() {
-      const stage = document.getElementById('stack-stage');
+    function renderShelfState(count) {
+      const button = document.getElementById('stack-toggle');
       if (shelfOpen) renderShelf();
-      stage.classList.toggle('shelf-open', shelfOpen);
-      document.getElementById('stack-pile').setAttribute('aria-hidden', String(shelfOpen));
+      document.getElementById('stack-stage').classList.toggle('shelf-open', shelfOpen);
       document.getElementById('stack-shelf').setAttribute('aria-hidden', String(!shelfOpen));
-      document.getElementById('stack-toggle').setAttribute('aria-expanded', String(shelfOpen));
-      document.getElementById('stack-toggle-text').textContent = t(shelfOpen ? 'stack_back_to_pile' : 'stack_by_days');
+      button.setAttribute('aria-expanded', String(shelfOpen));
+      button.setAttribute('aria-label', shelfOpen ? t('stack_back_to_pile') : t('stack_open', { count: countText(count) }));
       document.getElementById('home-share').hidden = !shelfOpen;
     }
 
+    // The pile is the button. Spread by days it also says how many there were.
     function toggleShelf() {
-      if (!weekSkips().length) return;
+      const count = weekSkips().length;
+      if (!count || asking) return;
       shelfOpen = !shelfOpen;
-      renderShelfState();
+      closeChip();
+      renderShelfState(count);
+      renderMid();
       if (shelfOpen) {
-        clearTimeout(noteTimer);
-        document.getElementById('home-note').hidden = true;
+        announce(countText(count));
         trackEvent('stack_shelf_opened');
       }
     }
 
     // ========== HOME ==========
+    // One screen does everything: touching a picture is the skip. The item falls
+    // onto the pile at the price it had last time. Only the first time is a price
+    // asked, right here, because the app never invents one.
     const CATEGORIES = ['drink', 'food', 'shopping', 'transport', 'fun', 'other'];
     const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let carouselCategory = 'drink';
+    const CHIP_MS = 5000;        // how long a skip can still be corrected or undone
+    let asking = '';             // the item waiting for a price
+    let editing = null;          // id of the skip whose price is being corrected
+    let price = '';              // as typed
+    let priceFresh = false;      // the next digit replaces the price shown
+    let lastSkip = null;         // { id, streak, lastActivity }: what undo restores
+    let chipTimer = null;
 
-    // The carousel and the picture grid only change with the language.
+    // The pictures and the keys only change with the language.
     function buildPictures() {
-      const carousel = document.getElementById('carousel');
-      carousel.innerHTML = CATEGORIES.map(c =>
-        `<div class="slide" data-category="${c}"><img src="${STACK_ITEMS[c].src}" alt="" draggable="false">${categoryLabel(c)}</div>`).join('');
-      carousel.onscroll = markSlide;
-      carousel.onkeydown = e => {
-        const step = { ArrowLeft: 1, ArrowRight: -1 }[e.key];
-        if (step) { e.preventDefault(); stepCarousel(step); }
-      };
-      document.getElementById('skip-categories').innerHTML = CATEGORIES.map(c =>
-        `<button onclick="openCost('${c}')"><img src="${STACK_ITEMS[c].src}" alt="" draggable="false">${categoryLabel(c)}</button>`).join('');
-      document.getElementById('cost-pad').innerHTML = ['1','2','3','4','5','6','7','8','9','.','0','del'].map(k => k === 'del'
-        ? `<button onclick="pressPad('del')" aria-label="${t('pad_delete')}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/></svg></button>`
+      document.getElementById('picks').innerHTML = CATEGORIES.map(c =>
+        `<button class="pick" data-category="${c}" onclick="pickItem('${c}')" aria-label="${escapeHtml(t('pick_aria', { item: categoryLabel(c) }))}"><img src="${STACK_ITEMS[c].src}" alt="" draggable="false"></button>`).join('');
+      const icon = (path, width) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+      document.getElementById('price-pad').innerHTML = ['1','2','3','4','5','6','7','8','9','del','0','ok'].map(k =>
+        k === 'del' ? `<button onclick="pressPad('del')" aria-label="${t('pad_delete')}">${icon('M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5', 2)}</button>`
+        : k === 'ok' ? `<button class="pad-ok" id="price-ok" onclick="confirmPrice()" aria-label="${t('pad_ok')}">${icon('M5 12.500l5 5L19.500 7', 3)}</button>`
         : `<button onclick="pressPad('${k}')">${k}</button>`).join('');
     }
 
-    function markSlide() {
-      const carousel = document.getElementById('carousel');
-      if (!carousel.clientWidth) return;
-      const box = carousel.getBoundingClientRect();
-      const slides = Array.from(carousel.children);
-      const off = s => {
-        const r = s.getBoundingClientRect();
-        return Math.abs(r.left + r.width / 2 - box.left - box.width / 2);
-      };
-      const nearest = slides.reduce((a, b) => off(b) < off(a) ? b : a);
-      slides.forEach(s => {
-        s.classList.toggle('on', s === nearest);
-        s.setAttribute('aria-hidden', String(s !== nearest));
-      });
-      carouselCategory = nearest.dataset.category;
-      const i = slides.indexOf(nearest);
-      document.getElementById('car-prev').style.visibility = i ? '' : 'hidden';
-      document.getElementById('car-next').style.visibility = i < slides.length - 1 ? '' : 'hidden';
-    }
-
-    function stepCarousel(step) {
-      const slide = document.getElementById('carousel').children[CATEGORIES.indexOf(carouselCategory) + step];
-      if (slide) slide.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
-    }
-
-    function renderHome() {
-      const first = !(app.skips || []).length;
-      const title = document.getElementById('home-title');
-      title.textContent = t(first ? 'first_question' : 'home_title');
-      title.className = first ? 'home-title' : 'vh';
-      document.getElementById('carousel').hidden = !first;
-      document.getElementById('car-nav').hidden = !first;
-      document.getElementById('stack-stage').hidden = first;
-      document.getElementById('stack-toggle').hidden = first;
-      if (first) {
-        document.getElementById('home-share').hidden = true;
-        const slide = document.getElementById('carousel').children[CATEGORIES.indexOf(carouselCategory)];
-        if (slide) slide.scrollIntoView({ inline: 'center', block: 'nearest' });
-        markSlide();
-      } else {
-        renderStack();
-      }
-      scheduleNote();
-    }
-
-    // On the first day the item in the middle of the screen is the choice.
-    function startSkip() {
-      if ((app.skips || []).length) goTo('skip-form'); else openCost(carouselCategory);
-    }
-
-    // ========== NOTES ==========
-    // Like a hint on a map: one picture and up to four words, at most one a day,
-    // and only when there is something new. A tap opens it; ignoring it is fine.
-    const NOTE_MILESTONES = [4, 10, 25, 50, 100, 200, 500];
-    let noteTimer = null;
-
-    function pendingNote() {
-      const seen = (app.notes && app.notes.seen) || {};
+    function lastPrice(category) {
       const skips = app.skips || [];
-      if (!skips.length) return null;
-      const latest = skips[skips.length - 1].category;
-
-      if (!seen.twin && twinSeries()) return { key: 'twin', category: latest, text: t('note_twin'), to: 'twin-screen' };
-
-      if (skips.length + (app.purchases || []).length >= LEAK_MIN_RECORDS) {
-        const counts = {};
-        skips.forEach(s => { counts[s.category] = (counts[s.category] || 0) + 1; });
-        const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
-        const reached = NOTE_MILESTONES.filter(m => m <= counts[top]).pop();
-        const key = `times:${top}:${reached}`;
-        if (reached && !seen[key]) {
-          return { key, category: top, text: t('note_times', { count: counts[top] }), to: 'leak-screen' };
-        }
-      }
-
-      // Without an account the pile lives only on this phone.
-      if (!seen.backup && !app.user && isFirebaseReady() && skips.length >= 3) {
-        return { key: 'backup', category: latest, text: t('note_backup'), to: 'settings-screen' };
+      for (let i = skips.length - 1; i >= 0; i--) {
+        if (skips[i].category === category && Number(skips[i].amount) > 0) return Number(skips[i].amount);
       }
       return null;
     }
 
-    function scheduleNote() {
-      clearTimeout(noteTimer);
-      const today = new Date().toDateString();
-      const button = document.getElementById('home-note');
-      if (!button.hidden || (app.notes && app.notes.day === today) || !pendingNote()) return;
-
-      noteTimer = setTimeout(() => {
-        const note = pendingNote();
-        if (!note || shelfOpen || !document.getElementById('dashboard').classList.contains('active')) return;
-        app.notes = { day: today, seen: { ...((app.notes && app.notes.seen) || {}), [note.key]: true } };
-        save();
-        button.innerHTML = `<img src="${itemArt(note.category).src}" alt="">${escapeHtml(note.text)}`;
-        button.onclick = () => {
-          // "26 times" counts skips, so the map opens on that same bubble.
-          if (note.to === 'leak-screen') { leakMode = 'skipped'; leakPick = note.category; }
-          goTo(note.to);
-        };
-        button.hidden = false;
-        trackEvent('home_note_shown', { note: note.key.split(':')[0] });
-        noteTimer = setTimeout(() => {
-          if (document.activeElement !== button) button.hidden = true;
-        }, 7000);
-      }, 900);
+    function pickItem(category) {
+      if (asking) return;
+      const previous = lastPrice(category);
+      if (previous === null) askPrice(category, null, ''); else landSkip(category, previous);
     }
 
-    // ========== FIRST RUN ==========
-    function renderWelcome() {
-      const host = document.getElementById('welcome-art');
-      const W = host.clientWidth, H = host.clientHeight;
-      if (!W || !H) return;
-      const u = Math.min(W * 0.56, H * 0.5), floor = H * 0.72, cx = W / 2;
-      // Back to front: [category, size, centre x, floor y]
-      const items = [
-        ['food', 0.9, -0.5, -0.24], ['shopping', 1, 0.44, -0.12], ['drink', 0.78, -0.12, 0.16]
-      ];
-      host.innerHTML = items.map(([c, size, x, y]) => {
-        const w = u * size, left = cx + x * u, base = floor + y * u;
-        return `<span class="art-shadow" style="left:${left - w * 0.36}px;top:${base - w * 0.09}px;width:${w * 0.8}px;height:${w * 0.13}px"></span>
-                <img class="art" alt="" src="${STACK_ITEMS[c].src}" style="width:${w}px;height:${w}px;left:${left - w / 2}px;top:${base - w * 0.94}px">`;
-      }).join('');
-      if (reducedMotion()) return;
-      host.querySelectorAll('.art').forEach((el, i) => dropIn(el, el.previousElementSibling, i * 160));
+    function askPrice(category, id, start) {
+      closeChip();
+      asking = category;
+      editing = id;
+      price = start;
+      priceFresh = true;
+      shelfOpen = false;
+      renderHome();
+      document.getElementById('price-pad').focus({ preventScroll: true });
     }
 
-    // An item falling: the shadow stays on the floor, wide and pale while the
-    // item is in the air, tight and dark the moment it lands.
-    function dropIn(item, shadow, delay) {
-      const timing = { duration: 620, delay: delay || 0, fill: 'backwards', easing: 'cubic-bezier(.3,1.05,.4,1)' };
-      item.animate([
-        { opacity: 0, transform: 'translateY(-170px) rotate(-14deg)' },
-        { opacity: 1, transform: 'none', offset: 0.62 },
-        { transform: 'translateY(-12px)', offset: 0.76 },
-        { opacity: 1, transform: 'none' }], timing);
-      shadow.animate([
-        { opacity: 0.1, transform: 'scale(1.7, 0.7)' },
-        { opacity: 1, transform: 'none', offset: 0.62 },
-        { opacity: 0.6, transform: 'scale(1.25, 0.85)', offset: 0.76 },
-        { opacity: 1, transform: 'none' }], timing);
+    function stopAsking() {
+      asking = '';
+      editing = null;
+    }
+
+    function cancelPrice() {
+      const category = asking;
+      stopAsking();
+      renderHome();
+      focusPick(category);
+    }
+
+    function focusPick(category) {
+      document.querySelector(`.pick[data-category="${category}"]`).focus({ preventScroll: true });
+    }
+
+    function pressPad(key) {
+      if (key === 'del') price = priceFresh ? '' : price.slice(0, -1);
+      else {
+        const next = ((priceFresh ? '' : price) + key).replace(/^0+/, '');
+        if (next.length <= 5) price = next;
+      }
+      priceFresh = false;
+      renderMid();
+    }
+
+    function confirmPrice() {
+      const amount = Number(price), category = asking;
+      // Nothing is asked any more after the first confirm, so a double tap logs one skip.
+      if (!category || !(amount > 0)) return;
+      const skip = editing !== null && app.skips.find(s => s.id === editing);
+      const wasEditing = editing !== null;
+      stopAsking();
+      if (!wasEditing) landSkip(category, amount);
+      else {
+        // Marked, so the correction also wins on the account's other devices.
+        if (skip && skip.amount !== amount) { skip.amount = amount; skip.edited = Date.now(); save(); trackEvent('skip_price_corrected', { category }); }
+        updateDashboard();
+      }
+      focusPick(category);
+    }
+
+    function landSkip(category, amount) {
+      const newest = app.skips.reduce((max, s) => Math.max(max, Number(s.id) || 0), 0);
+      const skip = {
+        id: Math.max(Date.now(), newest + 1),   // two quick taps may share a millisecond
+        type: 'skip',
+        category,
+        description: categoryLabel(category),
+        amount,
+        date: new Date().toISOString(),
+        hebrewDate: getHebrewDate()
+      };
+      lastSkip = { id: skip.id, streak: app.streak, lastActivity: app.lastActivity };
+
+      // Stored before anything moves, so closing the app midway loses nothing.
+      app.skips.push(skip);
+      updateStreak();
+      save();
+      shelfOpen = false;
+      trackEvent('skip_added', { category, amount });
+
+      openChip();
+      updateDashboard(skip.id);
+      announce(t('skip_landed', { item: skip.description, price: priceText(amount) }));
+    }
+
+    function undoSkip() {
+      if (!lastSkip) return;
+      const skip = app.skips.find(s => s.id === lastSkip.id);
+      app.skips = app.skips.filter(s => s.id !== lastSkip.id);
+      // Remembered, so that a sync does not bring it back from the cloud copy.
+      app.removedSkips = [...(app.removedSkips || []), lastSkip.id].slice(-300);
+      app.streak = lastSkip.streak;
+      app.lastActivity = lastSkip.lastActivity;
+      save();
+      closeChip();
+      updateDashboard();
+      if (!skip) return;
+      trackEvent('skip_undone', { category: skip.category });
+      announce(t('skip_undone'));
+      focusPick(skip.category);
+    }
+
+    function editSkip() {
+      const skip = lastSkip && app.skips.find(s => s.id === lastSkip.id);
+      if (skip) askPrice(skip.category, skip.id, String(skip.amount));
+    }
+
+    function openChip() {
+      clearTimeout(chipTimer);
+      const chip = document.getElementById('skip-chip');
+      const expire = () => {
+        // Someone who reached the buttons by keyboard or screen reader keeps them.
+        if (chip.contains(document.activeElement)) { chipTimer = setTimeout(expire, 1000); return; }
+        closeChip();
+        renderMid();
+      };
+      chipTimer = setTimeout(expire, CHIP_MS);
+    }
+
+    function closeChip() {
+      clearTimeout(chipTimer);
+      lastSkip = null;
+    }
+
+    function announce(text) { document.getElementById('home-live').textContent = text; }
+
+    const priceText = amount => '₪' + amount;
+
+    // The line between the pile and the pictures: the price being typed, the
+    // price just logged, or, with the pile spread by days, how many there were.
+    function renderMid() {
+      const skip = lastSkip && !asking && app.skips.find(s => s.id === lastSkip.id);
+      const value = document.getElementById('price-value');
+      value.hidden = !asking;
+      value.textContent = '₪' + price;
+      value.classList.toggle('is-empty', !price);
+      document.getElementById('price-ok').disabled = !(Number(price) > 0);
+
+      document.getElementById('skip-chip').hidden = !skip;
+      if (skip) {
+        const button = document.getElementById('chip-price');
+        button.textContent = priceText(skip.amount);
+        button.setAttribute('aria-label', t('chip_edit', { price: priceText(skip.amount) }));
+      }
+      const count = document.getElementById('stack-count');
+      count.hidden = !!skip || !!asking || !shelfOpen;
+      count.textContent = countText(weekSkips().length);
+    }
+
+    function countText(count) {
+      return count === 0 ? t('stack_count_none') : count === 1 ? t('stack_count_one') : t('stack_count', { count });
+    }
+
+    function renderHome(landed, still) {
+      const first = !(app.skips || []).length && !asking;
+      const home = document.getElementById('dashboard');
+      home.classList.toggle('is-first', first);
+      home.classList.toggle('is-asking', !!asking);
+      const title = document.getElementById('home-title');
+      title.textContent = asking ? t('cost_title') : t(first ? 'first_question' : 'home_title');
+      title.className = first ? 'home-title' : 'vh';
+      document.getElementById('home-gear').hidden = !!asking;
+      document.getElementById('price-cancel').hidden = !asking;
+      document.getElementById('picks').hidden = !!asking;
+      document.getElementById('price-pad').hidden = !asking;
+      const art = document.getElementById('ask-art');
+      art.hidden = !asking;
+      if (asking) { art.src = itemArt(asking).src; art.alt = categoryLabel(asking); }
+      renderMid();
+      renderStack(landed, still);
     }
 
     // ========== BEHIND THE GEAR ==========
@@ -2856,21 +2880,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       twin: () => picture('food', 0, 28, 46) + picture('shopping', 32, 40, 50) + picture('drink', 14, 58, 42)
         + '<circle cx="122" cy="66" r="25" fill="none" stroke="#8FD9BF" stroke-width="15"/><circle cx="122" cy="66" r="25" fill="none" stroke="#226B54" stroke-width="5" stroke-dasharray="16 3.630"/>',
       leaks: () => bubble('drink', 56, 52, 45) + bubble('food', 124, 76, 29) + bubble('shopping', 118, 24, 20),
-      invest: () => '<path d="M34 88C80 80 118 58 146 16V96H34Z" fill="#6CC5A6" opacity=".38"/><path d="M34 88C80 80 118 58 146 16" fill="none" stroke="var(--ink-green)" stroke-width="5" stroke-dasharray="9 8" stroke-linecap="round"/><circle cx="146" cy="16" r="8" fill="#fff" stroke="#226B54" stroke-width="4"/>' + picture('drink', 8, 56, 48),
       circle: () => TABLE + coaster(45, 52, 19) + coaster(115, 52, 19) + coaster(80, 34, 19) + coaster(80, 76, 19)
-        + picture('food', 32, 26, 28) + picture('drink', 102, 27, 28) + picture('fun', 67, 5, 30) + picture('other', 66, 50, 29),
-      account: () => TABLE + coaster(80, 54, 40) + '<g fill="none" stroke="#1D5C48" stroke-width="4" stroke-linecap="round"><ellipse cx="80" cy="47" rx="9" ry="7"/><path d="M62 67c3-14 33-14 36 0"/></g>'
+        + picture('food', 32, 26, 28) + picture('drink', 102, 27, 28) + picture('fun', 67, 5, 30) + picture('other', 66, 50, 29)
     };
 
     function renderMore() {
       const skips = (app.skips || []).length;
       const records = skips + (app.purchases || []).length;
       const tiles = [
-        ['twin', 'twin-screen', !!twinSeries()],
-        [(app.purchases || []).length ? 'leaks' : 'skipped', 'leak-screen', records >= LEAK_MIN_RECORDS],
-        ['invest', 'investment-screen', skips > 0],
-        ['circle', 'circle-screen', true],
-        ['account', 'settings-screen', true]
+        ['twin', 'twin-screen', skips > 0],
+        [(app.purchases || []).length ? 'leaks' : 'skipped', 'leak-screen', records > 0],
+        ['circle', 'circle-screen', true]
       ].filter(tile => tile[2]);
       document.getElementById('more-grid').innerHTML = tiles.map(([key, screen], i) =>
         `<button class="${tiles.length % 2 && i === tiles.length - 1 ? 'wide' : ''}" onclick="goTo('${screen}')">
@@ -2895,7 +2915,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     function renderScene(id, still) {
       sceneStill = !!still;
-      if (id === 'welcome-screen') renderWelcome();
       if (id === 'more-screen') renderMore();
       if (id === 'twin-screen') renderTwin();
       if (id === 'leak-screen') { renderLeaks(); renderLeakMap(); }
@@ -2906,8 +2925,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       document.querySelectorAll('#' + id + ' .viz').forEach(el => stageSizes.set(el, stageSize(el)));
     }
 
-    // Many items on one receding floor, narrower at the back. Flat items are
-    // sorted to the front, as in the home pile.
+    // Flat items are sorted to the front, as in the home pile.
+    function pileOrder(skips) {
+      const flat = s => !!itemArt(s.category).flat;
+      return skips.filter(s => !flat(s)).concat(skips.filter(flat));
+    }
+
+    // Many items on one receding floor, narrower at the back.
     function heapHtml(categories, W, H, size) {
       const items = pileOrder(categories.map(category => ({ category })));
       const n = items.length;
@@ -2945,11 +2969,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const TWIN_DRAWN = 40;       // beyond this the count goes on and the picture stays readable
 
     function renderTwin() {
-      const series = twinSeries();
       const host = document.getElementById('twin-stage');
+      const n = (app.skips || []).length;
+      document.getElementById('twin-extra').hidden = !twinSeries();
       const W = host.clientWidth, H = host.clientHeight;
-      if (!series || !W) return;
-      const n = app.skips.length, sum = money(series.gap);
+      if (!n || !W) return;
+      const sum = money(app.skips.reduce((total, s) => total + (Number(s.amount) || 0), 0));
       const drawn = app.skips.slice(-TWIN_DRAWN).map(s => s.category), m = drawn.length;
       host.setAttribute('aria-label', t('twin_stage_aria', { count: n, sum }));
       document.getElementById('twin-sum').textContent = t('twin_scenario', { sum });
@@ -3263,7 +3288,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     async function drawShareCard() {
       const skips = weekSkips();
-      const shown = pileOrder(skips.slice(-STACK_MAX));
+      const shown = skips.slice(-STACK_MAX);
       const images = {};
       await Promise.all([...new Set(shown.map(s => itemArt(s.category).src))]
         .map(async src => { images[src] = await loadImage(src); }));
@@ -3276,12 +3301,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, SHARE_SIZE, SHARE_SIZE);
 
-      const zoom = 2.5 * pileZoom(shown.length), mid = SHARE_SIZE / 2, floor = 720;
-      shown.forEach((skip, i) => {
-        const p = pilePosition(i, shown.length, Number(skip.id) || i);
-        const art = itemArt(skip.category);
-        const size = 128 * art.scale * p.scale * zoom;
-        const x = mid + p.dx * zoom, base = floor - p.lift * zoom;
+      // The same pile as on the home screen, on a stage of 352 by 270.
+      const zoom = 2.5, mid = SHARE_SIZE / 2, floor = 760;
+      pileLayout(shown.map(s => s.category), 352, 270)
+        .map((p, i) => ({ ...p, src: itemArt(shown[i].category).src })).sort((a, b) => a.z - b.z).forEach(p => {
+        const size = p.w * zoom, x = mid + p.x * zoom, base = floor - p.y * zoom;
         ctx.save();
         ctx.translate(x, base - size * 0.04);
         ctx.scale(1, 0.13);
@@ -3292,9 +3316,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         ctx.fillRect(-size, -size, size * 2, size * 2);
         ctx.restore();
         ctx.save();
-        ctx.translate(x, base - size / 2);
+        ctx.translate(x, base - size * 0.12);
         ctx.rotate(p.rot * Math.PI / 180);
-        ctx.drawImage(images[art.src], -size / 2, -size / 2, size, size);
+        ctx.drawImage(images[p.src], -size / 2, -size * 0.88, size, size);
         ctx.restore();
       });
 
@@ -3444,6 +3468,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       const records = (app.skips || []).length + (app.purchases || []).length;
       const rows = records >= LEAK_MIN_RECORDS ? leakRows() : null;
+      document.getElementById('leak-extra').hidden = !rows;
       if (!rows) return;
 
       // One scale across every row, so bar lengths are comparable.
@@ -3826,129 +3851,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       renderInvestment();
     }
 
-    // ========== LOGGING A SKIP ==========
-    // Three taps and no typing: "I skipped it", the item, "I skipped it". The
-    // price starts where it was last time; the first time it starts empty,
-    // because the app never invents a price.
-    let costPrice = '';          // as typed, so "12." survives until the next digit
-    let costFresh = false;       // the next digit replaces the price shown
-    let yearTimer = null;
-
-    function lastPrice(category) {
-      const skips = app.skips || [];
-      for (let i = skips.length - 1; i >= 0; i--) {
-        if (skips[i].category === category && Number(skips[i].amount) > 0) return Number(skips[i].amount);
-      }
-      return null;
-    }
-
-    function openCost(category) {
-      selectedCategory = category;
-      const previous = lastPrice(category);
-      costPrice = previous === null ? '' : String(previous);
-      costFresh = previous !== null;
-      const art = document.getElementById('cost-art');
-      art.src = itemArt(category).src;
-      art.alt = categoryLabel(category);
-      document.getElementById('cost-pad').hidden = previous !== null;
-      document.getElementById('cost-sub').textContent = previous === null ? '' : t('cost_last_time');
-      renderCost();
-      goTo('cost-screen');
-    }
-
-    function renderCost() {
-      const value = document.getElementById('cost-value');
-      value.textContent = '₪' + costPrice;
-      value.classList.toggle('is-empty', !costPrice);
-      if (costPrice) value.removeAttribute('aria-label'); else value.setAttribute('aria-label', t('price_empty'));
-      value.setAttribute('aria-expanded', String(!document.getElementById('cost-pad').hidden));
-      document.getElementById('cost-save').disabled = !(parseFloat(costPrice) > 0);
-    }
-
-    function changePrice(next) {
-      costPrice = next;
-      costFresh = false;
-      document.getElementById('cost-sub').textContent = '';
-      renderCost();
-    }
-
-    function nudgePrice(step) {
-      const next = Math.min(99999, Math.max(1, (parseFloat(costPrice) || 0) + step));
-      changePrice(String(Math.round(next * 100) / 100));
-    }
-
-    function togglePad() {
-      const pad = document.getElementById('cost-pad');
-      pad.hidden = !pad.hidden && !!costPrice;
-      costFresh = !pad.hidden;
-      renderCost();
-    }
-
-    function pressPad(key) {
-      if (key === 'del') { changePrice(costFresh ? '' : costPrice.slice(0, -1)); return; }
-      const next = (costFresh ? '' : costPrice) + key;
-      const clean = next === '.' ? '0.' : next.replace(/^0+(?=\d)/, '');
-      if (/^\d{1,5}(\.\d{0,2})?$/.test(clean)) changePrice(clean);
-    }
-
-    function saveSkip() {
-      const amount = parseFloat(costPrice);
-      // The category is cleared on save, so a double tap logs one skip.
-      if (!selectedCategory || !(amount > 0)) return;
-      const category = selectedCategory;
-      selectedCategory = '';
-
-      const skip = {
-        id: Date.now(),
-        type: 'skip',
-        category,
-        description: categoryLabel(category),
-        amount,
-        date: new Date().toISOString(),
-        hebrewDate: getHebrewDate()
-      };
-
-      // Stored before anything moves, so closing the app midway loses nothing.
-      app.skips.push(skip);
-      updateStreak();
-      save();
-      shelfOpen = false;
-
-      trackEvent('skip_added', { category, amount });
-
-      playYear(category, amount);
-    }
-
-    // The item lands, becomes a year of itself, and home comes back by itself.
-    function playYear(category, amount) {
-      goTo('year-screen', true);
-      navHistory = [];
-      document.getElementById('year-sum').textContent = money(projectSkip(amount).perYear);
-      const host = document.getElementById('year-art');
-      const W = host.clientWidth, H = host.clientHeight, src = itemArt(category).src;
-
-      host.innerHTML = heapHtml(Array(52).fill(category), W, H, Math.min(W * 0.36, H * 0.3));
-
-      if (!reducedMotion()) {
-        const big = Math.min(W * 0.62, H * 0.7), hero = document.createElement('div');
-        hero.innerHTML = `<span class="art-shadow" style="left:${W / 2 - big * 0.36}px;top:${H - 20 - big * 0.09}px;width:${big * 0.76}px;height:${big * 0.12}px"></span>
-          <img class="art" alt="" src="${src}" style="width:${big}px;height:${big}px;left:${(W - big) / 2}px;top:${H - 20 - big * 0.96}px">`;
-        const year = Array.from(host.children);
-        host.appendChild(hero);
-        dropIn(hero.children[1], hero.children[0], 0);
-        hero.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: 620, fill: 'both' });
-        year.forEach((el, i) => el.animate(
-          [{ opacity: 0, transform: 'translateY(-60px)' }, { opacity: 1, transform: 'none' }],
-          { duration: 300, delay: 620 + (i / year.length) * 480, fill: 'backwards', easing: 'cubic-bezier(.3,0,.5,1)' }));
-      }
-      yearTimer = setTimeout(endYear, 2600);
-    }
-
-    function endYear() {
-      clearTimeout(yearTimer);
-      goHome();
-    }
-
     function savePurchase() {
       const desc = document.getElementById('purchase-desc').value.trim();
       const amount = parseFloat(document.getElementById('purchase-amount').value);
@@ -4035,11 +3937,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     // ========== UPDATE UI ==========
-    function updateDashboard() {
+    // landed: id of a skip that was just tapped and should be seen falling.
+    function updateDashboard(landed) {
       const totalSaved = app.skips.reduce((sum, s) => sum + s.amount, 0);
 
       document.getElementById('stat-saved').textContent = '₪' + totalSaved;
-      renderHome();
+      renderHome(landed);
       renderUnitLine();
       renderDashboardProjection();
       renderTwinChart();
@@ -4934,9 +4837,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         history.pushState(null, '');
         window.addEventListener('popstate', () => {
           const sheet = document.getElementById('share-sheet');
-          if (sheet.open || document.getElementById('year-screen').classList.contains('active')) {
+          if (sheet.open || asking || shelfOpen && document.getElementById('dashboard').classList.contains('active')) {
             history.pushState(null, '');
-            if (sheet.open) sheet.close(); else endYear();
+            if (sheet.open) sheet.close(); else if (asking) cancelPrice(); else toggleShelf();
             return;
           }
           if (navHistory.length) {
@@ -5001,23 +4904,36 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           });
           if (app.user.brightness) applyBrightness(app.user.brightness);
           applyTheme(app.user.theme || 'light');
-          goTo('dashboard');
-        } else if (app.started) {
-          // An invite opened by someone without an account starts at the welcome.
-          if (!pendingInvite) goTo('dashboard');
-        } else if (app.termsAccepted) {
-          goTo('register-screen');
         }
       } else {
         applyLanguage('he');
       }
-      if (document.getElementById('welcome-screen').classList.contains('active')) renderWelcome();
+      // Straight home, no account needed. Someone holding an invite wants the
+      // circle, and that does need one, so they start at signing up.
+      if (pendingInvite && !app.user) goTo(app.termsAccepted ? 'register-screen' : 'terms-screen');
+      else goTo('dashboard');
 
       window.addEventListener('resize', () => {
-        if (document.getElementById('dashboard').classList.contains('active')) renderHome();
+        if (document.getElementById('dashboard').classList.contains('active')) renderHome(null, true);
         renderScene(document.querySelector('.screen.active').id, true);
       });
       watchStages();
+
+      // Reopened on another day: the week, and today in it, may have changed.
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !asking && document.getElementById('dashboard').classList.contains('active')) renderHome();
+      });
+
+      // A real keyboard can type the price too.
+      document.addEventListener('keydown', e => {
+        if (!asking || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (/^\d$/.test(e.key)) pressPad(e.key);
+        else if (e.key === 'Backspace') pressPad('del');
+        else if (e.key === 'Escape') cancelPrice();
+        else if (e.key === 'Enter' && document.activeElement.id === 'price-pad') confirmPrice();
+        else return;
+        e.preventDefault();
+      });
 
       if (isFirebaseReady()) {
         auth.onAuthStateChanged(user => {
