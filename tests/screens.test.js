@@ -126,12 +126,12 @@ const server = http.createServer((req, res) => {
     check('says what to do' + at, await page.isVisible('#home-title') && await page.isVisible('#home-say'));
     check('a word under every picture' + at, (await page.locator('.pick').allInnerTexts()).every(x => x.trim()));
     check('four named tabs' + at, (await page.locator('#tabs button').allInnerTexts()).filter(x => x.trim()).length === 4);
-    await reads(page, 'first home' + at, 'על מה דילגת היום?', 'ויתרת על קפה? נוגעים בכוס ומזינים כמה היה עולה.', 'שתייה', 'אוכל', 'קניות', 'תחבורה', 'בילויים', 'אחר', 'דילוג', 'התאום', 'הוצאות', 'חשבון');
+    await reads(page, 'first home' + at, 'על מה דילגת היום?', 'נוגעים בתמונה ומזינים כמה זה היה עולה.', 'שתייה', 'אוכל', 'קניות', 'תחבורה', 'בילויים', 'אחר', 'דילוג', 'התאום', 'הוצאות', 'חשבון');
     check('only the cup is pointed at' + at, await page.locator('.guide').count() === 1 && await page.isVisible('.pick.guide[data-category=drink]'));
     check('no week yet' + at, !await page.isVisible('#week-bar'));
-    check('the first screen tells the story in three pictures' + at, await page.locator('.story > div:visible').count() === 3 && !await page.isVisible('#mini-receipt'));
-    await reads(page, 'story' + at, 'נוגעים במה שלא קנית', 'הכוס מצטרפת לערימה', 'רואים כמה לא הוצאת');
-    check('the story stays above the pictures' + at, await page.evaluate(() => [...document.querySelectorAll('.story > div')].every(d => d.scrollHeight <= d.clientHeight + 1 && d.getBoundingClientRect().bottom <= document.getElementById('picks').getBoundingClientRect().top && d.querySelector('i').clientHeight >= 40)));
+    check('the only cup is the one to touch' + at, await page.locator('#dashboard img[src*=drink]:visible').count() === 1 && !await page.isVisible('#stack-stage') && !await page.isVisible('#mini-receipt'));
+    check('any category can be the first' + at, await page.locator('#picks .pick:enabled').count() === 6);
+    check('the pictures fill the first screen' + at, await page.evaluate(() => { const p = document.getElementById('picks').getBoundingClientRect(), say = document.getElementById('home-say').getBoundingClientRect(), tabs = document.getElementById('tabs').getBoundingClientRect(); return p.top >= say.bottom && p.bottom <= tabs.top && p.height >= (tabs.top - say.bottom) * 0.6; }));
     await page.waitForTimeout(1400); await shot(page, 'first' + w); await fits(page, 'first' + at);
     for (const tab of ['twin-screen', 'leak-screen']) {
       await page.click(`#tabs [data-tab=${tab}]`);
@@ -150,7 +150,7 @@ const server = http.createServer((req, res) => {
     const amounts = () => page.evaluate(() => app.skips.map(s => s.amount).join());
     check('first skip stored' + at, await amounts() === '16');
     await page.click('.pick[data-category=drink]');
-    check('the story is over after a skip' + at, !await page.isVisible('#story'));
+    check('the pile takes its place after a skip' + at, await page.isVisible('#stack-stage'));
     check('second skip is one tap' + at, await amounts() === '16,16');
     await reads(page, 'after a skip' + at, 'נרשם דילוג · שתייה · ₪16', 'תיקון', 'ביטול');
     await page.waitForTimeout(700); await shot(page, 'chip' + w); await fits(page, 'chip' + at);
@@ -257,7 +257,7 @@ const server = http.createServer((req, res) => {
     await typeFirst('drink'); await go(page, 'history-screen');
     await page.click('.history-del'); await page.click('#reauth-confirm'); await page.waitForTimeout(100);
     await go(page, 'dashboard');
-    check('deleting the only skip starts over' + at, await pointed() === 'drink' && (await say()).includes('ויתרת על קפה?') && await page.evaluate(() => !app.guide), await pointed() + ' ' + await say());
+    check('deleting the only skip starts over' + at, await pointed() === 'drink' && await say() === 'נוגעים בתמונה ומזינים כמה זה היה עולה.' && await page.evaluate(() => !app.guide), await pointed() + ' ' + await say());
     // Someone who signs in to an account with a history turns out not to be new.
     await typeFirst('drink');
     const ledBefore = await pointed();

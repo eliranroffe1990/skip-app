@@ -251,24 +251,11 @@
     .is-demo .dashboard .stack-stage { min-height: 100px; }
     .is-demo.has-tabs .screen { height: calc(100% - 112px - env(safe-area-inset-bottom)); }
 
-    /* First run: what the tool does, from the touch to the end, in three pictures. */
-    .story { position: absolute; inset: 0 8px 6px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: center; }
-    .story[hidden], .mini-receipt[hidden] { display: none; }
-    .story > div { height: 100%; max-height: 190px; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; text-align: center; font-size: 16px; font-weight: 700; line-height: 1.2; color: var(--text); animation: story-in 460ms cubic-bezier(.16,1,.3,1) backwards; }
-    .story > div:nth-child(2) { animation-delay: 420ms; } .story > div:nth-child(3) { animation-delay: 840ms; }
-    @keyframes story-in { from { opacity: 0; transform: translateY(-22px); } }
-    .is-first .home-mid { display: none; }
-    .story i { font-style: normal; position: relative; display: block; min-height: 0; }
-    .story img { position: absolute; object-fit: contain; filter: drop-shadow(3px 5px 4px rgba(43,58,68,0.25)); }
-    .story .s-one img { inset: 14% 12% 0; width: 76%; height: 86%; }
+    .mini-receipt[hidden] { display: none; }
+    /* First run: nothing but the question and the pictures, as large as the room allows. */
+    .is-first .home-mid, .is-first .stack-stage { display: none; }
     .guide::after { content: ''; position: absolute; left: 50%; top: 58%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; border: 3px solid var(--ink-green); background: rgba(255,255,255,0.35); animation: tap-ring 1.8s ease-out infinite; }
     @keyframes tap-ring { from { transform: scale(0.45); opacity: 1; } 70%, to { transform: scale(1.35); opacity: 0; } }
-    .story .s-pile img { width: 54%; height: 54%; bottom: 14%; left: 0; }
-    .story .s-pile img:nth-child(2) { left: 44%; bottom: 20%; } .story .s-pile img:nth-child(3) { left: 24%; bottom: 0; }
-    .story .s-paper { display: grid; place-items: end center; }
-    .story .s-paper b { width: 62%; height: 88%; max-width: 76px; padding: 12px 9px; display: grid; align-content: start; gap: 7px; background: #FFFEFA; clip-path: var(--torn); }
-    .story .s-paper img { position: static; width: 100%; height: 40px; }
-    .story .s-paper b::after { content: '₪16'; direction: ltr; font-size: 20px; font-weight: 800; color: #1F7A5C; }
     .pick { position: relative; }
     .guide { outline: 3px solid var(--ink-green); outline-offset: -3px; }
     .guide::after { top: 40%; pointer-events: none; }
@@ -330,8 +317,7 @@
     .buy-price .form-input { flex: none; min-height: 46px; margin: 0; padding-block: 8px; text-align: center; }
     #purchase-form [hidden] { display: none; }
     .buy-price .cta:disabled { background: var(--disabled-bg); opacity: 0.6; cursor: default; }
-    .is-first .stack-stage { min-height: 20px; }
-    .is-first .picks { height: clamp(240px, 42dvh, 350px); }
+    .is-first .picks { flex: 1; height: auto; min-height: 240px; max-height: 460px; margin-block: auto; }
     .pick { min-width: 0; min-height: 0; border: none; border-radius: 28px; background: var(--glass); cursor: pointer; padding: 8px 6px 6px; display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: center; gap: 2px;
       font-family: inherit; font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--text); box-shadow: 0 6px 16px rgba(38,48,46,0.08); touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 200ms cubic-bezier(.16,1,.3,1); }
     .pick span { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 6px; }
@@ -446,7 +432,7 @@
     .entry-back { align-self: flex-start; flex: none; margin-bottom: 8px; }
 
     @media (prefers-reduced-motion: reduce) {
-      .stack-pile, .shelf-item, .pick, .story > div, .guide::after, .tab-item {
+      .stack-pile, .shelf-item, .pick, .guide::after, .tab-item {
         transition: none !important; animation: none !important; }
     }
 
@@ -673,7 +659,6 @@
         <button class="stack-open" onclick="toggleShelf()" tabindex="-1" aria-hidden="true"></button>
         <div class="stack-pile" id="stack-pile" aria-hidden="true"></div>
         <div class="stack-shelf" id="stack-shelf"></div>
-        <div class="story" id="story" hidden></div>
         <img class="ask-art" id="ask-art" alt="" hidden>
       </div>
 
@@ -1450,7 +1435,7 @@
         twin_to_invest: 'מה היה קורה אילו השקעת את הסכום?',
         demo_ask: 'ויתרת על קפה ב־{price}?',
         demo_ask_say: 'נגיעה בכוס תרשום את הדילוג.',
-        first_say: 'ויתרת על קפה? נוגעים בכוס ומזינים כמה היה עולה.',
+        first_say: 'נוגעים בתמונה ומזינים כמה זה היה עולה.',
         first_to_twin: 'נוגעים ב"התאום" כדי לראות מה היה קורה אילו קנית.',
         first_to_receipt: 'לקבלה השבועית',
         tour_start: 'ניסיון קצר',
@@ -1461,9 +1446,6 @@
         tour_twin: 'כאן רואים מה היה קורה אילו קנית',
         tour_receipt: 'לקבלה השבועית',
         tour_done: 'מתחילים עם הנתונים שלי',
-        story_touch: 'נוגעים במה שלא קנית',
-        story_pile: 'הכוס מצטרפת לערימה',
-        story_receipt: 'רואים כמה לא הוצאת',
         tab_twin_new: 'התאום, {item} חדש אצלו',
         receipt_heading: 'הקבלה שלא קיבלת',
         receipt_week: 'כל מה שדילגת עליו השבוע.',
@@ -1738,7 +1720,7 @@
         twin_to_invest: 'What if I had invested it?',
         demo_ask: 'Passed on a {price} coffee?',
         demo_ask_say: 'Touch the cup to log the skip.',
-        first_say: 'Passed on a coffee? Touch the cup and enter what it would have cost.',
+        first_say: 'Touch a picture and enter what it would have cost.',
         first_to_twin: 'Touch "Twin" to see what would have happened had you bought it.',
         first_to_receipt: 'To the weekly receipt',
         tour_start: 'Quick practice',
@@ -1749,9 +1731,6 @@
         tour_twin: 'See here what would have happened had you bought it',
         tour_receipt: 'To the weekly receipt',
         tour_done: 'Start with my own data',
-        story_touch: 'Touch what you did not buy',
-        story_pile: 'The cup joins the pile',
-        story_receipt: 'See what you did not spend',
         tab_twin_new: 'Twin, now with a new item: {item}',
         receipt_heading: 'The receipt you never got',
         receipt_week: 'Everything you skipped this week.',
@@ -2856,20 +2835,10 @@
       return count === 0 ? t('stack_count_none') : count === 1 ? t('stack_count_one') : t('stack_count', { count });
     }
 
-    function storyHtml() {
-      const img = c => `<img src="${itemArt(c).src}" alt="">`;
-      return `<div class="s-one"><i>${img('drink')}</i>${t('story_touch')}</div>
-        <div class="s-pile"><i>${img('food')}${img('shopping')}${img('drink')}</i>${t('story_pile')}</div>
-        <div><i class="s-paper"><b>${img('drink')}</b></i>${t('story_receipt')}</div>`;
-    }
-
     function renderHome(landed, still) {
       const first = !(app.skips || []).length && !asking;
       const home = document.getElementById('dashboard');
       home.classList.toggle('is-first', first);
-      const story = document.getElementById('story');
-      story.hidden = !first;
-      if (first) story.innerHTML = storyHtml();
       home.classList.toggle('is-asking', !!asking);
       renderTabs('dashboard');
       document.getElementById('price-cancel').hidden = !asking;
