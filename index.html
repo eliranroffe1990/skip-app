@@ -251,6 +251,7 @@
     /* Touching a picture is the skip. */
     .picks { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; height: clamp(176px, 27dvh, 226px); grid-auto-rows: minmax(0, 1fr); }
     #home-say { min-height: 2.7em; }
+    .scene-title.is-landed { font-size: 22px; line-height: 31px; }
     #buy-picks { flex: 1; max-height: 420px; margin-block: auto; }
     .scene-back[hidden] + .scene-title { margin-top: 6px; min-height: 0; }
     .buy-price { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -1234,9 +1235,7 @@
         account_say: 'כאן מנהלים את הפרופיל ואת גיבוי הנתונים.',
         profile_edit: 'עריכת פרופיל',
         tab_account: 'חשבון',
-        landed_title: 'דילגת על {item}',
-        landed_other: 'הדילוג נרשם',
-        landed_say: 'נוסף לערימה של השבוע',
+        landed_title: 'נרשם דילוג · {item} · {price}',
         buy_say: 'נוגעים בתמונה של מה שקנית.',
         buy_aria: 'קניתי: {item}',
         history_skip: 'דילוג',
@@ -1496,9 +1495,7 @@
         account_say: 'Manage your profile and your data backup here.',
         profile_edit: 'Edit profile',
         tab_account: 'Account',
-        landed_title: 'You skipped: {item}',
-        landed_other: 'Skip logged',
-        landed_say: 'Added to this week\'s pile',
+        landed_title: 'Skip logged · {item} · {price}',
         buy_say: 'Touch the picture of what you bought.',
         buy_aria: 'I bought: {item}',
         history_skip: 'Skip',
@@ -2566,16 +2563,17 @@
       document.getElementById('skip-chip').hidden = !skip;
       if (skip) {
         const button = document.getElementById('chip-price');
-        button.innerHTML = `<bdi>${priceText(skip.amount)}</bdi><span>${t('chip_fix')}</span>`;
+        button.innerHTML = `<span>${t('chip_fix')}</span>`;
         button.setAttribute('aria-label', t('chip_edit', { price: priceText(skip.amount) }));
       }
+      document.getElementById('home-title').classList.toggle('is-landed', !!skip);
       const count = weekSkips().length;
       document.getElementById('week-bar').hidden = !!skip || !!asking || !count;
       document.getElementById('week-toggle').textContent = shelfOpen ? t('stack_back_to_pile') : t('week_open', { count: countText(count) });
       document.getElementById('home-title').textContent = asking ? t('cost_title')
-        : skip ? (skip.category === 'other' ? t('landed_other') : t('landed_title', { item: categoryLabel(skip.category) }))
+        : skip ? t('landed_title', { item: categoryLabel(skip.category), price: priceText(skip.amount) })
         : t(shelfOpen ? 'home_title' : 'first_question');
-      document.getElementById('home-say').textContent = asking ? categoryLabel(asking) : skip ? t('landed_say') : shelfOpen ? countText(count) : t('home_say');
+      document.getElementById('home-say').textContent = asking ? categoryLabel(asking) : skip ? '' : shelfOpen ? countText(count) : t('home_say');
     }
 
     function countText(count) {

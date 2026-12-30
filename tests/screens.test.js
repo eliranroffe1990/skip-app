@@ -104,7 +104,7 @@ const server = http.createServer((req, res) => {
     check('first skip stored' + at, await amounts() === '16');
     await page.click('.pick[data-category=drink]');
     check('second skip is one tap' + at, await amounts() === '16,16');
-    await reads(page, 'after a skip' + at, 'דילגת על שתייה', 'נוסף לערימה של השבוע', '₪16', 'תיקון', 'ביטול');
+    await reads(page, 'after a skip' + at, 'נרשם דילוג · שתייה · ₪16', 'תיקון', 'ביטול');
     await page.waitForTimeout(700); await shot(page, 'chip' + w); await fits(page, 'chip' + at);
     await page.click('#chip-price'); await page.click('#price-pad button:has-text("9")'); await page.click('#price-ok');
     check('price corrected' + at, await amounts() === '16,9');
