@@ -272,7 +272,6 @@
     .pick { position: relative; }
     .guide { outline: 3px solid var(--ink-green); outline-offset: -3px; }
     .guide::after { top: 40%; pointer-events: none; }
-    .tabs .guide { border-radius: 16px; }
 
     /* Paper: torn at the foot, and the same in the dark theme. */
     :root { --torn: polygon(0 0, 100% 0, 100% calc(100% - 7px), 95% 100%, 90% calc(100% - 7px), 85% 100%, 80% calc(100% - 7px), 75% 100%, 70% calc(100% - 7px), 65% 100%, 60% calc(100% - 7px), 55% 100%, 50% calc(100% - 7px), 45% 100%, 40% calc(100% - 7px), 35% 100%, 30% calc(100% - 7px), 25% 100%, 20% calc(100% - 7px), 15% 100%, 10% calc(100% - 7px), 5% 100%, 0 calc(100% - 7px)); }
@@ -433,6 +432,15 @@
 
     #profile-edit { margin-bottom: 14px; }
     .settings-screen:not(.is-guest) #profile-edit > summary { min-height: 56px; border-radius: 28px; background: var(--primary-dark); color: var(--text); font-size: 19px; font-weight: 750; }
+    /* The practice run: the real screens, with only the next step left to touch. */
+    .app:not(.is-tour) .tour-only, .is-tour .not-tour, .is-demo .tour-row { display: none; }
+    .is-tour #twin-stage { pointer-events: none; }
+    .tabs button:disabled, .pick:disabled { opacity: 0.35; cursor: default; }
+    .tabs .guide { outline-offset: -4px; border-radius: 14px; }
+    .tour-tip { position: relative; flex: none; margin: 0 4px 12px; padding: 18px 16px; border-radius: 20px; background: var(--ink-green); color: var(--bg); text-align: center; text-wrap: balance; font-size: 20px; font-weight: 750; line-height: 1.35; }
+    .tour-tip[hidden] { display: none; }
+    .tour-tip::after { content: ''; position: absolute; inset-inline-start: 37.5%; bottom: -9px; width: 20px; height: 20px; margin-inline-start: -10px; background: inherit; transform: rotate(45deg); }
+
     #profile-edit[open] > summary { margin-bottom: 16px; }
     .settings-screen.is-guest .member-only, .settings-screen:not(.is-guest) .guest-only { display: none; }
     .entry-back { align-self: flex-start; flex: none; margin-bottom: 8px; }
@@ -549,7 +557,11 @@
       <button class="cta" onclick="openRealApp()" data-i18n="demo_to_app">מעבר לאפליקציה</button>
     </div>
 
-    <!-- Welcome Screen -->
+    <div class="demo-bar tour-only" id="tour-bar" role="region" data-i18n-aria="tour_label" aria-label="ניסיון · לא נשמר">
+      <span data-i18n="tour_label">ניסיון · לא נשמר</span>
+      <button onclick="endTour()" data-i18n="tour_exit">יציאה מהניסיון</button>
+    </div>
+
     <!-- Terms Screen -->
     <div class="screen terms-screen" id="terms-screen">
       <button type="button" class="ic-btn scene-back entry-back" onclick="goBack()" data-i18n-aria="aria_back" aria-label="חזרה למסך הקודם"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -678,6 +690,7 @@
       </div>
 
       <div class="picks" id="picks" role="group" data-i18n-aria="first_question" aria-label="על מה דילגת היום?"></div>
+      <p class="tour-tip" id="tour-tip" data-i18n="tour_twin" hidden>כאן רואים מה היה קורה אילו קנית</p>
       <div class="pad" id="price-pad" role="group" tabindex="-1" data-i18n-aria="cost_title" aria-label="כמה זה עלה?" hidden></div>
     </div>
 
@@ -745,7 +758,8 @@
         <div><b data-i18n="twin_me">אני</b><span data-i18n="twin_me_say">דילגתי</span></div>
         <div><b id="twin-sum"></b><span data-i18n="twin_sum_say">התאום הוציא · תרחיש</span></div>
       </div>
-      <button class="cta" id="twin-next" onclick="goTo(app.guide === 'receipt' ? 'receipt-screen' : 'investment-screen')" data-i18n="twin_to_invest">מה היה קורה אילו השקעת את הסכום?</button>
+      <button class="cta tour-only" onclick="goTo('receipt-screen')" data-i18n="tour_receipt">לקבלה השבועית</button>
+      <button class="cta not-tour" id="twin-next" onclick="goTo(app.guide === 'receipt' ? 'receipt-screen' : 'investment-screen')" data-i18n="twin_to_invest">מה היה קורה אילו השקעת את הסכום?</button>
       <details class="extra" id="twin-extra">
         <summary data-i18n="extra_chart">גרף</summary>
         <div class="twin-card" id="twin-card">
@@ -765,7 +779,8 @@
       <h1 class="scene-title" data-i18n="receipt_heading">הקבלה שלא קיבלת</h1>
       <p class="scene-say" id="receipt-say"></p>
       <div class="printer"><div class="paper-shade"><div class="paper" id="receipt"></div></div></div>
-      <button class="cta" id="receipt-share" onclick="openShare(true)" data-i18n="share_send">שיתוף</button>
+      <button class="cta tour-only" onclick="endTour()" data-i18n="tour_done">מתחילים עם הנתונים שלי</button>
+      <button class="cta not-tour" id="receipt-share" onclick="openShare(true)" data-i18n="share_send">שיתוף</button>
     </div>
 
     <div class="screen scene" id="leak-screen">
@@ -989,6 +1004,10 @@
           <span data-i18n="action_goal_title">יעד החיסכון שלי</span>
           <span class="arrow">‹</span>
         </button>
+        <button class="settings-row-btn tour-row" onclick="startTour()">
+          <span data-i18n="tour_start">ניסיון קצר</span>
+          <span class="arrow">‹</span>
+        </button>
         <button class="settings-row-btn" onclick="goTo('settings-terms-screen')">
           <span data-i18n="settings_terms_row">הוראות שימוש ותנאים</span>
           <span class="arrow">‹</span>
@@ -1097,7 +1116,7 @@
 
     // Track event helper
     function trackEvent(eventName, params = {}) {
-      if (analytics) {
+      if (analytics && !tour) {
         analytics.logEvent(eventName, params);
         console.log("📊 Event:", eventName, params);
       }
@@ -1124,6 +1143,39 @@
       activityLog: []
     };
 
+    // ========== PRACTICE RUN ==========
+    // While it runs, `app` is an empty stand-in and the person's own data waits
+    // here untouched. Nothing is stored, synced or counted until it is back.
+    let tour = null, tourMissedPull = false;
+
+    function startTour() {
+      if (tour || DEMO) return;
+      tour = app;
+      app = { termsAccepted: false, user: null, skips: [], purchases: [], streak: 0, lastActivity: null, activityLog: [] };
+      switchData();
+    }
+
+    function endTour() {
+      if (!tour) return;
+      app = tour;
+      tour = null;
+      save();
+      switchData();
+      if (tourMissedPull) { tourMissedPull = false; pullFromCloud().catch(e => console.warn('Sync after practice failed:', e)); }
+    }
+
+    function switchData() {
+      toTwin = null;
+      shelfOpen = false;
+      navHistory = [];
+      // One pile does not turn into the other: the old one is simply gone.
+      pileItems.forEach(el => el.remove());
+      pileItems.clear();
+      document.querySelector('.app').classList.toggle('is-tour', !!tour);
+      document.querySelector('.app').classList.toggle('is-demo', DEMO || !!tour);
+      goTo('dashboard', true);
+    }
+
     // ========== LOAD/SAVE ==========
     // ========== STORAGE ==========
     // The device holds the working copy: it is instant and works offline.
@@ -1133,6 +1185,7 @@
     let cloudSyncPending = false;
 
     function save() {
+      if (tour) return;
       try {
         store.setItem('skipapp_data', JSON.stringify(app));
       } catch (e) {
@@ -1149,7 +1202,7 @@
     }
 
     async function pushToCloud() {
-      if (!isFirebaseReady() || !currentUser) { cloudSyncPending = true; return false; }
+      if (tour || !isFirebaseReady() || !currentUser) { cloudSyncPending = true; return false; }
       try {
         await db.collection('users').doc(currentUser.uid).set({
           skips: app.skips || [],
@@ -1189,10 +1242,13 @@
     // this device, and pushes anything this device has that the cloud lacks.
     async function pullFromCloud() {
       if (!isFirebaseReady() || !currentUser) return false;
+      if (tour) { tourMissedPull = true; return false; }
 
       let remote;
       try {
         const snap = await db.collection('users').doc(currentUser.uid).get();
+        // The practice run may have started while the answer was on its way.
+        if (tour) { tourMissedPull = true; return false; }
         if (!snap.exists) { await pushToCloud(); return false; }
         remote = snap.data() || {};
       } catch (e) {
@@ -1395,6 +1451,14 @@
         first_say: 'ויתרת על קפה? נוגעים בכוס ומזינים כמה היה עולה.',
         first_to_twin: 'נוגעים ב"התאום" כדי לראות מה היה קורה אילו קנית.',
         first_to_receipt: 'לקבלה השבועית',
+        tour_start: 'ניסיון קצר',
+        tour_label: 'ניסיון · לא נשמר',
+        tour_exit: 'יציאה מהניסיון',
+        tour_ask: 'ויתרת על קפה?',
+        tour_ask_say: 'נוגעים בכוס ומזינים כמה היה עולה.',
+        tour_twin: 'כאן רואים מה היה קורה אילו קנית',
+        tour_receipt: 'לקבלה השבועית',
+        tour_done: 'מתחילים עם הנתונים שלי',
         story_touch: 'נוגעים במה שלא קנית',
         story_pile: 'הכוס מצטרפת לערימה',
         story_receipt: 'רואים כמה לא הוצאת',
@@ -1410,6 +1474,7 @@
         receipt_line_one: 'דילגתי על קנייה אחת',
         invest_to_receipt: 'לקבלה שלא קיבלת',
         twin_skips: 'דילוגים',
+        twin_skip_one: 'דילוג',
         twin_stage_aria: '{count} דילוגים שתיעדתי, מול ערימה של כל מה שהייתי קונה, {sum} בתרחיש',
         extra_chart: 'גרף',
         extra_details: 'פירוט',
@@ -1674,6 +1739,14 @@
         first_say: 'Passed on a coffee? Touch the cup and enter what it would have cost.',
         first_to_twin: 'Touch "Twin" to see what would have happened had you bought it.',
         first_to_receipt: 'To the weekly receipt',
+        tour_start: 'Quick practice',
+        tour_label: 'Practice · not saved',
+        tour_exit: 'Leave practice',
+        tour_ask: 'Skipped a coffee?',
+        tour_ask_say: 'Touch the cup and enter what it would have cost.',
+        tour_twin: 'See here what would have happened had you bought it',
+        tour_receipt: 'To the weekly receipt',
+        tour_done: 'Start with my own data',
         story_touch: 'Touch what you did not buy',
         story_pile: 'The cup joins the pile',
         story_receipt: 'See what you did not spend',
@@ -1689,6 +1762,7 @@
         receipt_line_one: 'I skipped one purchase',
         invest_to_receipt: 'To the receipt you never got',
         twin_skips: 'skips',
+        twin_skip_one: 'skip',
         twin_stage_aria: '{count} skips I logged, next to a pile of everything I would have bought, {sum} in this scenario',
         extra_chart: 'Chart',
         extra_details: 'Details',
@@ -2000,9 +2074,10 @@
       document.querySelector('.app').classList.toggle('has-tabs', !!tab);
       document.getElementById('tabs').hidden = !tab;
       document.querySelectorAll('#tabs button').forEach(b => {
+        b.disabled = !!tour && b.dataset.tab !== 'dashboard' && !(b.dataset.tab === 'twin-screen' && app.skips.length);
+        b.classList.toggle('guide', screenId === 'dashboard' && b.dataset.tab === 'twin-screen' && (tour ? !b.disabled : app.guide === 'twin'));
         if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
       });
-      document.querySelector('#tabs [data-tab=twin-screen]').classList.toggle('guide', screenId === 'dashboard' && app.guide === 'twin');
       renderTwinTab();
     }
 
@@ -2631,7 +2706,8 @@
     }
 
     function focusPick(category) {
-      document.querySelector(`.pick[data-category="${category}"]`).focus({ preventScroll: true });
+      const next = tour && app.skips.length ? '#tabs [data-tab=twin-screen]' : `.pick[data-category="${category}"]`;
+      document.querySelector(next).focus({ preventScroll: true });
     }
 
     // Purchases also take agorot; a skip is a round price.
@@ -2679,7 +2755,7 @@
       lastSkip = { id: skip.id, streak: app.streak, lastActivity: app.lastActivity };
 
       // Stored before anything moves, so closing the app midway loses nothing.
-      if (!DEMO && !app.skips.length) app.guide = 'twin';
+      if (!DEMO && !tour && !app.skips.length) app.guide = 'twin';
       app.skips.push(skip);
       updateStreak();
       save();
@@ -2690,7 +2766,7 @@
       demoGuide = false;
       openChip();
       updateDashboard(skip.id);
-      announce(t('skip_landed', { item: skip.description, price: priceText(amount) }) + (app.guide === 'twin' ? '. ' + t('first_to_twin') : ''));
+      announce(t('skip_landed', { item: skip.description, price: priceText(amount) }) + (tour ? '. ' + t('tab_twin') + ': ' + t('tour_twin') : app.guide === 'twin' ? '. ' + t('first_to_twin') : ''));
     }
 
     function undoSkip() {
@@ -2726,7 +2802,7 @@
         closeChip();
         renderMid();
       };
-      chipTimer = setTimeout(expire, CHIP_MS);
+      if (!tour) chipTimer = setTimeout(expire, CHIP_MS);   // practice waits for the person
     }
 
     function closeChip() {
@@ -2742,6 +2818,7 @@
     // price just logged, or, with the pile spread by days, how many there were.
     function renderMid() {
       const skip = lastSkip && !asking && app.skips.find(s => s.id === lastSkip.id);
+      const practise = tour && !app.skips.length, logged = tour && !practise;
       const guided = demoGuide && !shelfOpen && lastPrice('drink', app.skips) !== null;
       const isNew = !DEMO && !app.skips.length && !asking, toTwinNext = app.guide === 'twin' && !shelfOpen;
       const value = document.getElementById('price-value');
@@ -2762,11 +2839,15 @@
       document.getElementById('week-toggle').textContent = shelfOpen ? t('stack_back_to_pile') : t('week_open', { count: countText(count) });
       document.getElementById('home-title').textContent = asking ? t('cost_title')
         : skip ? t('landed_title', { item: categoryLabel(skip.category), price: priceText(skip.amount) })
+        : practise ? t('tour_ask')
         : guided ? t('demo_ask', { price: priceText(lastPrice('drink', app.skips)) })
         : t(shelfOpen ? 'home_title' : 'first_question');
-      document.getElementById('home-say').textContent = asking ? categoryLabel(asking) : toTwinNext ? t('first_to_twin') : skip ? '' : shelfOpen ? countText(count) : t(guided ? 'demo_ask_say' : isNew ? 'first_say' : 'home_say');
-      document.querySelector('#picks [data-category=drink]').classList.toggle('guide', guided || isNew);
-      document.getElementById('mini-receipt').hidden = !!asking || shelfOpen || !count;
+      document.getElementById('home-say').textContent = asking ? categoryLabel(asking) : toTwinNext ? t('first_to_twin') : skip ? '' : shelfOpen ? countText(count) : t(practise ? 'tour_ask_say' : guided ? 'demo_ask_say' : isNew ? 'first_say' : 'home_say');
+      document.querySelector('#picks [data-category=drink]').classList.toggle('guide', isNew || guided);
+      document.querySelectorAll('#picks .pick').forEach(b => { b.disabled = !!tour && b.dataset.category !== 'drink'; });
+      document.getElementById('picks').hidden = !!asking || !!logged;
+      document.getElementById('tour-tip').hidden = !!asking || !logged;
+      document.getElementById('mini-receipt').hidden = !!asking || shelfOpen || !count || !!tour;
     }
 
     function countText(count) {
@@ -2790,7 +2871,6 @@
       home.classList.toggle('is-asking', !!asking);
       renderTabs('dashboard');
       document.getElementById('price-cancel').hidden = !asking;
-      document.getElementById('picks').hidden = !!asking;
       document.getElementById('price-pad').hidden = !asking;
       const art = document.getElementById('ask-art');
       art.hidden = !asking;
@@ -2938,7 +3018,7 @@
           <g stroke="#1F7A5C" stroke-width="13">${notches}</g>
           <path d="M20 78A83 83 0 0 1 78 20" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
         </svg>
-        <div class="ring-count" style="left:${left}px;width:${D}px;top:${top + D / 2 - 34}px"><b>${n}</b>${n === 1 ? t('history_skip').toLowerCase() : t('twin_skips')}</div>`;
+        <div class="ring-count" style="left:${left}px;width:${D}px;top:${top + D / 2 - 34}px"><b>${n}</b>${n === 1 ? t('twin_skip_one') : t('twin_skips')}</div>`;
       renderTwinChart();
       if (sceneStill || reducedMotion()) {
         if (!sceneStill && toTwin) { toTwin = null; renderTwinTab(); }
@@ -2965,6 +3045,9 @@
         requestAnimationFrame(step);
         return;
       }
+
+      // The very first skip has arrived too, though nothing was here before it.
+      if (toTwin) { toTwin = null; renderTwinTab(); }
 
       // Each thing that lands on the twin's side lights one notch on mine.
       const lit = host.querySelectorAll('.notch'), pause = Math.min(110, 1500 / m);
@@ -4315,6 +4398,9 @@
           if (navHistory.length) {
             history.pushState(null, '');
             goBack();
+          } else if (tour) {
+            history.pushState(null, '');
+            endTour();
           }
         });
       } catch (e) {
@@ -4423,14 +4509,15 @@
           // Opening the app on a device that is already signed in is the most
           // common case of all, and the one that used to show an empty app
           // after a reinstall or a cleared browser.
-          if (user && app.user && app.user.name) {
+          const mine = tour || app;
+          if (user && mine.user && mine.user.name) {
             pullFromCloud().catch(e => console.warn('Initial sync failed:', e));
             // Once: takes back the figures earlier versions shared with the circle.
-            if (app.user.circleId && !app.circlePrivate) {
+            if (mine.user.circleId && !mine.circlePrivate) {
               const gone = firebase.firestore.FieldValue.delete();
-              db.collection('circles').doc(app.user.circleId).collection('members').doc(user.uid)
+              db.collection('circles').doc(mine.user.circleId).collection('members').doc(user.uid)
                 .update({ totalSaved: gone, skipCount: gone, streak: gone, goal: gone })
-                .then(() => { app.circlePrivate = true; save(); }).catch(e => console.warn(e));
+                .then(() => { mine.circlePrivate = true; save(); }).catch(e => console.warn(e));
             }
           }
         });
