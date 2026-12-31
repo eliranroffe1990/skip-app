@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#C3ECDC">
+  <meta name="theme-color" content="#17302A">
   <title>החנות שנסגרת כשמצליחים | SKIPAPP</title>
   <meta name="description" content="100 פריטים בחלון. כל קנייה שמישהו ויתר עליה מורידה אחד. כשהחלון ריק, סוגרים.">
   <meta property="og:type" content="website">
@@ -15,7 +15,7 @@
   <meta property="og:image" content="https://skipapp-il.github.io/shop/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="חלון ראווה מלא בכוסות קפה, משלוחים, חולצות ופופקורן">
+  <meta property="og:image:alt" content="חנות ברחוב בערב, וחלון ראווה מואר מלא בכוסות קפה, משלוחים, חולצות ופופקורן">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="apple-touch-icon" href="../icon-192.png">
   <link rel="icon" href="../icon-96.png">
@@ -23,40 +23,74 @@
   <style>
     * { box-sizing: border-box; margin: 0; }
     [hidden] { display: none !important; }
-    :root { --ink: #26302E; --soft: #46544F; --green: #1F6B53; --deep: #17483A; --paper: #FFFEFA; }
-    body { font-family: Assistant, system-ui, sans-serif; font-weight: 500; font-size: 18px; line-height: 1.4; color: var(--ink); min-height: 100dvh;
-      background: linear-gradient(170deg, #C3ECDC, #DFEEF0 34%, #ECEAF6 62%, #FDFCFB) fixed; }
-    main { max-width: 480px; margin: 0 auto; padding: 18px 16px 36px; }
-    h1 { font-size: clamp(27px, 7.6vw, 36px); font-weight: 800; line-height: 1.12; text-wrap: balance; }
-    .say { margin: 6px 0 14px; color: var(--soft); text-wrap: pretty; }
-    .demo { display: block; width: max-content; margin-bottom: 8px; padding: 2px 12px; border-radius: 9px; background: var(--deep); color: #fff; font-size: 15px; font-weight: 700; }
+    :root { --ink: #26302E; --soft: #46544F; --green: #1F6B53; --paper: #FFFCF3; --cream: #F8E9C8; }
+    /* Everything in the picture is measured in --u, one pixel of front.webp (864 wide). */
+    html { overflow-x: clip; }
+    body { --w: min(106vw, 520px, max(440px, 60dvh)); --u: calc(var(--w) / 864);
+      font-family: Assistant, system-ui, sans-serif; font-weight: 500; font-size: 18px; line-height: 1.4; color: var(--ink); min-height: 100dvh; background: #17130F; overflow-x: clip; }
+    body::before { content: ''; position: fixed; inset: -60px; z-index: -1; background: url(front.webp) center 20% / cover; filter: blur(26px) brightness(.42); }
+    main { width: min(100%, 520px); margin: 0 auto; padding-bottom: 32px; overflow-x: clip; }
 
-    .front { position: relative; filter: drop-shadow(0 16px 20px rgba(38,48,46,.22)); }
-    .sign { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px; border-radius: 12px 12px 0 0; background: var(--deep); color: #fff; }
-    .sign b { font-weight: 800; letter-spacing: 1.5px; }
-    .sign span { font-weight: 700; font-variant-numeric: tabular-nums; }
-    .awning { position: relative; z-index: 3; height: 24px; margin: 0 -6px; background: repeating-linear-gradient(90deg, #2F8A6C 0 10%, #FFFEFA 10% 20%);
-      clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 100%, 0 100%); box-shadow: inset 0 -5px 8px rgba(38,48,46,.12); }
-    .window { position: relative; overflow: hidden; padding: 12px 8px 0; border: solid var(--deep); border-width: 0 8px 12px; border-radius: 0 0 6px 6px;
-      background: radial-gradient(90% 60% at 50% 0, #FFF9E8, transparent), linear-gradient(#F4EFE4, #E6E0D2); }
-    .shelf { display: grid; grid-template-columns: repeat(10, 1fr); align-items: end; border-bottom: 5px solid #B98D5E; box-shadow: 0 4px 5px -2px rgba(38,48,46,.25); margin-bottom: 7px; }
-    .shelf:last-of-type { margin-bottom: 9px; }
-    .spot { position: relative; aspect-ratio: 1 / 1.06; }
-    .spot img { position: absolute; inset: auto -4% -3%; width: 108%; height: 98%; object-fit: contain; object-position: bottom; }
-    .spot i { position: absolute; inset: 24% 7% 0; display: grid; place-items: center; background: var(--paper); box-shadow: 0 1px 2px rgba(38,48,46,.3); transform: rotate(var(--r)); font-style: normal; font-size: clamp(9px, 2.6vw, 12px); font-weight: 800; color: var(--green); }
+    .scene { position: relative; width: var(--w); height: calc(1581 * var(--u)); margin-inline: calc((100% - var(--w)) / 2); }
+    .front { position: absolute; inset: 0; background: url(front.webp) 0 0 / 100% 100%; animation: arrive 1.8s cubic-bezier(.2,.7,.2,1) backwards; transform-origin: 50% 45%; }
+    @keyframes arrive { from { transform: scale(1.07); } }
+    @media (max-width: 559px) { .front { -webkit-mask: linear-gradient(#000 88%, transparent); mask: linear-gradient(#000 88%, transparent); } }
+    /* With room around the shop, the rest of its street. Its pavement starts at 74% of the picture, the shop's at 80%. */
+    @media (min-width: 560px) {
+      body::before { display: none; }
+      main { overflow-x: visible; }
+      .front { -webkit-mask: linear-gradient(#000 82%, transparent 97%), linear-gradient(90deg, transparent 1%, #000 6% 94%, transparent 99%); -webkit-mask-composite: source-in; mask: linear-gradient(#000 82%, transparent 97%) intersect, linear-gradient(90deg, transparent 1%, #000 6% 94%, transparent 99%); }
+      .scene::before { content: ''; position: absolute; top: 0; left: 50%; --h: calc(1581 * 1.08 * var(--u)); height: var(--h); width: calc(var(--h) * 1.7778); transform: translateX(-50%); background: url(street.webp) 0 0 / 100% 100%; filter: blur(1px);
+        -webkit-mask: linear-gradient(#000 88%, transparent), linear-gradient(90deg, transparent, #000 8% 92%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(#000 88%, transparent) intersect, linear-gradient(90deg, transparent, #000 8% 92%, transparent); }
+      .after { position: relative; }
+    }
+    @media (max-height: 700px) and (max-width: 559px) { .scene { margin-top: -40px; } }
+    h1 { position: absolute; inset: calc(160 * var(--u)) 0 auto; text-align: center; font-size: calc(60 * var(--u)); font-weight: 800; line-height: 1.2; color: var(--cream); text-shadow: 0 1px 1px #0A1F18, 0 0 16px rgba(255,196,102,.4); }
+    .demo { position: absolute; z-index: 5; top: calc(425 * var(--u)); left: 50%; transform: translateX(-50%); padding: 1px 12px; border-radius: 0 0 8px 8px; background: #17483A; color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
+
+    .window { position: absolute; left: calc(70 * var(--u)); top: calc(415 * var(--u)); width: calc(720 * var(--u)); height: calc(642 * var(--u)); overflow: hidden; }
+    #shelves { position: absolute; inset: 0; filter: sepia(.2) saturate(1.12) brightness(.97); }
+    .shelf { position: absolute; left: calc(10 * var(--u)); width: calc(698 * var(--u)); height: 0; }
+    .row { position: absolute; bottom: 0; display: grid; grid-template-columns: repeat(10, 1fr); translate: calc(var(--look, 0) * 3px) 0; transition: translate .3s ease-out; }
+    .row.near { inset-inline: calc(4 * var(--u)); }
+    .row.far { inset-inline: calc(36 * var(--u)); bottom: calc(20 * var(--u)); --size: .92; filter: brightness(.86); translate: calc(var(--look, 0) * -2px) 0; }
+    /* The step the far row stands on is cut from the oak of the photographed shelf. */
+    .step { position: absolute; inset-inline: calc(12 * var(--u)); bottom: 0; height: calc(20 * var(--u)); background: url(front.webp) calc(-92 * var(--u)) calc(-533 * var(--u)) / var(--w) auto; filter: brightness(.8); box-shadow: 0 calc(-3 * var(--u)) calc(6 * var(--u)) rgba(70,38,8,.25); }
+    .spot { position: relative; height: 0; }
+    .spot::before { content: ''; position: absolute; inset: calc(-5 * var(--u)) 6% calc(-3 * var(--u)); border-radius: 50%; background: rgba(52,26,4,.6); filter: blur(calc(4 * var(--u))); transition: opacity .3s; }
+    .spot.gone::before { opacity: 0; }
+    .spot img { position: absolute; left: 50%; width: calc(var(--s) * var(--size, 1) * var(--u)); height: calc(var(--s) * var(--size, 1) * var(--u)); max-width: none; bottom: calc(var(--s) * var(--size, 1) * var(--pad) * -1 * var(--u)); margin-left: calc(var(--s) * var(--size, 1) * -.5 * var(--u)); }
+    .spot i { position: absolute; z-index: 2; left: 50%; top: calc(1 * var(--u)); width: calc(58 * var(--u)); height: calc(30 * var(--u)); margin-left: calc(-29 * var(--u)); display: grid; place-items: center; border-radius: 2px; background: var(--paper); box-shadow: 0 1px 3px rgba(38,20,4,.6); rotate: var(--r); font-style: normal; font-size: max(10px, calc(25 * var(--u))); line-height: 1; font-weight: 800; color: #1B5441; }
+    .far .spot i, .shelf:last-child .spot i { top: auto; bottom: 0; }
     .spot.mine i { background: var(--green); color: #fff; }
-    .shutter { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; transform: translateY(-101%); background: repeating-linear-gradient(#DDE3E0 0 13px, #B4BFBA 13px 15px); }
-    .shut .shutter { transform: none; transition: transform 2.2s cubic-bezier(.5,0,.3,1); }
-    .paper { width: 76%; padding: 18px 20px 24px; text-align: center; background: var(--paper); box-shadow: 0 8px 18px rgba(38,48,46,.3); }
+    .glass { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 20%, rgba(190,215,255,.10) 21% 33%, transparent 34% 40%, rgba(190,215,255,.06) 41% 46%, transparent 47%), linear-gradient(rgba(20,12,4,.4), transparent 9%); }
+    /* The shop lights come on when you arrive. */
+    .dark { position: absolute; inset: 0; pointer-events: none; background: #0B1220; opacity: 0; animation: lights 1.5s .15s linear backwards; }
+    @keyframes lights { 0%, 22% { opacity: .82; } 26% { opacity: .3; } 32%, 46% { opacity: .74; } 52% { opacity: .22; } 58% { opacity: .42; } 100% { opacity: 0; } }
+    .shutter { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; transform: translateY(-101%); background: url(shutter.webp) bottom / 100% 100%; box-shadow: 0 6px 14px rgba(0,0,0,.6); }
+    .shut .shutter { transform: none; transition: transform 2.4s cubic-bezier(.45,0,.4,1); }
+    .night { position: absolute; inset: calc(1057 * var(--u)) 0 0; pointer-events: none; background: linear-gradient(rgba(9,14,26,.25), rgba(9,14,26,.7)); opacity: 0; transition: opacity 2.4s; }
+    .shut .night { opacity: 1; }
+    .paper { width: 74%; padding: 14px 16px 20px; text-align: center; background: var(--paper); box-shadow: 0 8px 18px rgba(0,0,0,.5); rotate: -1.2deg; }
     .paper p { font-size: 17px; font-weight: 600; color: var(--soft); }
     .paper strong { display: block; font-size: 42px; font-weight: 800; line-height: 1.15; }
-    .stamp { display: inline-block; margin-top: 10px; padding: 2px 16px 5px; border: 3px solid var(--green); border-radius: 9px; color: var(--green); font-size: 24px; font-weight: 800; transform: rotate(-6deg); }
+    .stamp { display: inline-block; margin-top: 8px; padding: 2px 16px 5px; border: 3px solid var(--green); border-radius: 9px; color: var(--green); font-size: 24px; font-weight: 800; transform: rotate(-6deg); }
+    .plate { position: absolute; left: 50%; top: calc(1088 * var(--u)); transform: translateX(-50%); min-width: calc(380 * var(--u)); padding: 5px 18px 7px; text-align: center; white-space: nowrap; border-radius: 5px; color: #1C3F33; line-height: 1.15;
+      background: radial-gradient(circle at 7px 50%, #7A5B2A 2px, transparent 2.6px), radial-gradient(circle at calc(100% - 7px) 50%, #7A5B2A 2px, transparent 2.6px), linear-gradient(#FBF0D6, #E4D2A8); box-shadow: 0 0 0 1px #8D6F3B, 0 4px 9px rgba(0,0,0,.55); }
+    .plate b { display: block; font-size: 12px; font-weight: 800; letter-spacing: 2px; }
+    .plate span { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .street { position: absolute; inset: calc(1228 * var(--u)) calc((var(--w) - min(100vw, var(--w))) / 2 + 16px) auto; }
+    .say { color: #FFF3DC; font-weight: 600; text-align: center; text-wrap: balance; text-shadow: 0 1px 3px #000, 0 0 14px #000, 0 0 14px #000; }
+    .after { padding: 0 16px; }
 
     button, .button { font: inherit; cursor: pointer; }
-    .main { display: block; width: 100%; min-height: 60px; margin-top: 20px; border: 0; border-radius: 30px; background: #8FD9BE; color: var(--ink); font-size: 22px; font-weight: 800; box-shadow: 0 10px 22px rgba(63,143,115,.25); }
+    .main { display: block; width: 100%; min-height: 58px; margin-top: 12px; border: 0; border-radius: 29px; background: #8FD9BE; color: #17302A; font-size: 22px; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
     .main:active { transform: scale(.98); }
-    :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
-    form, .done { margin-top: 20px; padding: 18px; border-radius: 18px; background: var(--paper); box-shadow: 0 8px 22px rgba(38,48,46,.12); }
+    :focus-visible { outline: 3px solid #FFE3A6; outline-offset: 3px; }
+    form, .done { position: relative; margin-top: calc(-215 * var(--u)); padding: 18px; border-radius: 18px; background: var(--paper); box-shadow: 0 12px 34px rgba(0,0,0,.55); }
+    form :focus-visible, .done :focus-visible { outline-color: var(--green); }
+    form .main, .done .main { margin-top: 18px; box-shadow: none; }
     fieldset { border: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
     legend, label { font-weight: 700; }
     fieldset label { position: relative; min-height: 50px; display: grid; place-items: center; border-radius: 12px; cursor: pointer; }
@@ -65,35 +99,38 @@
     fieldset label:has(:focus-visible) { outline: 3px solid var(--green); outline-offset: 2px; }
     fieldset img { width: 42px; height: 42px; object-fit: contain; }
     .fields { display: grid; grid-template-columns: 1fr 104px; gap: 12px; margin-top: 14px; }
-    .fields input { display: block; width: 100%; height: 50px; margin-top: 4px; padding: 0 12px; border: 2px solid #8A9994; border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-weight: 600; }
+    .fields input { display: block; width: 100%; height: 50px; margin-top: 4px; padding: 0 12px; border: 2px solid #7C8B86; border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-weight: 600; }
     .done h2 { font-size: 22px; font-weight: 800; }
     .done blockquote { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: #EAF5F0; font-weight: 600; overflow-wrap: anywhere; }
-    .link { display: grid; place-items: center; min-height: 48px; margin-top: 14px; color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
+    .link { display: grid; place-items: center; min-height: 48px; margin-top: 10px; color: #FFF3DC; font-weight: 700; text-underline-offset: 4px; text-shadow: 0 1px 4px #000; }
 
-    .drop { animation: drop .75s cubic-bezier(.5,0,.9,.5) forwards; z-index: 1; }
+    .drop { animation: drop .75s cubic-bezier(.5,0,.9,.5) forwards; z-index: 3; }
     @keyframes drop { 18% { transform: translateY(-14%) rotate(-5deg); } to { transform: translateY(420%) rotate(38deg); opacity: 0; } }
     .pin { animation: pin .3s .55s ease-out backwards; }
     @keyframes pin { from { opacity: 0; transform: scale(1.8) rotate(-14deg); } }
-    @media (prefers-reduced-motion: reduce) { .drop, .pin { animation-duration: 1ms; animation-delay: 0s; } .shut .shutter { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .drop, .pin { animation-duration: 1ms; animation-delay: 0s; } .front, .dark { animation: none; } .shut .shutter, .night, .row { transition: none; } }
   </style>
 </head>
 <body>
 <main>
-  <span class="demo" id="demo" hidden>הדגמה · נתוני דוגמה</span>
-  <h1>החנות שנסגרת כשמצליחים</h1>
-  <p class="say">כל קנייה שמישהו ויתר עליה מורידה פריט מהחלון. כשהחלון ריק, סוגרים.</p>
-
-  <div class="front" id="front">
-    <div class="sign"><b>SKIPAPP</b><span id="left" role="status"></span></div>
-    <div class="awning"></div>
+  <div class="scene"><div class="front" id="front">
+    <h1>החנות שנסגרת כשמצליחים</h1>
     <div class="window" id="window">
       <div id="shelves" aria-hidden="true"></div>
+      <div class="glass"></div><div class="dark"></div>
       <div class="shutter" id="shutter" inert><div class="paper"><p>100 קניות שלא קרו</p><strong id="sum"></strong><p>נשארו אצל מי שוויתר</p><span class="stamp">נסגר בהצלחה</span></div></div>
+    </div>
+    <span class="demo" id="demo" hidden>הדגמה · נתוני דוגמה</span>
+    <div class="night"></div>
+    <div class="plate"><b>SKIPAPP</b><span id="left" role="status"></span></div>
+    </div>
+    <div class="street">
+      <p class="say" id="say">כל קנייה שמישהו ויתר עליה מורידה פריט מהחלון. כשהחלון ריק, סוגרים.</p>
+      <button class="main" id="open">ויתרתי על משהו</button>
     </div>
   </div>
 
-  <button class="main" id="open">ויתרתי על משהו</button>
-
+  <div class="after">
   <form id="form" hidden>
     <fieldset id="kinds"><legend>על מה ויתרת?</legend></fieldset>
     <div class="fields">
@@ -111,6 +148,7 @@
   </div>
 
   <a class="link" href="../">לרשום את הוויתורים שלי באפליקציה</a>
+  </div>
 </main>
 
 <script>
@@ -123,19 +161,28 @@
   const money = n => '₪' + Math.round(n).toLocaleString('en-US');
   const skips = [], spots = [];
 
-  // 100 places, mixed but always in the same order, so nothing moves between visits.
-  for (let r = 0; r < 10; r++) {
+  // 100 places on five shelves, a near row and a far row on each. Always in the
+  // same order, so nothing moves between visits. The near row goes first, which
+  // uncovers the far one. LOOK: size in the picture, and the empty part under the item.
+  const LOOK = { drink: [62, .075], food: [74, .04], shopping: [78, .105], transport: [58, .08], fun: [76, .037], other: [74, .09] };
+  [529, 659, 789, 919, 1046].forEach((y, r) => {
     const shelf = document.createElement('div');
     shelf.className = 'shelf';
-    for (let c = 0; c < 10; c++) {
-      const kind = names[(c * 5 + r * 2 + r % 3) % 6], el = document.createElement('div');
+    shelf.style.top = `calc(${y - 415} * var(--u))`;
+    shelf.innerHTML = '<div class="row far"></div><div class="step"></div><div class="row near"></div>';
+    for (const near of [0, 1]) for (let c = 0; c < 10; c++) {
+      const kind = names[(c * 5 + [0, 2, 4, 1, 3][r] + near * 3) % 6], el = document.createElement('div');
       el.className = 'spot';
+      el.style.setProperty('--s', LOOK[kind][0]);
+      el.style.setProperty('--pad', LOOK[kind][1]);
       el.innerHTML = `<img src="../items/${kind}.webp" alt="">`;
-      shelf.append(el);
-      spots.push({ el, kind, order: ((r * 10 + c) * 37 + 11) % 100, gone: false });
+      shelf.querySelector(near ? '.near' : '.far').append(el);
+      spots.push({ el, kind, order: ((r * 10 + c) * 37 + 11) % 50 + (near ? 0 : 50), gone: false });
     }
     $('shelves').append(shelf);
-  }
+  });
+  // The two rows shift a little against each other as the pointer moves, like looking in.
+  addEventListener('pointermove', e => $('shelves').style.setProperty('--look', (1 - 2 * e.clientX / innerWidth).toFixed(2)), { passive: true });
   spots.sort((a, b) => a.order - b.order);
 
   function count() {
@@ -145,13 +192,14 @@
     $('sum').textContent = money(skips.reduce((a, s) => a + s.price, 0));
     $('front').classList.add('shut');
     $('shutter').inert = false;
-    $('open').hidden = $('form').hidden = true;
+    $('open').hidden = $('form').hidden = $('say').hidden = true;
   }
 
   function take(skip, { still, mine } = {}) {
     const spot = spots.find(s => !s.gone && s.kind === skip.kind) || spots.find(s => !s.gone);
     if (!spot) return;
     spot.gone = true;
+    spot.el.classList.add('gone');
     skips.push(skip);
     const img = spot.el.querySelector('img'), note = document.createElement('i');
     note.style.setProperty('--r', (spot.order % 9) - 4 + 'deg');
@@ -169,7 +217,7 @@
   $('kinds').onchange = suggest;
   suggest();
 
-  $('open').onclick = () => { $('open').hidden = true; $('form').hidden = false; $('form').scrollIntoView({ block: 'nearest' }); $('what').focus(); };
+  $('open').onclick = () => { $('open').hidden = $('say').hidden = true; $('form').hidden = false; $('form').scrollIntoView({ block: 'nearest' }); $('what').focus(); };
   $('form').onsubmit = e => {
     e.preventDefault();
     const what = $('what').value.trim(), price = Number($('price').value);

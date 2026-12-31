@@ -30,6 +30,9 @@ const server = http.createServer((req, res) => {
     let p = await open();
     check('opens full' + at, await items(p) === 100 && (await left(p)).includes('100'));
     check('every kind is in the window' + at, await p.evaluate(() => new Set(spots.map(s => s.kind)).size === 6 && new Set(spots.map(s => s.order)).size === 100));
+    check('the shop is a photograph' + at, await p.evaluate(async () => (await Promise.all(['.front', '.shutter', '.step'].map(s => { const i = new Image(); i.src = getComputedStyle(document.querySelector(s)).backgroundImage.slice(5, -2); return i.decode().then(() => i.naturalWidth > 800, () => false); }))).every(Boolean)));
+    check('every item stands inside the window' + at, await p.evaluate(() => { const w = document.getElementById('window').getBoundingClientRect(); return [...document.querySelectorAll('.spot img')].every(i => { const b = i.getBoundingClientRect(); return b.left >= w.left - 2 && b.right <= w.right + 2 && b.top >= w.top && b.bottom <= w.bottom + 6; }); }));
+    await p.waitForTimeout(1600); check('the lights come on' + at, await p.evaluate(() => getComputedStyle(document.querySelector('.dark')).opacity === '0'));
     await fits(p, 'window'); await shot(p, 'full');
     await p.click('#open'); await fits(p, 'form'); await shot(p, 'form');
     await p.click('#form .main'); check('an empty form goes nowhere' + at, await p.isVisible('#form') && await items(p) === 100);
@@ -44,7 +47,9 @@ const server = http.createServer((req, res) => {
     await p.context().close();
 
     list = Array.from({ length: 30 }, () => ({ kind: 'drink', price: 16 }));
-    p = await open(); check('everyone sees the shared skips' + at, await items(p) === 70 && (await left(p)).includes('70')); await shot(p, 'thirty'); await p.context().close();
+    p = await open(); check('everyone sees the shared skips' + at, await items(p) === 70 && (await left(p)).includes('70'));
+    check('the price tags can be read' + at, await p.evaluate(() => { const w = document.getElementById('window').getBoundingClientRect(); return [...document.querySelectorAll('.spot i')].every(i => { const b = i.getBoundingClientRect(); return b.bottom <= w.bottom + 1 && parseFloat(getComputedStyle(i).fontSize) >= 10; }); }));
+    if (shots) await p.waitForTimeout(1600); await shot(p, 'thirty'); await p.context().close();
     list = Array.from({ length: 99 }, () => ({ kind: 'food', price: 60 }));
     p = await open(); check('one left reads right' + at, await left(p) === 'נשאר פריט אחד'); check('still open at 99' + at, await p.isVisible('#open')); await p.context().close();
     list.push({ kind: 'food', price: 60 }, { kind: 'food', price: 60 });
