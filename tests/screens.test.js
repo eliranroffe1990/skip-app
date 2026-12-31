@@ -494,6 +494,40 @@ const server = http.createServer((req, res) => {
     check('deleting the account still leaves the circle' + at, ['delete /circles/c1/feed/post', 'delete /circles/c1/members/me', 'update /circles/c1', 'delete /users/me', 'delete auth'].every(x => deleted.includes(x)), deleted.join());
     await page.context().close();
   }));
+  // The first address points at the new one, and only there.
+  await Promise.all(sizes.map(async ([w, h]) => {
+    const at = ' (moved, ' + w + ')';
+    const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, serviceWorkers: 'block', hasTouch: true });
+    await context.route('**/*', r => {
+      const u = new URL(r.request().url());
+      if (u.hostname !== 'old.github.io') return r.abort();
+      const file = path.join(root, u.pathname.replace('/skip-app/', '/').replace(/\/$/, '/index.html'));
+      return fs.existsSync(file) ? r.fulfill({ path: file, contentType: types[path.extname(file)] }) : r.abort();
+    });
+    const page = await context.newPage();
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto('https://old.github.io/skip-app/');
+    await page.waitForTimeout(600);
+    const bar = page.locator('#moved-bar');
+    check('the old address says it moved' + at, await bar.isVisible());
+    check('it links to the new one' + at, await page.getAttribute('#moved-link', 'href') === 'https://skipapp-il.github.io/');
+    check('pictures shared from it carry the new one' + at, await page.evaluate(() => APP_URL) === 'https://skipapp-il.github.io/');
+    const clear = () => page.evaluate(() => { const b = document.getElementById('moved-bar').getBoundingClientRect(), s = document.getElementById('dashboard'), r = s.getBoundingClientRect(), t = document.getElementById('tabs').getBoundingClientRect(); return r.top >= b.bottom - 0.5 && (!t.height || r.bottom <= t.top + 0.5) && s.scrollHeight <= s.clientHeight + 1; });
+    check('it covers nothing' + at, await clear());
+    await shot(page, 'moved-first-' + w);
+    await page.locator('#picks button').first().click();
+    await page.waitForTimeout(800);
+    check('it covers nothing while pricing' + at, await clear());
+    await shot(page, 'moved-price-' + w);
+    await go(page, 'settings-screen');
+    check('it stays off the other screens' + at, !await bar.isVisible());
+    await go(page, 'dashboard');
+    await page.click('#moved-bar button');
+    check('it closes' + at, !await bar.isVisible());
+    await page.reload(); await page.waitForTimeout(600);
+    check('and stays closed' + at, !await bar.isVisible());
+    await context.close();
+  }));
   check('no page errors', !errors.length, errors.join(' | '));
   console.log(`${passed} passed, ${failed} failed`);
   await browser.close(); server.close(); process.exit(failed ? 1 : 0);

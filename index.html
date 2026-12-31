@@ -251,6 +251,17 @@
     .is-demo .dashboard .stack-stage { min-height: 100px; }
     .is-demo.has-tabs .screen { height: calc(100% - 112px - env(safe-area-inset-bottom)); }
 
+    /* The old address says so on the home screen, until it is closed. */
+    .moved-bar { position: absolute; inset: 0 0 auto; z-index: 21; height: 56px; display: flex; align-items: center; background: var(--ink-green); color: var(--bg); }
+    .app:not(.is-moved) .moved-bar, .is-demo .moved-bar, .app:not(:has(#dashboard.active)) .moved-bar { display: none; }
+    .moved-bar a { flex: 1; min-width: 0; height: 56px; padding-inline: 16px 4px; display: flex; flex-direction: column; justify-content: center; color: inherit; font-size: 13px; line-height: 1.35; text-decoration: none; }
+    .moved-bar b { font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+    .moved-bar button { width: 52px; height: 56px; border: none; background: none; color: inherit; cursor: pointer; }
+    .moved-bar :focus-visible { outline: 3px solid var(--bg); outline-offset: -5px; border-radius: 12px; }
+    .is-moved:not(.is-demo) .dashboard { top: 56px; height: calc(100% - 56px); }
+    .is-moved.has-tabs:not(.is-demo) .dashboard { height: calc(100% - 122px - env(safe-area-inset-bottom)); }
+    .is-moved .dashboard .stack-stage { min-height: 100px; }
+
     .mini-receipt[hidden] { display: none; }
     /* First run: nothing but the question and the pictures, as large as the room allows. */
     .is-first .home-mid, .is-first .stack-stage { display: none; }
@@ -546,6 +557,11 @@
     <div class="demo-bar tour-only" id="tour-bar" role="region" data-i18n-aria="tour_label" aria-label="ניסיון · לא נשמר">
       <span data-i18n="tour_label">ניסיון · לא נשמר</span>
       <button onclick="endTour()" data-i18n="tour_exit">יציאה מהניסיון</button>
+    </div>
+
+    <div class="moved-bar" id="moved-bar" role="region" data-i18n-aria="moved_title" aria-label="עברנו לכתובת חדשה">
+      <a id="moved-link" target="_blank" rel="noopener"><b data-i18n="moved_title">עברנו לכתובת חדשה</b><span data-i18n="moved_note">דילוגים בלי חשבון נשארים כאן</span></a>
+      <button onclick="closeMoved()" data-i18n-aria="share_close" aria-label="סגירה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
 
     <!-- Terms Screen -->
@@ -1413,6 +1429,8 @@
         week_open: 'לצפייה לפי ימים · {count} השבוע',
         chip_fix: 'תיקון',
         pad_ok_short: 'אישור',
+        moved_title: 'עברנו לכתובת חדשה',
+        moved_note: 'דילוגים בלי חשבון נשארים כאן',
         demo_label: 'הדגמה · נתוני דוגמה',
         demo_reset: 'התחלה מחדש',
         demo_exit: 'יציאה מהדגמה',
@@ -1698,6 +1716,8 @@
         week_open: 'See by day · {count} this week',
         chip_fix: 'Edit',
         pad_ok_short: 'OK',
+        moved_title: 'We have a new address',
+        moved_note: 'Skips without an account stay here',
         demo_label: 'Demo · example data',
         demo_reset: 'Start over',
         demo_exit: 'Exit demo',
@@ -4039,8 +4059,18 @@
       trackEvent('investment_search_click', { audience });
     }
 
-    // Wherever the app is served from, so a shared picture always carries that address.
-    const APP_URL = new URL('./', location.origin + location.pathname).href;
+    // Wherever the app is served from, so a shared picture always carries that
+    // address. The first home, /skip-app/ on GitHub Pages, hands out the new one.
+    const MOVED = location.hostname.endsWith('.github.io') && location.pathname.startsWith('/skip-app/');
+    const APP_URL = MOVED ? 'https://skipapp-il.github.io/' : new URL('./', location.origin + location.pathname).href;
+    function showMoved() {
+      document.getElementById('moved-link').href = APP_URL;
+      document.querySelector('.app').classList.toggle('is-moved', MOVED && !localStorage.getItem('skipapp_moved_seen'));
+    }
+    function closeMoved() {
+      localStorage.setItem('skipapp_moved_seen', '1');
+      showMoved();
+    }
 
     // ========== SAVINGS GOAL ==========
     function updateGoalScreen() {
@@ -4424,6 +4454,7 @@
       initBackButtonHandling();
       document.querySelector('.app').classList.toggle('is-demo', DEMO);
       document.getElementById('demo-bar').hidden = !DEMO;
+      showMoved();
       if (load()) {
         applyLanguage((app.user && app.user.language) || app.language || 'he');
         if (app.user) {
