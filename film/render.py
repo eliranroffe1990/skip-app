@@ -1,6 +1,6 @@
-# Builds the shop film (17 s, silent) from the photographs here and ../items.
+# Builds the silent shop part of the film (17 s) from the photographs here and ../items.
 # In this folder: npm pack @fontsource/assistant, unpack it into f/<name-version>/, node text.js, python3 render.py,
-# then: ffmpeg -f concat -i l.txt -c:v libx264 -crf 21 -pix_fmt yuv420p -movflags +faststart ../shop/shop.mp4
+# then: ffmpeg -f concat -i l.txt -c:v libx264 -crf 21 -pix_fmt yuv420p -movflags +faststart shop-silent.mp4
 # python3 render.py 1 8 16 draws just those seconds into sheet.png.
 import sys,math,random,subprocess,numpy as np
 from PIL import Image,ImageFilter,ImageDraw,ImageChops,ImageEnhance

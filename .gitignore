@@ -70,3 +70,11 @@ film/part*.mp4
 film/l.txt
 film/sheet.png
 __pycache__/
+film/app.part.mp4
+film/music.wav
+film/mix.wav
+film/voice.wav
+film/cap0*.png
+film/plan.json
+film/mix.json
+film/shop.srt
