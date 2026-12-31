@@ -12,3 +12,4 @@
 - **Other shop footage:** replace `shop-silent.mp4` (17 s, 1080x1920, 30 fps).
 - **Voice:** `voice/01-09.wav`, a synthetic man's voice saying `lines.json`. Made with Chatterbox Multilingual (MIT) from vowelled text, with a synthetic Kokoro voice (`am_michael`, Apache 2.0) as its reference. No real person's voice was copied.
 - **Music:** original, computed by `music.py`.
+- **Publishing a new cut:** give it a new file name in `shop/`. Browsers keep the old film when the address stays the same. The current cut is `shop/skipapp-44s.mp4`; `shop/shop.mp4` is the same file, kept for links already sent.
