@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#C3ECDC">
+  <title>החנות שנסגרת כשמצליחים | SKIPAPP</title>
+  <meta name="description" content="100 פריטים בחלון. כל קנייה שמישהו ויתר עליה מורידה אחד. כשהחלון ריק, סוגרים.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SKIPAPP">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:url" content="https://skipapp-il.github.io/shop/">
+  <meta property="og:title" content="החנות שנסגרת כשמצליחים">
+  <meta property="og:description" content="100 פריטים בחלון. כל קנייה שמישהו ויתר עליה מורידה אחד. כשהחלון ריק, סוגרים.">
+  <meta property="og:image" content="https://skipapp-il.github.io/shop/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="חלון ראווה מלא בכוסות קפה, משלוחים, חולצות ופופקורן">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="icon" href="../icon-96.png">
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    [hidden] { display: none !important; }
+    :root { --ink: #26302E; --soft: #46544F; --green: #1F6B53; --deep: #17483A; --paper: #FFFEFA; }
+    body { font-family: Assistant, system-ui, sans-serif; font-weight: 500; font-size: 18px; line-height: 1.4; color: var(--ink); min-height: 100dvh;
+      background: linear-gradient(170deg, #C3ECDC, #DFEEF0 34%, #ECEAF6 62%, #FDFCFB) fixed; }
+    main { max-width: 480px; margin: 0 auto; padding: 18px 16px 36px; }
+    h1 { font-size: clamp(27px, 7.6vw, 36px); font-weight: 800; line-height: 1.12; text-wrap: balance; }
+    .say { margin: 6px 0 14px; color: var(--soft); text-wrap: pretty; }
+    .demo { display: block; width: max-content; margin-bottom: 8px; padding: 2px 12px; border-radius: 9px; background: var(--deep); color: #fff; font-size: 15px; font-weight: 700; }
+
+    .front { position: relative; filter: drop-shadow(0 16px 20px rgba(38,48,46,.22)); }
+    .sign { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px; border-radius: 12px 12px 0 0; background: var(--deep); color: #fff; }
+    .sign b { font-weight: 800; letter-spacing: 1.5px; }
+    .sign span { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .awning { position: relative; z-index: 3; height: 24px; margin: 0 -6px; background: repeating-linear-gradient(90deg, #2F8A6C 0 10%, #FFFEFA 10% 20%);
+      clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 100%, 0 100%); box-shadow: inset 0 -5px 8px rgba(38,48,46,.12); }
+    .window { position: relative; overflow: hidden; padding: 12px 8px 0; border: solid var(--deep); border-width: 0 8px 12px; border-radius: 0 0 6px 6px;
+      background: radial-gradient(90% 60% at 50% 0, #FFF9E8, transparent), linear-gradient(#F4EFE4, #E6E0D2); }
+    .shelf { display: grid; grid-template-columns: repeat(10, 1fr); align-items: end; border-bottom: 5px solid #B98D5E; box-shadow: 0 4px 5px -2px rgba(38,48,46,.25); margin-bottom: 7px; }
+    .shelf:last-of-type { margin-bottom: 9px; }
+    .spot { position: relative; aspect-ratio: 1 / 1.06; }
+    .spot img { position: absolute; inset: auto -4% -3%; width: 108%; height: 98%; object-fit: contain; object-position: bottom; }
+    .spot i { position: absolute; inset: 24% 7% 0; display: grid; place-items: center; background: var(--paper); box-shadow: 0 1px 2px rgba(38,48,46,.3); transform: rotate(var(--r)); font-style: normal; font-size: clamp(9px, 2.6vw, 12px); font-weight: 800; color: var(--green); }
+    .spot.mine i { background: var(--green); color: #fff; }
+    .shutter { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; transform: translateY(-101%); background: repeating-linear-gradient(#DDE3E0 0 13px, #B4BFBA 13px 15px); }
+    .shut .shutter { transform: none; transition: transform 2.2s cubic-bezier(.5,0,.3,1); }
+    .paper { width: 76%; padding: 18px 20px 24px; text-align: center; background: var(--paper); box-shadow: 0 8px 18px rgba(38,48,46,.3); }
+    .paper p { font-size: 17px; font-weight: 600; color: var(--soft); }
+    .paper strong { display: block; font-size: 42px; font-weight: 800; line-height: 1.15; }
+    .stamp { display: inline-block; margin-top: 10px; padding: 2px 16px 5px; border: 3px solid var(--green); border-radius: 9px; color: var(--green); font-size: 24px; font-weight: 800; transform: rotate(-6deg); }
+
+    button, .button { font: inherit; cursor: pointer; }
+    .main { display: block; width: 100%; min-height: 60px; margin-top: 20px; border: 0; border-radius: 30px; background: #8FD9BE; color: var(--ink); font-size: 22px; font-weight: 800; box-shadow: 0 10px 22px rgba(63,143,115,.25); }
+    .main:active { transform: scale(.98); }
+    :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+    form, .done { margin-top: 20px; padding: 18px; border-radius: 18px; background: var(--paper); box-shadow: 0 8px 22px rgba(38,48,46,.12); }
+    fieldset { border: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+    legend, label { font-weight: 700; }
+    fieldset label { position: relative; min-height: 50px; display: grid; place-items: center; border-radius: 12px; cursor: pointer; }
+    fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    fieldset label:has(:checked) { background: #D3F0E4; box-shadow: inset 0 0 0 3px var(--green); }
+    fieldset label:has(:focus-visible) { outline: 3px solid var(--green); outline-offset: 2px; }
+    fieldset img { width: 42px; height: 42px; object-fit: contain; }
+    .fields { display: grid; grid-template-columns: 1fr 104px; gap: 12px; margin-top: 14px; }
+    .fields input { display: block; width: 100%; height: 50px; margin-top: 4px; padding: 0 12px; border: 2px solid #8A9994; border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-weight: 600; }
+    .done h2 { font-size: 22px; font-weight: 800; }
+    .done blockquote { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: #EAF5F0; font-weight: 600; overflow-wrap: anywhere; }
+    .link { display: grid; place-items: center; min-height: 48px; margin-top: 14px; color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
+
+    .drop { animation: drop .75s cubic-bezier(.5,0,.9,.5) forwards; z-index: 1; }
+    @keyframes drop { 18% { transform: translateY(-14%) rotate(-5deg); } to { transform: translateY(420%) rotate(38deg); opacity: 0; } }
+    .pin { animation: pin .3s .55s ease-out backwards; }
+    @keyframes pin { from { opacity: 0; transform: scale(1.8) rotate(-14deg); } }
+    @media (prefers-reduced-motion: reduce) { .drop, .pin { animation-duration: 1ms; animation-delay: 0s; } .shut .shutter { transition: none; } }
+  </style>
+</head>
+<body>
+<main>
+  <span class="demo" id="demo" hidden>הדגמה · נתוני דוגמה</span>
+  <h1>החנות שנסגרת כשמצליחים</h1>
+  <p class="say">כל קנייה שמישהו ויתר עליה מורידה פריט מהחלון. כשהחלון ריק, סוגרים.</p>
+
+  <div class="front" id="front">
+    <div class="sign"><b>SKIPAPP</b><span id="left" role="status"></span></div>
+    <div class="awning"></div>
+    <div class="window" id="window">
+      <div id="shelves" aria-hidden="true"></div>
+      <div class="shutter" id="shutter" inert><div class="paper"><p>100 קניות שלא קרו</p><strong id="sum"></strong><p>נשארו אצל מי שוויתר</p><span class="stamp">נסגר בהצלחה</span></div></div>
+    </div>
+  </div>
+
+  <button class="main" id="open">ויתרתי על משהו</button>
+
+  <form id="form" hidden>
+    <fieldset id="kinds"><legend>על מה ויתרת?</legend></fieldset>
+    <div class="fields">
+      <label>מה זה היה?<input id="what" maxlength="24" autocomplete="off" required></label>
+      <label>כמה ₪?<input id="price" type="number" inputmode="decimal" min="1" max="99999" step="any" required></label>
+    </div>
+    <button class="main">להוריד מהחלון</button>
+  </form>
+
+  <div class="done" id="done" tabindex="-1" hidden>
+    <h2>הפריט ירד אצלך.</h2>
+    <p>כדי שיירד גם אצל כולם, מדביקים את זה כתגובה לפוסט בלינקדאין:</p>
+    <blockquote id="line"></blockquote>
+    <button class="main" id="copy">העתקת התגובה</button>
+  </div>
+
+  <a class="link" href="../">לרשום את הוויתורים שלי באפליקציה</a>
+</main>
+
+<script>
+  // The window is the same for everyone: skips.json lists the skips people wrote
+  // under the post, and it is updated by hand. What a visitor removes here is
+  // shown to them only, and nothing is sent or stored.
+  const GOAL = 100, KINDS = { drink: 'קפה', food: 'משלוח', shopping: 'חולצה', transport: 'מונית', fun: 'סרט', other: 'אחר' };
+  const names = Object.keys(KINDS), $ = id => document.getElementById(id);
+  const DEMO = new URLSearchParams(location.search).has('demo');
+  const money = n => '₪' + Math.round(n).toLocaleString('en-US');
+  const skips = [], spots = [];
+
+  // 100 places, mixed but always in the same order, so nothing moves between visits.
+  for (let r = 0; r < 10; r++) {
+    const shelf = document.createElement('div');
+    shelf.className = 'shelf';
+    for (let c = 0; c < 10; c++) {
+      const kind = names[(c * 5 + r * 2 + r % 3) % 6], el = document.createElement('div');
+      el.className = 'spot';
+      el.innerHTML = `<img src="../items/${kind}.webp" alt="">`;
+      shelf.append(el);
+      spots.push({ el, kind, order: ((r * 10 + c) * 37 + 11) % 100, gone: false });
+    }
+    $('shelves').append(shelf);
+  }
+  spots.sort((a, b) => a.order - b.order);
+
+  function count() {
+    const left = GOAL - skips.length;
+    $('left').textContent = left > 1 ? `נשארו ${left} פריטים` : left ? 'נשאר פריט אחד' : 'סגור';
+    if (left) return;
+    $('sum').textContent = money(skips.reduce((a, s) => a + s.price, 0));
+    $('front').classList.add('shut');
+    $('shutter').inert = false;
+    $('open').hidden = $('form').hidden = true;
+  }
+
+  function take(skip, { still, mine } = {}) {
+    const spot = spots.find(s => !s.gone && s.kind === skip.kind) || spots.find(s => !s.gone);
+    if (!spot) return;
+    spot.gone = true;
+    skips.push(skip);
+    const img = spot.el.querySelector('img'), note = document.createElement('i');
+    note.style.setProperty('--r', (spot.order % 9) - 4 + 'deg');
+    note.textContent = Math.round(skip.price) > 999 ? Math.round(skip.price / 1000) + 'K' : Math.round(skip.price);
+    if (mine) spot.el.classList.add('mine');
+    if (still) img.remove();
+    else { img.className = 'drop'; note.className = 'pin'; img.onanimationend = () => img.remove(); }
+    spot.el.append(note);
+    count();
+  }
+
+  $('kinds').insertAdjacentHTML('beforeend', names.map((k, i) =>
+    `<label><input type="radio" name="kind" value="${k}" aria-label="${KINDS[k]}"${i ? '' : ' checked'}><img src="../items/${k}.webp" alt=""></label>`).join(''));
+  const suggest = () => { $('what').placeholder = KINDS[document.querySelector('[name=kind]:checked').value]; };
+  $('kinds').onchange = suggest;
+  suggest();
+
+  $('open').onclick = () => { $('open').hidden = true; $('form').hidden = false; $('form').scrollIntoView({ block: 'nearest' }); $('what').focus(); };
+  $('form').onsubmit = e => {
+    e.preventDefault();
+    const what = $('what').value.trim(), price = Number($('price').value);
+    if (!what || !(price > 0)) { $('what').value = what; $('form').reportValidity(); return; }
+    $('form').hidden = true;
+    $('line').textContent = `ויתרתי על ${what} ב־${price.toLocaleString('en-US')} ₪. תורידו מהחלון: https://skipapp-il.github.io/shop/`;
+    $('done').hidden = false;
+    $('done').focus({ preventScroll: true });
+    $('front').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    take({ kind: document.querySelector('[name=kind]:checked').value, price }, { mine: true });
+  };
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText($('line').textContent); $('copy').textContent = 'הועתק'; }
+    catch (e) { getSelection().selectAllChildren($('line')); $('copy').textContent = 'הטקסט מסומן, אפשר להעתיק'; }
+  };
+
+  count();
+  if (DEMO) {
+    // An example of the whole story, for showing. It never touches the real count.
+    $('demo').hidden = false;
+    $('open').hidden = true;
+    const price = { drink: 16, food: 60, shopping: 120, transport: 35, fun: 45, other: 25 };
+    const next = () => {
+      const s = spots.find(x => !x.gone);
+      if (!s) return;
+      take({ kind: s.kind, price: price[s.kind] });
+      setTimeout(next, skips.length < 4 ? 1000 : skips.length > 97 ? 700 : 62);
+    };
+    setTimeout(next, 1800);
+  } else {
+    fetch('skips.json', { cache: 'no-store' }).then(r => r.json()).then(d => {
+      d.skips.slice(0, GOAL - skips.length).forEach(s => take(s, { still: true }));
+    }).catch(() => {});
+  }
+</script>
+</body>
+</html>
