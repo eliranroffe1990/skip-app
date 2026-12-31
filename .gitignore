@@ -62,3 +62,11 @@ ui-debug.log
 
 # Icons (if generating dynamically)
 # icons/
+
+# built while making the film
+film/f/
+film/t/
+film/part*.mp4
+film/l.txt
+film/sheet.png
+__pycache__/
