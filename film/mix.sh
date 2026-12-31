@@ -9,8 +9,8 @@ T=$(v m.total); L=$(v m.lift);
 python3 voice.py voice.wav
 ffmpeg -v error -y -i voice.wav -i "$3" -filter_complex "
  [0:a]aresample=48000,highpass=f=70,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2,asplit[voice][key];
- [1:a]aresample=48000,atrim=0:$T,volume=$(node -p "0-23-($(loud "$3"))")dB,afade=t=in:d=0.6,afade=t=out:st=$(node -p "$T-2.2"):d=2.2[bed];
- [bed][key]sidechaincompress=threshold=0.02:ratio=4:attack=60:release=450[low];
+ [1:a]aresample=48000,atrim=0:$T,volume=$(node -p "0-20-($(loud "$3"))")dB,afade=t=in:d=0.6,afade=t=out:st=$(node -p "$T-1.6"):d=1.6[bed];
+ [bed][key]sidechaincompress=threshold=0.02:ratio=3.5:attack=40:release=300[low];
  [voice]aformat=channel_layouts=stereo[vs];[vs][low]amix=inputs=2:normalize=0[a]" -map "[a]" mix.wav
 ffmpeg -v error -y -i "$1" -i "$2" -i mix.wav -i cap02.png -i cap03.png -filter_complex "
  [0:v][3:v]overlay=enable='between(t,$(v 'm.captions[0].at'),$(v 'm.captions[0].to'))'[s1];

@@ -1,11 +1,14 @@
-# Builds the silent shop part of the film (17 s) from the photographs here and ../items.
+# Builds the silent shop part of the film (14 s) from the photographs here and ../items.
 # In this folder: npm pack @fontsource/assistant, unpack it into f/<name-version>/, node text.js, python3 render.py,
 # then: ffmpeg -f concat -i l.txt -c:v libx264 -crf 21 -pix_fmt yuv420p -movflags +faststart shop-silent.mp4
 # python3 render.py 1 8 16 draws just those seconds into sheet.png.
 import sys,math,random,subprocess,numpy as np
 from PIL import Image,ImageFilter,ImageDraw,ImageChops,ImageEnhance
 from multiprocessing import Pool
-W,H,FPS,DUR=1080,1920,30,17.0
+W,H,FPS,DUR=1080,1920,30,14.0
+# Every moment below is written for the first, slower cut. The story now runs 1.3 times faster until the shutter
+# is down (15.2), then at its own pace, so that the closing note can still be read.
+def pace(s):return s*1.3 if s<15.2/1.3 else 15.2+s-15.2/1.3
 S=2                      # the front is composed at twice its photographed size
 I='../items/'
 names=['drink','food','shopping','transport','fun','other'];price=dict(drink=16,food=60,shopping=120,transport=35,fun=45,other=25)
@@ -168,7 +171,7 @@ vy,vx=np.mgrid[0:H,0:W].astype(np.float32);vig=(1-.26*(((vx-W/2)/(W/2))**2*.5+((
 grain=[np.random.default_rng(i).normal(0,2.3,(H,W,1)).astype(np.float32) for i in range(6)]
 demo=fit(tx['demo'],270);title=fit(tx['title'],900)
 def frame(n):
-    t=n/FPS
+    t=pace(n/FPS)
     def A(t):
         u=ease(t/3.9)*.55+t/3.7*.45;return cam(street,street.width*(.50+.13*u),street.height*(.50-.045*u),1.04+.42*u,t)
     def B(t):

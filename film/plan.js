@@ -3,15 +3,15 @@ const fs = require('fs'), path = require('path'), { execFileSync } = require('ch
 const here = f => path.join(__dirname, f), lines = JSON.parse(fs.readFileSync(here('lines.json')));
 const len = k => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', here(`voice/${k}.wav`)]));
 const say = {}, shown = Object.fromEntries(lines.map(([k, t]) => [k, t.replace('האפליקציה סקיפ אפ', 'האפליקציה SKIPAPP').replace('סקיפ אפ', 'SKIPAPP')]));
-const SHOP = 17, put = (k, at) => { say[k] = { at, to: at + len(k) }; return say[k].to; };
-put('01', 0.4); put('02', Math.max(5.2, say['01'].to + 0.4)); put('03', Math.max(12.1, say['02'].to + 0.4));
+const SHOP = 14, put = (k, at) => { say[k] = { at, to: at + len(k) }; return say[k].to; };
+put('01', 0.3); put('02', Math.max(3.9, say['01'].to + 0.3)); put('03', Math.max(9.4, say['02'].to + 0.3));
 // The app part, counted from the moment the shop is closed.
-let t = put('04', SHOP + 0.4); t = put('05', t + 0.45);
-const touch = say['05'].at + (say['05'].to - say['05'].at) * 0.42;
-t = put('06', t + 0.45);
-const twin = t + 0.35; t = put('07', twin + 0.35); t = Math.max(t + 0.5, twin + 4.8);
-const receipt = t; t = put('08', receipt + 0.35); t = Math.max(t + 0.6, receipt + 4.6);
-const end = t; t = put('09', end + 0.35); const total = Math.max(t + 1.8, end + 4.2);
+let t = put('04', SHOP + 0.3); t = put('05', t + 0.25);
+const touch = say['05'].at + (say['05'].to - say['05'].at) * 0.62;
+t = put('06', t + 0.25);
+const twin = t + 0.25; t = put('07', twin + 0.25); t = Math.max(t + 0.35, twin + 4);
+const receipt = t; t = put('08', receipt + 0.25); t = Math.max(t + 0.4, receipt + 4.9);
+const end = t; t = put('09', end + 0.25); const total = Math.max(t + 1.4, end + 3.8);
 const caps = (ks, off) => ks.map(k => ({ at: say[k].at - off - 0.05, to: say[k].to - off + 0.25, text: shown[k] })), s = SHOP;
 fs.writeFileSync(here('plan.json'), JSON.stringify({
   app: { seconds: total - s, end: end - s, captions: caps(['04', '05', '06', '07', '08', '09'], s),
