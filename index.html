@@ -4039,7 +4039,8 @@
       trackEvent('investment_search_click', { audience });
     }
 
-    const APP_URL = 'https://eliranroffe1990.github.io/skip-app/';
+    // Wherever the app is served from, so a shared picture always carries that address.
+    const APP_URL = new URL('./', location.origin + location.pathname).href;
 
     // ========== SAVINGS GOAL ==========
     function updateGoalScreen() {
